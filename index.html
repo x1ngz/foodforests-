@@ -429,7 +429,7 @@
                 <button class="icon-btn" onclick="openActivityLogModal('all')" title="سجل آخر الحركات والحماية من الأخطاء">📜</button>
                 <button class="icon-btn" onclick="openAnalyticsCenterModal('blind','7d')" title="مركز الإحصائيات والتحليل الذكي">📊</button>
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
-                <span id="savePill" class="save-pill">✓ V18.1</span>
+                <span id="savePill" class="save-pill">✓ V19</span>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
             </div>
         </div>
@@ -3404,16 +3404,17 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
         const tlRoleStr = state.company.teamLeadRole || 'Team Lead  /  قائد الفريق';
         const applyRichTextSignature = (cell, labelPrefix, sigText) => {
             isolateCellStyle(cell);
-            if (!sigText) {
+            const cleanSig = String(sigText || '').trim();
+            if (!cleanSig) {
                 cell.value = labelPrefix;
                 return;
             }
-            const sigFnt = (state.company && state.company.sigFont) || 'Georgia';
-            const sigCol = (state.company && state.company.sigColor) || 'FF1E3A8A';
+            const sigFnt = (state.company && state.company.sigFont) || 'Calibri';
+            const sigCol = (state.company && state.company.sigColor) || 'FF64748B';
             cell.value = {
                 richText: [
                     { text: labelPrefix, font: { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } } },
-                    { text: sigText, font: { name: sigFnt, size: 11, bold: true, italic: sigFnt !== 'Calibri', color: { argb: sigCol } } }
+                    { text: cleanSig, font: { name: sigFnt, size: 10, bold: false, italic: false, color: { argb: sigCol } } }
                 ]
             };
             setCellAlignSafe(cell, { horizontal: 'center', vertical: 'middle', wrapText: true });
@@ -13453,10 +13454,33 @@ function runPreExportCheck(mode = 'direct_excel') {
     if (log.tasks.some(t => t.status.includes('Blocked') && !getTaskHasAnyNotes(t))) warnings.push({ msg: 'توجد مهمة متوقفة بدون كتابة السبب.', btn: '↗️ المهام', act: `closeModal();switchTab('tasks')` });
     if (log.tasks.some(t => !(t.zones || '').trim())) warnings.push({ msg: 'توجد مهمة بدون تحديد المنطقة.', btn: '↗️ المهام', act: `closeModal();switchTab('tasks')` });
 
+    const missingSig = !(state.company && String(state.company.textSignature || '').trim());
+    const missingAttStatus = (log.attendance || []).some(w => !String(w.status || '').trim());
+    const blockers = [];
+    if (openProgCnt > 0) blockers.push({ msg: `توجد <b>${openProgCnt}</b> مهام بحالة «جاري» لم تُقفل بعد.`, btn: '⏹️ إقفال الكل', act: `fixAllOpenTasksForExport('${mode}')` });
+    if (missingAttStatus) blockers.push({ msg: 'يوجد عامل بدون حالة حضور محددة.', btn: '↗️ الحضور', act: `closeModal();switchTab('att')` });
+    if (missingSig) blockers.push({ msg: 'خانة التوقيع النصي فارغة في الإعدادات.', btn: '✍️ الإعدادات', act: `closeModal();openSettingsModal()` });
+
+    if (blockers.length > 0) {
+        openModal(`
+            <h3 class="card-title">⛔ تعذّر التصدير — توجد نواقص (${blockers.length})</h3>
+            <p style="font-size:11.5px;color:var(--muted);margin-top:0;">يجب معالجة النواقص التالية أولاً، وبلمسة واحدة ستنتقل مباشرة لإصلاحها:</p>
+            <div style="max-height:260px;overflow-y:auto;margin-bottom:10px;">
+                ${blockers.map(b => `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:#fef2f2;border:1px solid #fecaca;border-right:4px solid var(--red);border-radius:8px;padding:7px 9px;margin-bottom:6px;font-size:11.5px;color:#991b1b;">
+                    <span style="flex:1;">• ${b.msg}</span>
+                    <button class="btn btn-blue btn-sm" style="white-space:nowrap;padding:3px 8px;" onclick="${b.act}">${b.btn}</button>
+                </div>`).join('')}
+            </div>
+            <button class="btn btn-outline btn-full" onclick="closeModal()">إغلاق والعودة للتعديل</button>
+        `);
+        return;
+    }
+
     if (warnings.length > 0) {
         openModal(`
             <h3 class="card-title">🔍 فحص ما قبل التصدير (${warnings.length} ملاحظات)</h3>
-            <p style="font-size:11.5px;color:var(--muted);margin-top:0;">يمكنك إصلاح أي نقص مباشرة بضغطة زر أو المتابعة للتصدير فوراً:</p>
+            <p style="font-size:11.5px;color:var(--muted);margin-top:0;">يمكنك إصلاح أي ملاحظة مباشرة بضغطة زر أو المتابعة للتصدير فوراً:</p>
             <div style="max-height:280px;overflow-y:auto;margin-bottom:10px;">
                 ${warnings.map(w => `
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:#fffbeb;border:1px solid #fde68a;border-right:4px solid var(--orange);border-radius:8px;padding:7px 9px;margin-bottom:6px;font-size:11.5px;color:#92400e;">
@@ -14349,6 +14373,7 @@ function openSettingsModal() {
                 <div>
                     <label class="lbl">لون حبر التوقيع:</label>
                     <select id="stSigColor" class="inp" style="margin:0;" onchange="updateSettingsSigPreview()">
+                        <option value="FF64748B" ${sigColor === 'FF64748B' ? 'selected' : ''}>🩶 رصاصي DFL الرسمي (Slate Gray)</option>
                         <option value="FF1E3A8A" ${sigColor === 'FF1E3A8A' ? 'selected' : ''}>🔵 كحلي رسمي (Royal Navy)</option>
                         <option value="FF0F172A" ${sigColor === 'FF0F172A' ? 'selected' : ''}>⚫ أسود فحمي (Deep Black)</option>
                         <option value="FF166534" ${sigColor === 'FF166534' ? 'selected' : ''}>🟢 أخضر غابات (Forest Green)</option>
@@ -14424,8 +14449,15 @@ function openSettingsModal() {
             </div>
         </div>
 
-        <button class="btn btn-blue btn-full" onclick="openStaffPoolManager()">👷 إدارة القائمة الدائمة للكادر (${state.company.staffPool.length})</button>
-        <button class="btn btn-outline btn-full" style="color:var(--red);" onclick="purgeOldPhotos()">🧹 تنظيف الصور الأقدم من 30 يوم</button>
+        <div class="ir-sub-card" style="margin-bottom:9px;background:#f8fafc;">
+            <div style="font-weight:bold;font-size:12px;margin-bottom:6px;">📦 القسم 3: النسخ الاحتياطي والاستعادة (شامل الأرشيف والصور)</div>
+            <div class="grid-2" style="margin-bottom:6px;">
+                <button class="btn btn-blue btn-sm" onclick="downloadFullBackup('TFF_FullBackup_Photos', true)">💾 حفظ نسخة احتياطية (مع الصور)</button>
+                <button class="btn btn-outline btn-sm" onclick="triggerBackupRestore()">📂 استعادة نسخة احتياطية</button>
+            </div>
+            <button class="btn btn-outline btn-full btn-sm" style="color:var(--red);" onclick="purgeOldPhotos()">🧹 تنظيف الصور الأقدم من 30 يوم</button>
+        </div>
+        <button class="btn btn-blue btn-full" onclick="openStaffPoolManager()">👷 القسم 2: إدارة القائمة الدائمة للكادر (${state.company.staffPool.length})</button>
         <div class="grid-2"><button class="btn btn-green" onclick="saveSettings()">💾 حفظ الإعدادات</button><button class="btn btn-outline" onclick="closeModal()">إغلاق</button></div>
     `);
     setTimeout(updateSettingsSigPreview, 20);
