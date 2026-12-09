@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V18.1</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V19.1</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -422,15 +422,11 @@
         <div class="header-row1">
             <select id="siteSelect" class="site-select" onchange="onSiteSelectChange(this.value)"></select>
             <div class="header-tools" style="flex-shrink:0;">
-                <button id="globalUndoBtn" class="icon-btn" onclick="globalUndo()" title="تراجع شامل (Undo)" disabled>↩️</button>
-                <button id="globalRedoBtn" class="icon-btn" onclick="globalRedo()" title="إعادة الخطوة (Redo)" disabled>↪️</button>
-                <button id="themeToggleBtn" class="icon-btn" onclick="cycleThemeMode()" title="الوضع الليلي / النهاري / الشمس">🌙</button>
-                <button id="langToggleBtn" class="icon-btn" onclick="toggleAppUiLang()" title="تبديل لغة التطبيق (عربي / English)">EN</button>
-                <button class="icon-btn" onclick="openActivityLogModal('all')" title="سجل آخر الحركات والحماية من الأخطاء">📜</button>
-                <button class="icon-btn" onclick="openAnalyticsCenterModal('blind','7d')" title="مركز الإحصائيات والتحليل الذكي">📊</button>
+                <button id="globalUndoBtn" class="icon-btn" onclick="globalUndo()" title="تراجع (Undo)" disabled>↩️</button>
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
-                <span id="savePill" class="save-pill">✓ V19</span>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
+                <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V19.1</span>
             </div>
         </div>
         <div class="header-row2">
@@ -488,38 +484,35 @@
         <!-- TAB 2: Tasks & Irrigation -->
         <div id="tab-tasks" class="tab-pane">
 
-            <!-- Live Local Clock & Break Info -->
-            <div id="liveShiftClockBar" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:white;border-radius:10px;padding:8px 11px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;box-shadow:0 2px 6px rgba(15,23,42,0.14);">
-                <div style="display:flex;align-items:center;gap:6px;">
-                    <span style="font-size:16px;">🕒</span>
+            <!-- V19.1 Row 1: Compact Command Strip (Clock + Plan + Yesterday + Tools Menu) -->
+            <div id="liveShiftClockBar" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:white;border-radius:10px;padding:7px 9px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;box-shadow:0 2px 6px rgba(15,23,42,0.14);">
+                <div style="display:flex;align-items:center;gap:5px;">
+                    <span style="font-size:14px;">🕒</span>
                     <div>
-                        <div id="liveClockTime" style="font-size:15px;font-weight:bold;letter-spacing:0.5px;">--:--:--</div>
-                        <div id="liveShiftPhase" style="font-size:10.5px;color:#93c5fd;">ساعات العمل الميداني</div>
+                        <div id="liveClockTime" style="font-size:13.5px;font-weight:bold;letter-spacing:0.4px;">--:--:--</div>
+                        <div id="liveShiftPhase" style="font-size:9.5px;color:#93c5fd;">ساعات العمل</div>
                     </div>
                 </div>
-                <div style="display:flex;align-items:center;gap:8px;">
-                    <div style="font-size:10px;color:#cbd5e1;text-align:left;line-height:1.4;">
-                        <div id="clockBarBreakLbl">☕ استراحة: 12:00 - 13:00</div>
-                        <div id="clockBarShiftLbl">⏱️ دوام: 08:00 - 16:00 / 17:00</div>
-                    </div>
-                    <button type="button" class="btn btn-blue btn-sm" style="background:rgba(56,189,248,0.22);border:1px solid rgba(125,211,252,0.45);color:#e0f2fe;padding:5px 8px;font-size:11px;white-space:nowrap;" onclick="openVisualDayTimelineModal()" data-i18n="btn_day_timeline">📊 خريطة اليوم</button>
+                <span id="clockBarBreakLbl" style="display:none;"></span>
+                <span id="clockBarShiftLbl" style="display:none;"></span>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+                    <button type="button" class="btn btn-blue btn-sm" style="padding:5px 8px;font-size:11px;" onclick="loadSiteIrrigationPlan()">⚡ خطة <span id="planDayLabel"></span></button>
+                    <button type="button" class="btn btn-orange btn-sm" style="padding:5px 8px;font-size:11px;" onclick="carryOverUnfinishedTasks()">📥 الأمس</button>
+                    <button type="button" class="btn btn-green btn-sm" style="padding:5px 8px;font-size:11px;" onclick="openTaskModal()">+ مهمة</button>
+                    <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:white;border:1px solid rgba(255,255,255,0.28);padding:5px 8px;font-size:11px;" onclick="openTasksToolsDrawerModal()">📌 أدوات ▾</button>
                 </div>
             </div>
 
-            <!-- In-Progress & Upcoming Queue -->
-            <div id="tasksQueueContainer"></div>
-
-            <!-- Zone Thirst Radar -->
-            <div id="zoneRadarContainer"></div>
-
-            <div class="grid-2" style="margin-bottom:6px;">
-                <button class="btn btn-blue" style="margin:0;" onclick="loadSiteIrrigationPlan()">⚡ خطة ري <span id="planDayLabel"></span></button>
-                <button class="btn btn-outline" style="margin:0;border-color:#fdba74;color:#9a3412;background:#fff7ed;" onclick="carryOverUnfinishedTasks()">📥 مهام الأمس</button>
+            <!-- V19.1 Row 2: Integrated Search + Quick Status Filter Bar -->
+            <div style="display:flex;gap:5px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
+                <div class="inp-wrap" style="margin:0;flex:1;min-width:155px;">
+                    <input id="taskSearchInp" class="inp" style="background:white;border-color:#93c5fd;padding:6px 28px 6px 26px;font-size:12px;font-weight:bold;" placeholder="🔍 ابحث بمنطقة، وصف، عامل..." oninput="onTaskSearchInput(this.value)">
+                    <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;pointer-events:none;">🔍</span>
+                    <button class="clr-btn" onclick="quickClearField('taskSearchInp', () => onTaskSearchInput(''))">✕</button>
+                </div>
+                <div id="taskSummaryFilterBar" style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;"></div>
             </div>
-            <div class="grid-2" style="margin-bottom:8px;">
-                <button class="btn btn-outline" style="margin:0;padding:7px 4px;font-size:11.5px;" onclick="openPlanEditorModal()">🗓️ تعديل خطة الري</button>
-                <button class="btn btn-outline" style="margin:0;padding:7px 4px;font-size:11.5px;" onclick="openTaskPresetsModal()">📌 قوالب مهام جاهزة</button>
-            </div>
+
             <!-- End-of-Shift (15:45) Reminder Banner -->
             <div id="endOfShiftBanner" style="display:none;background:#fef2f2;border:1.5px solid #f87171;border-radius:10px;padding:8px 10px;margin-bottom:9px;font-size:12px;color:#991b1b;font-weight:bold;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -528,23 +521,9 @@
                 </div>
             </div>
 
-            <!-- Fast Task Search Bar -->
-            <div class="inp-wrap" style="margin-bottom:8px;">
-                <input id="taskSearchInp" class="inp" style="background:white;border-color:#93c5fd;padding-right:32px;font-weight:bold;" placeholder="🔍 ابحث برمز منطقة، وصف، عامل، أو حالة..." oninput="onTaskSearchInput(this.value)">
-                <span style="position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none;">🔍</span>
-                <button class="clr-btn" onclick="quickClearField('taskSearchInp', () => onTaskSearchInput(''))">✕</button>
-            </div>
-
-            <div style="margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px;">
-                <span class="chip" style="margin:0;" onclick="quickAddTaskPresetChip('Irrigation  /  ري المنطقة', 'Drip only', '1:00 hr', false, true)">💧 ري تنقيط</span>
-                <span class="chip" style="margin:0;" onclick="quickAddTaskPresetChip('Irrigation  /  ري المنطقة', 'Sprinklers only', '0:15 hr', false, true)">💦 ري مرشات</span>
-                <span class="chip" style="margin:0;" onclick="quickAddTaskPresetChip('Irrigation  /  ري المنطقة', 'Hose with multi-outlet spray gun', '0:30 hr', false, false)">🔫 ري بالخرطوم</span>
-                <span class="chip" style="margin:0;" onclick="quickAddTaskPresetChip('Irrigation  /  ري المنطقة', 'Irrigating the area using a water tanker', '1:00 hr', true, false)">🚚 ري تنكر</span>
-                <span class="chip" style="margin:0;background:#e0f2fe;color:#0369a1;border-color:#7dd3fc;" onclick="openTaskModal()">+ مهمة أخرى</span>
-            </div>
-
-            <!-- Task Summary & Quick Status Filter Strip -->
-            <div id="taskSummaryFilterBar"></div>
+            <!-- Hidden/Collapsible Optional Containers kept for compatibility -->
+            <div id="tasksQueueContainer" style="display:none;"></div>
+            <div id="zoneRadarContainer" style="display:none;"></div>
             
             <div id="tasksContainer"></div>
             
@@ -3100,15 +3079,10 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
     const dayEn = getDayNameEn(targetDate);
     if (targetDate === state.activeDate) syncIrrigatedZonesFromTasks(false);
 
-    // Auto-calc irrigation hours if empty
-    let totalIrrMins = 0;
-    (log.tasks || []).forEach(t => {
-        if (t.task.includes('Irrigation') && (t.status.includes('Completed') || t.status.includes('Progress'))) {
-            totalIrrMins += parseDurationToMins(getTaskReportDurationStr(t, Date.now(), targetDate));
-        }
-    });
-    if (log.perf && !log.perf.duration && totalIrrMins > 0) {
-        log.perf.duration = (totalIrrMins / 60).toFixed(1);
+    // Auto-calc merged irrigation hours (Section 5C) if empty
+    const mergedIrrHrs = computeMergedIrrigationHours(log, targetDate);
+    if (log.perf && !log.perf.duration && mergedIrrHrs > 0) {
+        log.perf.duration = mergedIrrHrs.toFixed(1);
     }
 
     const { photos, taskPhotoRefs, taskPhotoLinks, meterPhotoRefs, meterPhotoLinks, sickPlants, activeIssues, issuePhotoRefs, issuePhotoLinks, irPhotoRefs, irPhotoLinks, sdlPhotoRefs, sdlPhotoLinks, driveFolderLink } = collectTodayPhotos(targetDate);
@@ -4234,8 +4208,9 @@ function normalizeState() {
     if (typeof state.company.currentUser !== 'string') state.company.currentUser = '';
     if (typeof state.company.textSignature !== 'string') state.company.textSignature = '';
     if (!state.company.teamLeadRole) state.company.teamLeadRole = 'Team Lead  /  قائد الفريق';
-    if (!state.company.sigFont) state.company.sigFont = 'Georgia';
-    if (!state.company.sigColor) state.company.sigColor = 'FF1E3A8A';
+    if (!state.company.sigFont) state.company.sigFont = 'Calibri';
+    if (!state.company.sigColor) state.company.sigColor = 'FF64748B';
+    if (typeof state.company.autoBreakEnabled !== 'boolean') state.company.autoBreakEnabled = false;
     if (!state.company.uiLang) state.company.uiLang = 'ar';
     if (!state.company.dflLangMode) state.company.dflLangMode = 'bilingual';
     if (!state.company.themeMode) state.company.themeMode = 'light';
@@ -4400,23 +4375,26 @@ function initDB() {
     });
 }
 
-function saveState() {
+function saveState(immediate = false) {
     const pill = document.getElementById('savePill');
     if (pill) { pill.className = 'save-pill saving'; pill.textContent = '⏳ حفظ...'; }
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-        try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (lsErr) { if (!db) showToast(uiTr('⚠️ مساحة المتصفح ممتلئة — احفظ نسخة احتياطية ونظّف الصور القديمة!', '⚠️ Storage full — export backup & purge old photos!')); }
+    // V19.1: Immediate synchronous localStorage flush prevents settings/data loss on reload/update!
+    try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (lsErr) { if (!db) showToast(uiTr('⚠️ مساحة المتصفح ممتلئة — احفظ نسخة احتياطية ونظّف الصور القديمة!', '⚠️ Storage full — export backup & purge old photos!')); }
+    const flushIdb = () => {
         if (!db) {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ محفوظ'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.1'; }
             return;
         }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(state, 'root');
-            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ محفوظ'; } };
+            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.1'; } };
         } catch {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ محفوظ'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.1'; }
         }
-    }, 180);
+    };
+    clearTimeout(saveTimer);
+    if (immediate) flushIdb();
+    else saveTimer = setTimeout(flushIdb, 80);
 }
 
 function getSite() { return state.sites[state.activeSiteId] || Object.values(state.sites)[0]; }
@@ -4665,10 +4643,11 @@ function checkDailyBreakStatus() {
     const inBreak = nowMs >= bw.startMs && nowMs < bw.endMs;
     const banner = document.getElementById('dailyBreakBanner');
 
+    const autoBrkOn = !!(state.company && state.company.autoBreakEnabled);
     if (banner) {
-        if (inBreak) {
+        if (inBreak && autoBrkOn) {
             const remMins = Math.max(1, Math.ceil((bw.endMs - nowMs) / 60000));
-            banner.innerHTML = `<span>☕ <b>وقت استراحة الظهر الآن (${bw.startStr} - ${bw.endStr})</b> — العدادات متوقفة تلقائياً (متبقي ${remMins} د)</span>`;
+            banner.innerHTML = `<span>☕ <b>وقت استراحة الظهر الآن (${bw.startStr} - ${bw.endStr})</b> — الخصم التلقائي مفعّل (متبقي ${remMins} د)</span>`;
             banner.classList.add('show');
         } else {
             banner.classList.remove('show');
@@ -4737,21 +4716,35 @@ function isTaskCappedByShiftEnd(t, nowMs = Date.now(), dateStr = state.activeDat
     if (!t || !t.status || !t.status.includes('Progress') || t.pausedAtMs || t.fixedEndTime || t.stoppedForToday || t.timerFrozen) {
         return false;
     }
-    const todayStr = getLocalDateStr(nowMs);
-    // V18.1: Live In-Progress tasks on TODAY keep counting past shift end (only past forgotten days or explicit capAtShiftEnd cap!)
-    if (dateStr === todayStr && !t.capAtShiftEnd) {
+    // V19.1: Automatically cap open tasks at official shift end unless OT is explicitly enabled!
+    if (t.allowOvertime || (parseFloat(t.manualOt) > 0)) {
         return false;
     }
     const capMs = getTaskShiftEndCapMs(t, dateStr);
     return !!(capMs && nowMs >= capMs);
 }
 
+function enableTaskOvertime(tIdx) {
+    const log = getDayLog();
+    const t = log.tasks[tIdx];
+    if (!t) return;
+    pushUndo('تمديد عمل إضافي (OT)');
+    t.allowOvertime = true;
+    t.stoppedForToday = false;
+    t.timerFrozen = false;
+    t.frozenAtMs = null;
+    t.fixedEndTime = '';
+    saveState(); renderTasks(log); renderAttendance(log); checkTaskTimers();
+    showToast(`⏰ تم تفعيل التمديد الإضافي (OT) لمهمة (${t.zones}) — العداد مستمر الآن`);
+}
+
 function getTaskOverShiftMs(t, nowMs = Date.now(), dateStr = state.activeDate) {
     if (!t || !t.status || !t.status.includes('Progress') || t.pausedAtMs || t.stoppedForToday || t.fixedEndTime || t.timerFrozen) {
         return 0;
     }
+    if (!t.allowOvertime && !(parseFloat(t.manualOt) > 0)) return 0;
     const todayStr = getLocalDateStr(nowMs);
-    if (dateStr !== todayStr || t.capAtShiftEnd) return 0;
+    if (dateStr !== todayStr) return 0;
     const baseCapMs = getTaskShiftEndCapMs({ ...t, fixedEndTime: '', manualOt: 0 }, dateStr);
     if (!baseCapMs || nowMs <= baseCapMs) return 0;
     const eodMax = hhmmToDateMs('23:59', dateStr);
@@ -4843,10 +4836,17 @@ function subtractIntervalRange(parts, cutStart, cutEnd) {
 }
 
 function isTaskOpenDuration(t) {
+    if (!t) return true;
+    // V19.1: Live timer runs freely by default so "1:00 hr" never locks real task duration!
+    if (t.durMode === 'timed_strict') return false;
+    return true;
+}
+
+function isTaskBreakDeducted(t) {
     if (!t) return false;
-    if (t.durMode === 'open') return true;
-    if (t.durMode === 'timed') return false;
-    return !((t.task || '').includes('Irrigation'));
+    if (typeof t.applyBreak === 'boolean') return t.applyBreak;
+    // Default is OFF (manual opt-in only) unless global autoBreakEnabled is turned on and task didn't ignoreBreak
+    return !!(state.company && state.company.autoBreakEnabled && !t.ignoreBreak);
 }
 
 function resolvePauseEntryBoundsMs(pl, dateStr = state.activeDate) {
@@ -4865,7 +4865,7 @@ function resolvePauseEntryBoundsMs(pl, dateStr = state.activeDate) {
 
 function buildTaskUnifiedCutIntervals(t, dateStr = state.activeDate) {
     const rawCuts = [];
-    if (!t.ignoreBreak) {
+    if (isTaskBreakDeducted(t)) {
         const bw = getBreakWindowMs(dateStr);
         if (bw.endMs > bw.startMs) rawCuts.push([bw.startMs, bw.endMs]);
     }
@@ -4951,7 +4951,10 @@ function getTaskActiveIntervals(t, nowMs = Date.now(), dateStr = state.activeDat
             const eodMax = hhmmToDateMs('23:59', dateStr);
             if (dateStr === todayStr) {
                 eMs = eodMax ? Math.min(nowMs, eodMax) : nowMs;
-                if (t.capAtShiftEnd && capMs && eMs > capMs) eMs = capMs;
+                // V19.1: Automatically cap open tasks at shift end unless OT is enabled
+                if (!t.allowOvertime && !(parseFloat(t.manualOt) > 0) && capMs && eMs > capMs) {
+                    eMs = capMs;
+                }
             } else if (t.startTimeMs && getLocalDateStr(t.startTimeMs) === todayStr) {
                 const liveElapsed = Math.max(0, nowMs - t.startTimeMs);
                 eMs = Math.min(eodMax || (sMs + liveElapsed), sMs + liveElapsed);
@@ -4977,6 +4980,21 @@ function getTaskActiveIntervals(t, nowMs = Date.now(), dateStr = state.activeDat
     });
     if ((!Array.isArray(t.pauseLog) || t.pauseLog.length === 0) && !(t.manualPauseFrom && t.manualPauseTo) && t.pausedTotalMs > 0) {
         parts = deductPausedMsFromIntervals(parts, t.pausedTotalMs);
+    }
+
+    // V19.1: Apply quick net-duration adjustment (+/- mins) without altering start time!
+    const netAdjMins = parseInt(t.netAdjustMins, 10) || 0;
+    if (netAdjMins < 0 && parts.length > 0) {
+        const totalBefore = parts.reduce((sum, [a, b]) => sum + (b - a), 0);
+        const maxCut = Math.max(0, totalBefore - 60000);
+        const cutMs = Math.min(maxCut, Math.abs(netAdjMins) * 60000);
+        if (cutMs > 0) parts = deductPausedMsFromIntervals(parts, cutMs);
+    } else if (netAdjMins > 0 && parts.length > 0) {
+        const lastIdx = parts.length - 1;
+        const eodMax2 = hhmmToDateMs('23:59', dateStr);
+        let newEnd = parts[lastIdx][1] + netAdjMins * 60000;
+        if (eodMax2 && newEnd > eodMax2) newEnd = eodMax2;
+        parts[lastIdx] = [parts[lastIdx][0], newEnd];
     }
 
     return parts.filter(([a, b]) => b > a);
@@ -5105,18 +5123,76 @@ function quickShiftTaskStartMins(tIdx, deltaMins) {
 }
 
 function toggleTaskIgnoreBreak(tIdx) {
-    pushUndo('تبديل استراحة الظهر للمهمة');
+    pushUndo('تبديل خصم استراحة الظهر للمهمة');
     const log = getDayLog();
     const t = log.tasks[tIdx];
     if (!t) return;
-    t.ignoreBreak = !t.ignoreBreak;
+    const currentlyDeducted = isTaskBreakDeducted(t);
+    t.applyBreak = !currentlyDeducted;
+    t.ignoreBreak = !t.applyBreak;
     if (t.fixedEndTime) {
         const netMs = getTaskNetElapsedMs(t);
-        if (netMs > 0) t.dur = formatMsAsHrMin(netMs);
+        if (netMs > 0) t.dur = formatMsAsHrMin(netMs, true);
     }
     syncIrrigatedZonesFromTasks(false);
     saveState(); renderTasks(log); renderAttendance(log);
-    showToast(t.ignoreBreak ? '⏸️ تم إيقاف خصم الاستراحة (يدوي) لهذه المهمة' : '☕ تم تفعيل الخصم التلقائي للاستراحة لهذه المهمة');
+    showToast(t.applyBreak ? '☕ تم تفعيل خصم الاستراحة يدوياً لهذه المهمة' : '⏸️ تم إيقاف خصم الاستراحة لهذه المهمة');
+}
+
+function quickAdjustTaskNetMins(tIdx, deltaMins) {
+    const log = getDayLog();
+    const t = log.tasks[tIdx];
+    if (!t) return;
+    pushUndo(`تعديل صافي وقت المهمة (${deltaMins > 0 ? '+' : ''}${deltaMins} د)`);
+    const now = Date.now();
+    const isProgLive = !!(t.status && t.status.includes('Progress') && !t.fixedEndTime && !t.stoppedForToday);
+
+    if (isProgLive) {
+        // Adjust live net duration without touching fixedStartTime!
+        const curNetMins = Math.round(getTaskNetElapsedMs(t, now) / 60000);
+        if (deltaMins < 0 && curNetMins <= 1) {
+            showToast('⚠️ صافي الوقت وصل للحد الأدنى (دقيقة واحدة)');
+            return;
+        }
+        const rawCurAdj = parseInt(t.netAdjustMins, 10) || 0;
+        if (deltaMins < 0 && curNetMins + deltaMins < 1) {
+            t.netAdjustMins = rawCurAdj - (curNetMins - 1);
+        } else {
+            t.netAdjustMins = rawCurAdj + deltaMins;
+        }
+        const newNetStr = formatMsAsHrMin(getTaskNetElapsedMs(t, now), true);
+        showToast(`⏱️ تم تعديل صافي وقت المهمة (${deltaMins > 0 ? '+' : ''}${deltaMins} د) ← الصافي الآن: ${newNetStr} (بدون تغيير البداية)`);
+    } else {
+        // Fixed-end or Completed task: shift end time directly while keeping start time intact!
+        const sStr = t.fixedStartTime || (t.startTimeMs ? formatTime24FromMs(t.startTimeMs) : '08:00');
+        const sMs = hhmmToDateMs(sStr, state.activeDate) || now;
+        const oldEndStr = t.fixedEndTime || '';
+        let curEndMs = oldEndStr ? hhmmToDateMs(oldEndStr, state.activeDate) : null;
+        if (!curEndMs) {
+            const curDurM = Math.max(1, parseDurationToMins(t.dur) || 60);
+            curEndMs = advanceEndMsSkippingCuts(sMs, curDurM * 60000, buildTaskUnifiedCutIntervals(t, state.activeDate));
+        }
+        const eodMax = hhmmToDateMs('23:59', state.activeDate) || (curEndMs + 3600000);
+        let nextEndMs = Math.min(eodMax, Math.max(sMs + 60000, curEndMs + deltaMins * 60000));
+        t.fixedStartTime = sStr;
+        t.fixedEndTime = formatTime24FromMs(nextEndMs);
+        t.endTimeMs = nextEndMs;
+        t.netAdjustMins = 0;
+        const newNetMs = getTaskNetElapsedMs(t, now);
+        t.dur = formatMsAsHrMin(Math.max(60000, newNetMs), true);
+        // Sync normal workers whose end matched the previous fixedEndTime
+        if (t.workerTimings && typeof t.workerTimings === 'object') {
+            Object.values(t.workerTimings).forEach(wt => {
+                if (wt && (!wt.mode || wt.mode === 'normal') && (!wt.to || wt.to === oldEndStr)) {
+                    wt.to = t.fixedEndTime;
+                }
+            });
+            syncWorkerTimingNotesOnTask(t);
+        }
+        showToast(`⏱️ تم تعديل صافي المدة إلى ${t.dur} (${t.fixedStartTime} – ${t.fixedEndTime})`);
+    }
+    syncIrrigatedZonesFromTasks(false);
+    saveState(); renderTasks(log); renderAttendance(log); checkTaskTimers();
 }
 
 function ensureTaskPauseLog(t) {
@@ -5654,7 +5730,8 @@ function updateLiveTimersDomOnly() {
         const tid = el.getAttribute('data-live-range-id');
         const t = log.tasks.find(x => x.id === tid);
         if (t && t.status.includes('Progress')) {
-            el.textContent = `⏱️ ${getTaskDisplayTimeRangeStr(t, now)} (${getTaskReportDurationStr(t, now)}) | ${uiTr('مخصص', 'Edit')} ✏️`;
+            const adjLbl = (parseInt(t.netAdjustMins, 10) || 0) !== 0 ? ` [${t.netAdjustMins > 0 ? '+' : ''}${t.netAdjustMins} د]` : '';
+            el.textContent = `⏱️ ${getTaskDisplayTimeRangeStr(t, now)} (${getTaskReportDurationStr(t, now)})${adjLbl}`;
         }
     });
     updateStickyMiniTimerBar(log, now);
@@ -5720,7 +5797,7 @@ function mergeTimeIntervals(intervals) {
     return merged;
 }
 
-function clampIntervalsToAttendanceWindow(parts, shortName, extraTaskOtHrs = 0) {
+function clampIntervalsToAttendanceWindow(parts, shortName, extraTaskOtHrs = 0, isTeamTask = false, allowTaskOt = false) {
     const log = getDayLog();
     const wRec = (log.attendance || []).find(w => (w.name.split('/')[1] || w.name).trim() === shortName);
     if (!wRec || !wRec.tIn || !wRec.tOut) return parts;
@@ -5730,13 +5807,21 @@ function clampIntervalsToAttendanceWindow(parts, shortName, extraTaskOtHrs = 0) 
     const wOtHrs = parseFloat(wRec.ot) || 0;
     const manualTaskOt = parseFloat(extraTaskOtHrs) || 0;
     const eodMs = hhmmToDateMs('23:59', state.activeDate);
-    const maxPartEnd = parts.reduce((mx, [, b]) => Math.max(mx, b), 0);
-    if (manualTaskOt > 0 || maxPartEnd > attOutMs) {
-        // V18.1: Never silently cut off actual recorded overtime past shift end — allow up to 23:59!
-        attOutMs = eodMs || Math.max(attOutMs + Math.round(manualTaskOt * 3600000), maxPartEnd);
-    } else if (wOtHrs > 0) {
-        attOutMs += Math.round(wOtHrs * 3600000);
-        if (eodMs && attOutMs > eodMs) attOutMs = eodMs;
+
+    // V19.1: For Team tasks, each worker stops strictly at their own attendance tOut (+ personal OT)!
+    if (isTeamTask) {
+        if (wOtHrs > 0) {
+            attOutMs += Math.round(wOtHrs * 3600000);
+            if (eodMs && attOutMs > eodMs) attOutMs = eodMs;
+        }
+    } else {
+        const extraOt = Math.max(wOtHrs, manualTaskOt);
+        if (extraOt > 0) {
+            attOutMs += Math.round(extraOt * 3600000);
+            if (eodMs && attOutMs > eodMs) attOutMs = eodMs;
+        } else if (allowTaskOt) {
+            attOutMs = eodMs || attOutMs;
+        }
     }
     return parts.map(([a, b]) => [Math.max(a, attInMs), Math.min(b, attOutMs)]).filter(([a, b]) => b > a);
 }
@@ -5800,7 +5885,8 @@ function getWorkerIntervalsForTask(t, shortName, nowMs = Date.now()) {
             const awE = hhmmToDateMs(wt.awayTo, state.activeDate);
             if (awS && awE && awE > awS) cleanParts = subtractIntervalRange(cleanParts, awS, awE);
         }
-        cleanParts = clampIntervalsToAttendanceWindow(cleanParts, shortName, taskOtHrs);
+        const isTeamT = Array.isArray(t.workers) && t.workers.includes('Team');
+        cleanParts = clampIntervalsToAttendanceWindow(cleanParts, shortName, taskOtHrs, isTeamT, !!t.allowOvertime);
         cleanParts = deductPausedMsFromIntervals(cleanParts, wtPausedMs);
         const rawMins = Math.round(cleanParts.reduce((s, [a, b]) => s + (b - a), 0) / 60000);
         const mins = isPassive ? Math.min(15, rawMins) : rawMins;
@@ -5810,7 +5896,8 @@ function getWorkerIntervalsForTask(t, shortName, nowMs = Date.now()) {
         return { intervals: cleanParts, mins, rawMins, labelRange: rangeLbl, wt };
     }
 
-    let cleanParts = clampIntervalsToAttendanceWindow(taskParts, shortName, taskOtHrs);
+    const isTeamT2 = Array.isArray(t.workers) && t.workers.includes('Team');
+    let cleanParts = clampIntervalsToAttendanceWindow(taskParts, shortName, taskOtHrs, isTeamT2, !!t.allowOvertime);
     cleanParts = deductPausedMsFromIntervals(cleanParts, wtPausedMs);
     const rawMins = Math.round(cleanParts.reduce((s, [a, b]) => s + (b - a), 0) / 60000);
     const mins = isPassive ? Math.min(15, rawMins) : rawMins;
@@ -5858,7 +5945,7 @@ function computeWorkerTaskHours(log = getDayLog()) {
             const dOut = new Date(state.activeDate + 'T00:00:00');
             dOut.setHours(oh || 16, om || 0, 0, 0);
             if (dOut > dIn) {
-                const brkOv = getBreakOverlapMs(dIn.getTime(), dOut.getTime(), state.activeDate);
+                const brkOv = (state.company && state.company.autoBreakEnabled) ? getBreakOverlapMs(dIn.getTime(), dOut.getTime(), state.activeDate) : 0;
                 shiftMins = Math.max(0, Math.round((dOut.getTime() - dIn.getTime() - brkOv) / 60000));
             }
         }
@@ -8016,19 +8103,29 @@ function syncIrrigatedZonesFromTasks(force = false) {
     }
 }
 
-function calcIrrigationHoursFromTasks() {
-    const log = getDayLog();
-    let totalMins = 0;
-    log.tasks.forEach(t => {
-        if (t.task.includes('Irrigation') && (t.status.includes('Completed') || t.status.includes('Progress'))) {
-            totalMins += parseDurationToMins(getTaskReportDurationStr(t));
+function computeMergedIrrigationHours(log = getDayLog(), dateStr = state.activeDate) {
+    const nowMs = Date.now();
+    const intervals = [];
+    let fallbackMins = 0;
+    (log.tasks || []).forEach(t => {
+        if (t.task && t.task.includes('Irrigation') && (t.status.includes('Completed') || t.status.includes('Progress'))) {
+            const parts = getTaskActiveIntervals(t, nowMs, dateStr);
+            if (parts.length > 0) parts.forEach(iv => intervals.push(iv));
+            else fallbackMins += parseDurationToMins(getTaskReportDurationStr(t, nowMs, dateStr));
         }
     });
-    const hrs = (totalMins / 60).toFixed(1);
+    const merged = mergeTimeIntervals(intervals);
+    const mergedMins = merged.reduce((sum, [a, b]) => sum + (b - a), 0) / 60000;
+    return +((mergedMins + fallbackMins) / 60).toFixed(2);
+}
+
+function calcIrrigationHoursFromTasks() {
+    const log = getDayLog();
+    const hrs = computeMergedIrrigationHours(log, state.activeDate).toFixed(1);
     log.perf.duration = hrs;
     saveState();
     renderReadingsAndTools(log);
-    showToast(`⏱️ إجمالي ساعات الري المكتملة: ${hrs} ساعة`);
+    showToast(`⏱️ صافي ساعات تشغيل نظام الري (بعد دمج الأوقات المتداخلة): ${hrs} ساعة`);
 }
 
 /* ================= Rendering & Navigation ================= */
@@ -8217,12 +8314,8 @@ function renderAttendance(log) {
                 <div class="att-pills">
                     <button class="att-pill ${isPres ? 'st-present' : ''}" onclick="setWorkerAtt(${idx},'Present / حاضر')">${uiTr('حاضر', 'Present')}</button>
                     <button class="att-pill ${isLate ? 'st-late' : ''}" onclick="setWorkerAtt(${idx},'Late / متأخر')">${uiTr('متأخر', 'Late')}</button>
-                    <button class="att-pill ${isHalf ? 'st-half' : ''}" onclick="setWorkerAtt(${idx},'Half Day / نصف يوم')">${uiTr('نصف يوم', 'Half')}</button>
-                    <button class="att-pill ${isOtSt ? 'st-ot' : ''}" onclick="setWorkerAtt(${idx},'Overtime  /  اوفرتايم')">OT</button>
                     <button class="att-pill ${isAbs ? 'st-absent' : ''}" onclick="setWorkerAtt(${idx},'Absent / غائب')">${uiTr('غائب', 'Absent')}</button>
-                    <button class="att-pill" style="${w.note ? 'background:#fef3c7;color:#92400e;border-color:#f59e0b;' : ''}" onclick="openWorkerNoteModal(${idx})" title="إضافة / تعديل ملاحظة حضور العامل">📝${w.note ? '✓' : ''}</button>
-                    <button class="att-pill" onclick="editWorkerModal(${idx})" title="تعديل">✏️</button>
-                    <button class="att-pill" style="color:var(--red);" onclick="deleteWorkerFromToday(${idx})" title="حذف">🗑️</button>
+                    <button class="att-pill" style="${(isHalf || isOtSt || w.note) ? 'background:#ede9fe;color:#5b21b6;border-color:#c4b5fd;' : ''}" onclick="openWorkerMoreMenuModal(${idx})" title="خيارات إضافية (نصف يوم، OT، ملاحظة، تعديل، حذف)">•••${isHalf ? ' ½' : (isOtSt ? ' OT' : '')}</button>
                 </div>
             </div>
             ${!isAbs ? (() => {
@@ -8355,15 +8448,23 @@ function setWorkerAtt(idx, st) {
     const shortName = (w.name.split('/')[1] || w.name).trim();
     let removedFromTasks = 0;
 
+    let emptiedRunningIdx = -1;
     if (st.includes('Absent')) {
-        (log.tasks || []).forEach(t => {
+        (log.tasks || []).forEach((t, tIdx) => {
+            const isNotStOrProg = !!(t.status && (t.status.includes('Not Started') || t.status.includes('Progress')));
+            if (!isNotStOrProg) return;
+            let touched = false;
             if (Array.isArray(t.workers) && t.workers.includes(shortName)) {
                 t.workers = t.workers.filter(x => x !== shortName);
                 removedFromTasks++;
+                touched = true;
             }
             if (t.workerTimings && t.workerTimings[shortName]) {
                 delete t.workerTimings[shortName];
                 syncWorkerTimingNotesOnTask(t);
+            }
+            if (touched && t.status.includes('Progress') && !t.pausedAtMs && !t.stoppedForToday && !t.fixedEndTime) {
+                if (getActiveWorkersCountOnTask(t, log) === 0 && emptiedRunningIdx === -1) emptiedRunningIdx = tIdx;
             }
         });
     }
@@ -8379,7 +8480,10 @@ function setWorkerAtt(idx, st) {
     saveState(); renderAttendance(log);
     if (removedFromTasks > 0) {
         renderTasks(log);
-        showToast(`⚠️ تم تسجيل غياب ${shortName} وإزالته تلقائياً من ${removedFromTasks} مهام اليوم`);
+        showToast(`⚠️ تمت إزالة ${shortName} من ${removedFromTasks} مهام (لم تبدأ/جاري) بسبب الغياب`);
+    }
+    if (emptiedRunningIdx !== -1) {
+        setTimeout(() => openEmptyRunningTaskPrompt(emptiedRunningIdx), 120);
     }
 }
 function onWorkerEntrySelect(idx, val) {
@@ -8462,10 +8566,16 @@ function copyYesterdayCrew() {
     if (!prevDate || !site.logs[prevDate].attendance.length) { showToast('⚠️ لا يوجد سجل كادر سابق'); return; }
     pushUndo('نسخ كادر الأمس');
     getDayLog().attendance = JSON.parse(JSON.stringify(site.logs[prevDate].attendance)).map((w, i) => ({
-        ...w, id: 'w_' + i + '_' + Date.now(), ot: '', note: ''
+        ...w,
+        id: 'w_' + i + '_' + Date.now(),
+        status: 'Present / حاضر',
+        tIn: '08:00',
+        tOut: String(w.type || '').includes('Outside') ? '16:00' : '17:00',
+        ot: '',
+        note: ''
     }));
-    logSectionHistory('att', 'copy', 'نسخ كادر الأمس بالكامل', {});
-    saveState(); renderAttendance(getDayLog()); showToast('📋 تم نسخ كادر الأمس');
+    logSectionHistory('att', 'copy', 'نسخ كادر الأمس مع تصفير الحالات', {});
+    saveState(); renderAttendance(getDayLog()); showToast('📋 تم نسخ كادر الأمس وتصفير حالات الأمس (الجميع حاضر 08:00)');
 }
 function editWorkerModal(idx) {
     const w = getDayLog().attendance[idx];
@@ -8547,6 +8657,8 @@ function saveEditWorker(idx) {
     closeModal(); saveState(); renderAttendance(log); renderTasks(log);
 }
 function promptAddWorker() {
+    const nowStr = formatTime24FromMs(Date.now());
+    const defArrival = (nowStr > '08:05' && nowStr < '17:00') ? nowStr : '08:00';
     openModal(`
         <h3 class="card-title">👷 إضافة عامل خارجي / موظف</h3>
         <label class="lbl">الاسم الكامل:</label><input id="newWName" class="inp" placeholder="اكتب اسم العامل...">
@@ -8554,6 +8666,12 @@ function promptAddWorker() {
         <select id="newWType" class="inp">
             ${ROLES.map(r => `<option value="${r}">${r}</option>`).join('')}
         </select>
+        <label class="lbl">🕒 ساعة الوصول (وقت الدخول الفعلي):</label>
+        <div style="display:flex;gap:5px;align-items:center;margin-bottom:8px;">
+            <input type="time" id="newWTIn" class="inp" style="margin:0;flex:1;font-weight:bold;text-align:center;" value="${esc(defArrival)}">
+            <span class="chip" style="margin:0;" onclick="document.getElementById('newWTIn').value='08:00'">08:00</span>
+            <span class="chip" style="margin:0;background:#e0f2fe;color:#0369a1;" onclick="document.getElementById('newWTIn').value='${esc(nowStr)}'">الآن (${esc(nowStr)})</span>
+        </div>
         <label style="display:block;font-size:12px;font-weight:bold;margin-bottom:10px;"><input type="checkbox" id="newWSavePool" checked> تثبيت في القائمة الدائمة للشركة</label>
         <div class="grid-2"><button class="btn btn-green" onclick="confirmAddWorker()">إضافة</button><button class="btn btn-outline" onclick="closeModal()">إلغاء</button></div>
     `);
@@ -8561,16 +8679,18 @@ function promptAddWorker() {
 function confirmAddWorker() {
     const name = document.getElementById('newWName').value.trim();
     const type = document.getElementById('newWType').value;
+    const tIn = (document.getElementById('newWTIn')?.value || '08:00').trim() || '08:00';
     if (!name) return;
     pushUndo('إضافة عامل: ' + name);
     const tOut = type.includes('Outside') ? '16:00' : '17:00';
+    const initStatus = tIn > '08:05' ? 'Late / متأخر' : 'Present / حاضر';
     const wid = 'w_' + Date.now();
-    getDayLog().attendance.push({ id: wid, name, type, status: 'Present / حاضر', tIn: '08:00', tOut, ot: '', note: '' });
+    getDayLog().attendance.push({ id: wid, name, type, status: initStatus, tIn, tOut, ot: '', note: '' });
     if (document.getElementById('newWSavePool').checked && !state.company.staffPool.some(s => s.name === name)) {
         state.company.staffPool.push({ name, type, tIn: '08:00', tOut });
     }
-    logSectionHistory('att', 'add', `إضافة عامل: ${name}`, { workerId: wid });
-    closeModal(); saveState(); renderAttendance(getDayLog()); showToast('✓ تمت إضافة ' + name);
+    logSectionHistory('att', 'add', `إضافة عامل: ${name} (وصول ${tIn})`, { workerId: wid });
+    closeModal(); saveState(); renderAttendance(getDayLog()); showToast(`✓ تمت إضافة ${name} (دخول ${tIn})`);
 }
 
 /* ================= TAB 2: Tasks, 4 Statuses, Live Timer, Copy Prev Workers, Radar ================= */
@@ -8823,16 +8943,10 @@ function renderTasks(log) {
 
     if (sumBox) {
         sumBox.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:8px;background:white;border:1px solid var(--border);border-radius:10px;padding:6px 8px;">
-            <div style="font-size:11.5px;font-weight:bold;color:var(--text);">
-                المهام: <b>${totalCnt}</b> (<span style="color:#16a34a;">✅ ${doneCnt}</span> | <span style="color:#d97706;">⏳ ${pendingCnt}</span>)
-            </div>
-            <div style="display:flex;gap:4px;">
-                <span class="chip ${taskStatusFilter === 'all' ? 'active' : ''}" style="margin:0;padding:3px 8px;" onclick="setTaskStatusFilter('all')">الكل (${totalCnt})</span>
-                <span class="chip ${taskStatusFilter === 'pending' ? 'active' : ''}" style="margin:0;padding:3px 8px;" onclick="setTaskStatusFilter('pending')">⏳ المتبقي (${pendingCnt})</span>
-                <span class="chip ${taskStatusFilter === 'done' ? 'active' : ''}" style="margin:0;padding:3px 8px;" onclick="setTaskStatusFilter('done')">✅ المكتمل (${doneCnt})</span>
-            </div>
-        </div>`;
+            <span class="chip ${taskStatusFilter === 'all' ? 'active' : ''}" style="margin:0;padding:4px 7px;font-size:10.5px;" onclick="setTaskStatusFilter('all')">الكل (${totalCnt})</span>
+            <span class="chip ${taskStatusFilter === 'pending' ? 'active' : ''}" style="margin:0;padding:4px 7px;font-size:10.5px;" onclick="setTaskStatusFilter('pending')">⏳ ${pendingCnt}</span>
+            <span class="chip ${taskStatusFilter === 'done' ? 'active' : ''}" style="margin:0;padding:4px 7px;font-size:10.5px;" onclick="setTaskStatusFilter('done')">✅ ${doneCnt}</span>
+        `;
     }
 
     checkEndOfShiftReminder();
@@ -8866,7 +8980,7 @@ function renderTasks(log) {
         const timeRangeStr = getTaskDisplayTimeRangeStr(t);
         const repDurStr = getTaskReportDurationStr(t);
         const manualOtNum = parseFloat(t.manualOt) || 0;
-        const isDoneCollapsed = isDone && !expandedDoneTaskIds.has(t.id);
+        const isDoneCollapsed = false;
         const isMoreOpen = openMoreCardIds.has(t.id);
 
         const capVal = parseFloat(t.tankerCapacity) || 0;
@@ -8922,9 +9036,8 @@ function renderTasks(log) {
         return `
         <div id="taskCard_${idx}" class="card ${cardClass}">
             ${isDone ? `
-            <div style="display:flex;justify-content:space-between;align-items:center;background:#dcfce7;border:1px solid #86efac;border-radius:7px;padding:4px 8px;margin-bottom:7px;font-size:11px;color:#166534;font-weight:bold;">
-                <span>✅ مهمة مكتملة</span>
-                <button class="btn btn-outline btn-sm" style="background:white;color:#166534;border-color:#86efac;padding:1px 7px;font-size:10.5px;" onclick="toggleDoneCardExpand('${t.id}')">▲ طي البطاقة</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;background:#dcfce7;border:1px solid #86efac;border-radius:7px;padding:3px 8px;margin-bottom:6px;font-size:11px;color:#166534;font-weight:bold;">
+                <span>✅ مهمة مكتملة (${esc(timeRangeStr)} • ${esc(repDurStr)})</span>
             </div>` : ''}
 
             <!-- Row 1: Order, Title, Zone & Carry-Over -->
@@ -8961,16 +9074,24 @@ function renderTasks(log) {
                 ${IRR_DESC_PRESETS.map(pr => `<span class="chip ${t.desc === pr.text ? 'active' : ''}" onclick="applyIrrPreset(${idx}, '${esc(pr.text)}', '${pr.dur}')">${pr.label}</span>`).join('')}
             </div>` : ''}
 
-            <!-- Row 3: Unified Time Control Pill + Break Toggle + Workers + Photos -->
+            <!-- Row 3: Clean Actual Time Display + Optional Break Toggle (No "مخصص" lock on card face!) -->
             <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px;">
-                <button type="button" class="btn btn-blue btn-sm" style="border-radius:99px;padding:5px 10px;font-size:11.5px;" onclick="openTaskTimeControlModal(${idx})" title="تعديل وقت المهمة، الاستراحة، الأوفرتايم، وأوقات العمال" ${isProg ? `data-live-range-id="${t.id}"` : ''}>
-                    ⏱️ ${esc(timeRangeStr)} (${esc(repDurStr)}) | ${uiTr('مخصص', 'Edit')} ✏️
-                </button>
-                <span class="chip" style="margin:0;background:${t.ignoreBreak ? '#fef3c7' : '#f1f5f9'};color:${t.ignoreBreak ? '#92400e' : '#475569'};border-color:${t.ignoreBreak ? '#f59e0b' : 'var(--border)'};" onclick="toggleTaskIgnoreBreak(${idx})" title="اضغط للتبديل بين خصم الاستراحة تلقائياً أو إيقافه يدوياً">
-                    ☕ ${t.ignoreBreak ? uiTr('بدون استراحة (يدوي)', 'No Break (Manual)') : uiTr('استراحة تلقائية', 'Auto Break')}
+                <span class="badge" style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;padding:4px 9px;font-size:11.5px;" ${isProg ? `data-live-range-id="${t.id}"` : ''}>
+                    ⏱️ ${esc(timeRangeStr)} (${esc(repDurStr)})${(parseInt(t.netAdjustMins, 10) || 0) !== 0 ? ` [${t.netAdjustMins > 0 ? '+' : ''}${t.netAdjustMins} د]` : ''}
                 </span>
-                ${manualOtNum > 0 ? `<span class="badge" style="background:#ede9fe;color:#5b21b6;">OT +${manualOtNum}h</span>` : ''}
+                <span class="chip" style="margin:0;background:${isTaskBreakDeducted(t) ? '#fef3c7' : '#f1f5f9'};color:${isTaskBreakDeducted(t) ? '#92400e' : '#475569'};border-color:${isTaskBreakDeducted(t) ? '#f59e0b' : 'var(--border)'};" onclick="toggleTaskIgnoreBreak(${idx})" title="اضغط لتفعيل أو إيقاف خصم استراحة الظهر يدوياً">
+                    ☕ ${isTaskBreakDeducted(t) ? uiTr('خصم استراحة (مفعّل)', 'Break Deducted') : uiTr('بدون خصم استراحة', 'No Break Cut')}
+                </span>
+                ${(manualOtNum > 0 || t.allowOvertime) ? `<span class="badge" style="background:#ede9fe;color:#5b21b6;">⏰ OT${manualOtNum > 0 ? ' +' + manualOtNum + 'h' : ' مفعّل'}</span>` : ''}
             </div>
+            ${(!isProg && !isNotSt && !isCarried) ? `
+            <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:6px;">
+                <span style="font-size:10px;color:var(--muted);font-weight:bold;">تعديل صافي الوقت:</span>
+                <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:#fef2f2;color:#b91c1c;border-color:#fca5a5;" onclick="quickAdjustTaskNetMins(${idx}, -15)">-15 د</span>
+                <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:#fef2f2;color:#b91c1c;border-color:#fca5a5;" onclick="quickAdjustTaskNetMins(${idx}, -30)">-30 د</span>
+                <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:#f0fdf4;color:#166534;border-color:#86efac;" onclick="quickAdjustTaskNetMins(${idx}, 15)">+15 د</span>
+                <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:#f0fdf4;color:#166534;border-color:#86efac;" onclick="quickAdjustTaskNetMins(${idx}, 30)">+30 د</span>
+            </div>` : ''}
 
             ${isProg ? (() => {
                 const lMeta = getTaskLiveProgressMeta(t);
@@ -9000,23 +9121,28 @@ function renderTasks(log) {
                     <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:#fffbeb;color:#92400e;border-color:#fcd34d;" onclick="quickShiftActivePauseMins(${idx}, -60)">-1 س</span>
                     <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:#fef3c7;color:#92400e;border-color:#f59e0b;" onclick="openEditActivePauseModal(${idx})">🕒 تعديل ساعة التوقف ✏️</span>
                     ` : `
-                    <span style="font-size:10px;color:var(--muted);font-weight:bold;">${uiTr('بدأت قبل:', 'Started ago:')}</span>
-                    <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:white;" onclick="quickShiftTaskStartMins(${idx}, -15)">-15 د</span>
-                    <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:white;" onclick="quickShiftTaskStartMins(${idx}, -30)">-30 د</span>
-                    <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:white;" onclick="quickShiftTaskStartMins(${idx}, -60)">-1 س</span>
-                    <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:white;" onclick="quickShiftTaskStartMins(${idx}, 15)" title="تقديم البداية +15 دقيقة">+15 د</span>
-                    <span style="margin-right:auto;display:inline-flex;gap:3px;flex-wrap:wrap;">
-                        ${!lMeta.isOpen ? `
-                            <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:#dcfce7;color:#166534;border-color:#86efac;" onclick="extendTaskPlannedMins(${idx}, 15)" title="تمديد الوقت المخصص +15 دقيقة">+15 د</span>
-                            <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:#dcfce7;color:#166534;border-color:#86efac;" onclick="extendTaskPlannedMins(${idx}, 30)" title="تمديد الوقت المخصص +30 دقيقة">+30 د</span>
-                            <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:#e0f2fe;color:#0369a1;border-color:#7dd3fc;" onclick="setTaskDurModeQuick(${idx}, 'open')" title="تحويل إلى وقت مفتوح بدون حد أحمر">🔓 مفتوح</span>
-                        ` : `
-                            <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:#f1f5f9;" onclick="setTaskDurModeQuick(${idx}, 'timed')" title="تفعيل وقت محدد وتنبيه">⏱️ تحديد مدة</span>
-                        `}
-                    </span>
+                    <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;width:100%;">
+                        <span style="font-size:10px;color:var(--muted);font-weight:bold;">${uiTr('ساعة البداية:', 'Start time:')}</span>
+                        <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:white;" onclick="quickShiftTaskStartMins(${idx}, -15)">-15 د</span>
+                        <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:white;" onclick="quickShiftTaskStartMins(${idx}, -30)">-30 د</span>
+                        <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:white;" onclick="quickShiftTaskStartMins(${idx}, -60)">-1 س</span>
+                        <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:white;" onclick="quickShiftTaskStartMins(${idx}, 15)" title="تقديم البداية +15 دقيقة">+15 د</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;width:100%;margin-top:3px;">
+                        <span style="font-size:10px;color:#0369a1;font-weight:bold;">${uiTr('تعديل صافي الوقت:', 'Adjust net time:')}</span>
+                        <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:#fef2f2;color:#b91c1c;border-color:#fca5a5;" onclick="quickAdjustTaskNetMins(${idx}, -15)" title="إنقاص 15 دقيقة من صافي وقت المهمة بدون تغيير البداية">-15 د</span>
+                        <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:#fef2f2;color:#b91c1c;border-color:#fca5a5;" onclick="quickAdjustTaskNetMins(${idx}, -30)" title="إنقاص 30 دقيقة من صافي وقت المهمة بدون تغيير البداية">-30 د</span>
+                        <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:#f0fdf4;color:#166534;border-color:#86efac;" onclick="quickAdjustTaskNetMins(${idx}, 15)" title="إضافة 15 دقيقة لصافي وقت المهمة">+15 د</span>
+                        <span class="chip" style="margin:0;padding:2px 7px;font-size:10px;background:#f0fdf4;color:#166534;border-color:#86efac;" onclick="quickAdjustTaskNetMins(${idx}, 30)" title="إضافة 30 دقيقة لصافي وقت المهمة">+30 د</span>
+                    </div>
+                    ${isTaskCappedByShiftEnd(t) ? `
+                    <div style="width:100%;margin-top:4px;background:#ede9fe;border:1px solid #c4b5fd;border-radius:7px;padding:4px 8px;font-size:11px;color:#5b21b6;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                        <span>⏹️ توقف العداد تلقائياً على نهاية الدوام الرسمي</span>
+                        <button type="button" class="btn btn-purple btn-sm" style="padding:2px 8px;font-size:10.5px;" onclick="enableTaskOvertime(${idx})">⏰ تمديد OT</button>
+                    </div>` : ''}
                     `}
                 </div>
-                ${(isNowInDailyBreak() && !t.ignoreBreak && !t.pausedAtMs) ? `
+                ${(isNowInDailyBreak() && isTaskBreakDeducted(t) && !t.pausedAtMs) ? `
                 <div style="margin-top:4px;background:#fef3c7;border:1px solid #f59e0b;border-radius:7px;padding:4px 8px;font-size:11px;color:#92400e;display:flex;justify-content:space-between;align-items:center;">
                     <span>☕ العداد متوقف تلقائياً لاستراحة الظهر</span>
                     <button type="button" class="btn btn-orange btn-sm" style="padding:2px 7px;font-size:10px;" onclick="toggleTaskIgnoreBreak(${idx})">▶️ العمل مستمر (احسب الوقت)</button>
@@ -9068,7 +9194,8 @@ function renderTasks(log) {
                         const bg = isRt ? '#fef3c7' : (isMv ? '#f3e8ff' : '#f0fdf4');
                         const col = isRt ? '#92400e' : (isMv ? '#6b21a8' : '#166534');
                         const brd = isRt ? '#fcd34d' : (isMv ? '#d8b4fe' : '#86efac');
-                        return `<span class="chip" onclick="openTaskTimeControlModal(${idx})" style="background:${bg};color:${col};border-color:${brd};">👤 ${esc(wn)}${timeTag}</span>`;
+                        const retBtn = (wt.mode === 'from_moved' && wt.srcTaskId && !wt.returnedToSrc) ? ` <button type="button" class="btn btn-orange btn-sm" style="padding:1px 5px;font-size:9.5px;margin-right:3px;" onclick="event.stopPropagation();returnWorkerToSourceTask(${idx}, '${esc(wn)}')" title="إرجاع العامل لمهمته السابقة يدوياً">↩️ إرجاع</button>` : '';
+                        return `<span class="chip" onclick="openQuickCrewAssignModal(${idx})" style="background:${bg};color:${col};border-color:${brd};">👤 ${esc(wn)}${timeTag}${retBtn}</span>`;
                     }).join('');
                 })()}
                 ${prevHasWorkers ? `<span class="chip" style="color:var(--blue);border-color:#bae6fd;" onclick="copyWorkersFromPrevTask(${idx})">👥 نفس عمال السابقة</span>` : ''}
@@ -9077,6 +9204,7 @@ function renderTasks(log) {
             </div>
             ${isMoreOpen ? `
             <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px;padding:5px 7px;background:#f8fafc;border:1px dashed var(--border);border-radius:8px;">
+                <span class="chip" style="margin:0;background:#e0f2fe;color:#0369a1;border-color:#7dd3fc;" onclick="openTaskTimeControlModal(${idx})">⚙️ ضبط وقت مخصص (ثانوي)</span>
                 <span class="chip" style="margin:0;" onclick="jumpToZoneFromTask('${esc(t.zones)}')">🌿 جرد المنطقة</span>
                 <span class="chip" style="margin:0;" onclick="duplicateTask(${idx})">📋 نسخ المهمة</span>
                 ${canSplit ? `<span class="chip" style="margin:0;" onclick="splitTaskZones(${idx})">✂️ تفريق المناطق</span>` : ''}
@@ -9211,7 +9339,9 @@ function applyIrrPreset(idx, txt, dur) {
     pushUndo('تغيير نوع الري');
     const log = getDayLog();
     const t = log.tasks[idx];
-    t.desc = txt; t.dur = dur;
+    t.desc = txt;
+    t.plannedDur = dur;
+    if (!t.status.includes('Progress') && !t.fixedEndTime) t.dur = dur;
     t.isTanker = txt.toLowerCase().includes('tanker');
     if (t.isTanker && !t.tankerCapacity) { t.tankerCapacity = TANKER_FULL_CAPACITY; t.tankerTrips = 1; }
     logSectionHistory('tasks', 'edit', `${t.zones}: ${txt}`, { taskId: t.id });
@@ -9615,21 +9745,55 @@ function openQuickCrewAssignModal(tIdx) {
     `);
 }
 
+function getActiveWorkersCountOnTask(t, log = getDayLog()) {
+    if (!t) return 0;
+    const wList = Array.isArray(t.workers) ? t.workers : [];
+    if (!wList.length) return 0;
+    const names = wList.includes('Team') ? resolveAssignedWorkerShortNames(t, log) : wList;
+    const wtMap = t.workerTimings || {};
+    return names.filter(wn => {
+        const wt = wtMap[wn];
+        return !(wt && (wt.mode === 'moved' || wt.to));
+    }).length;
+}
+
+function openEmptyRunningTaskPrompt(tIdx) {
+    const log = getDayLog();
+    const t = log.tasks[tIdx];
+    if (!t || !t.status || !t.status.includes('Progress') || t.pausedAtMs || t.stoppedForToday || t.fixedEndTime) return;
+    openModal(`
+        <h3 class="card-title">⚠️ المهمة الجارية (${esc(t.zones)}) بدون عمال الآن</h3>
+        <p style="font-size:12px;color:var(--muted);margin-top:0;">تمت إزالة أو نقل آخر عامل من هذه المهمة الجارية. ماذا تريد أن يفعل العداد؟</p>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+            <button class="btn btn-orange btn-full" style="margin:0;" onclick="confirmTaskPauseWithReason(${tIdx}, 'فراغ المهمة من العمال')">⏸️ إيقاف العداد مؤقتاً الآن</button>
+            <button class="btn btn-blue btn-full" style="margin:0;" onclick="closeModal();showToast('▶️ تم إبقاء عداد المهمة شغّالاً')">▶️ إبقاء العداد شغّالاً</button>
+        </div>
+    `);
+}
+
 function quickToggleTeamOnTask(tIdx) {
     const log = getDayLog();
     const t = log.tasks[tIdx];
     if (!t) return;
     pushUndo('تعيين الفريق كامل');
+    let becameEmptyRunning = false;
     if ((t.workers || []).includes('Team')) {
         t.workers = [];
         t.workerTimings = {};
+        if (t.status && t.status.includes('Progress') && !t.pausedAtMs && !t.stoppedForToday && !t.fixedEndTime) {
+            becameEmptyRunning = true;
+        }
     } else {
         t.workers = ['Team'];
         stampWorkersOnTaskLifecycle(t, log, (t.status && t.status.includes('Completed')) ? 'finish' : 'start');
     }
     syncWorkerTimingNotesOnTask(t);
     saveState(); renderTasks(log); renderAttendance(log);
-    openQuickCrewAssignModal(tIdx);
+    if (becameEmptyRunning) {
+        openEmptyRunningTaskPrompt(tIdx);
+    } else {
+        openQuickCrewAssignModal(tIdx);
+    }
 }
 
 function quickToggleSingleWorkerOnTask(tIdx, shortName) {
@@ -9641,24 +9805,54 @@ function quickToggleSingleWorkerOnTask(tIdx, shortName) {
         t.workers = resolveAssignedWorkerShortNames(t, log);
     }
     const exists = t.workers.includes(shortName);
+    // V19.1: Block double-assigning a worker who is currently active on another In-Progress task!
+    if (!exists) {
+        const conflict = findWorkerOtherRunningTask(log, shortName, tIdx);
+        const targetIsRunning = !!(t.status && t.status.includes('Progress') && !t.stoppedForToday && !t.fixedEndTime);
+        if (conflict && targetIsRunning) {
+            openModal(`
+                <h3 class="card-title">🚫 تعارض تعيين — ${esc(shortName)}</h3>
+                <p style="font-size:12.5px;line-height:1.6;">العامل <b>${esc(shortName)}</b> يعمل حالياً في مهمة جارية أخرى: <b>#${conflict.idx + 1} [${esc(conflict.task.zones)}]</b>.<br>لا يمكن تعيين العامل على مهمّتين شغّالتين بنفس الوقت.</p>
+                <div class="grid-2" style="margin-top:10px;">
+                    <button class="btn btn-orange" onclick="confirmAutoTransferWorker(${conflict.idx}, ${tIdx}, '${esc(shortName)}')">🔀 نقله لهنا وإقفال الأولى</button>
+                    <button class="btn btn-outline" onclick="openQuickCrewAssignModal(${tIdx})">إلغاء</button>
+                </div>
+            `);
+            return;
+        }
+    }
+
     pushUndo(exists ? `إزالة ${shortName}` : `تعيين ${shortName}`);
+    let becameEmptyRunning = false;
     if (exists) {
         t.workers = t.workers.filter(x => x !== shortName);
         if (t.workerTimings) delete t.workerTimings[shortName];
+        if (t.status && t.status.includes('Progress') && !t.pausedAtMs && !t.stoppedForToday && !t.fixedEndTime) {
+            if (getActiveWorkersCountOnTask(t, log) === 0) becameEmptyRunning = true;
+        }
     } else {
         t.workers.push(shortName);
         if (!t.workerTimings) t.workerTimings = {};
         const nowMs = Date.now();
         const todayStr = getLocalDateStr(nowMs);
-        const taskStart = t.fixedStartTime || (t.startTimeMs ? formatTime24FromMs(t.startTimeMs) : '');
-        const tStartMs = taskStart ? hhmmToDateMs(taskStart, state.activeDate) : null;
-        const isMidRun = !!(t.status && t.status.includes('Progress') && !t.fixedEndTime && !t.stoppedForToday && state.activeDate === todayStr && tStartMs && (nowMs - tStartMs) > 3 * 60000);
-        const fromStr = isMidRun ? formatTime24FromMs(nowMs) : (taskStart || (t.status.includes('Progress') ? formatTime24FromMs(nowMs) : ''));
-        t.workerTimings[shortName] = { from: fromStr, to: t.fixedEndTime || '', mode: 'normal', note: '' };
+        const isNotSt = !!(t.status && (t.status.includes('Not Started') || t.status.includes('Carried Over')));
+        if (isNotSt) {
+            t.workerTimings[shortName] = { from: '', to: '', mode: 'normal', note: '' };
+        } else {
+            const taskStart = t.fixedStartTime || (t.startTimeMs ? formatTime24FromMs(t.startTimeMs) : '');
+            const tStartMs = taskStart ? hhmmToDateMs(taskStart, state.activeDate) : null;
+            const isMidRun = !!(t.status && t.status.includes('Progress') && !t.fixedEndTime && !t.stoppedForToday && state.activeDate === todayStr && tStartMs && (nowMs - tStartMs) > 3 * 60000);
+            const fromStr = isMidRun ? formatTime24FromMs(nowMs) : (taskStart || (t.status.includes('Progress') ? formatTime24FromMs(nowMs) : ''));
+            t.workerTimings[shortName] = { from: fromStr, to: t.fixedEndTime || '', mode: 'normal', note: '' };
+        }
     }
     syncWorkerTimingNotesOnTask(t);
     saveState(); renderTasks(log); renderAttendance(log);
-    openQuickCrewAssignModal(tIdx);
+    if (becameEmptyRunning) {
+        openEmptyRunningTaskPrompt(tIdx);
+    } else {
+        openQuickCrewAssignModal(tIdx);
+    }
 }
 
 function confirmAutoTransferWorker(fromIdx, toIdx, shortName) {
@@ -9690,19 +9884,75 @@ function confirmAutoTransferWorker(fromIdx, toIdx, shortName) {
     }
     if (!dstTask.workers.includes(shortName)) dstTask.workers.push(shortName);
     if (!dstTask.workerTimings) dstTask.workerTimings = {};
+    // V19.1: If destination task is "Not Started", do NOT start worker time until user manually starts it!
+    const dstIsNotSt = !!(dstTask.status && (dstTask.status.includes('Not Started') || dstTask.status.includes('Carried Over')));
     dstTask.workerTimings[shortName] = {
-        from: nowStr,
+        from: dstIsNotSt ? '' : nowStr,
         to: dstTask.fixedEndTime || '',
         mode: 'from_moved',
         srcTaskId: srcTask.id,
         srcZones: srcTask.zones,
+        returnedToSrc: false,
         note: `من (${srcTask.zones})`
     };
     syncWorkerTimingNotesOnTask(dstTask, true);
 
+    const srcEmptyRunning = !!(srcTask.status && srcTask.status.includes('Progress') && !srcTask.pausedAtMs && !srcTask.stoppedForToday && !srcTask.fixedEndTime && getActiveWorkersCountOnTask(srcTask, log) === 0);
+
     saveState(); renderTasks(log); renderAttendance(log);
-    openQuickCrewAssignModal(toIdx);
-    showToast(`🔀 تم نقل ${shortName} من [${srcTask.zones}] إلى [${dstTask.zones}] الساعة ${nowStr}`);
+    showToast(dstIsNotSt
+        ? `🔀 تم نقل ${shortName} من [${srcTask.zones}] إلى [${dstTask.zones}] (لن يُحسب وقته هناك إلا عند تشغيلها)`
+        : `🔀 تم نقل ${shortName} من [${srcTask.zones}] إلى [${dstTask.zones}] الساعة ${nowStr}`);
+    if (srcEmptyRunning) {
+        openEmptyRunningTaskPrompt(fromIdx);
+    } else {
+        openQuickCrewAssignModal(toIdx);
+    }
+}
+
+function returnWorkerToSourceTask(dstIdx, shortName) {
+    const log = getDayLog();
+    const dstTask = log.tasks[dstIdx];
+    if (!dstTask || !dstTask.workerTimings || !dstTask.workerTimings[shortName]) return;
+    const dWt = dstTask.workerTimings[shortName];
+    const srcIdx = (log.tasks || []).findIndex(x => x.id === dWt.srcTaskId);
+    if (srcIdx === -1) {
+        showToast('⚠️ المهمة الأصلية غير موجودة');
+        return;
+    }
+    const srcTask = log.tasks[srcIdx];
+    pushUndo(`إرجاع ${shortName} إلى ${srcTask.zones}`);
+    const nowStr = formatTime24FromMs(Date.now());
+
+    // Close worker's time on destination task (if it had started)
+    if (dWt.from && !dWt.to) dWt.to = nowStr;
+    dWt.returnedToSrc = true;
+    syncWorkerTimingNotesOnTask(dstTask, true);
+
+    // Return worker to source task as roundtrip (away window = transfer out -> return now)
+    if (!srcTask.workerTimings) srcTask.workerTimings = {};
+    const sWt = srcTask.workerTimings[shortName] || {};
+    const awayFrom = sWt.to || dWt.from || nowStr;
+    srcTask.workerTimings[shortName] = {
+        from: sWt.from || srcTask.fixedStartTime || '08:00',
+        to: srcTask.fixedEndTime || '',
+        mode: 'roundtrip',
+        awayFrom,
+        awayTo: nowStr,
+        destTaskId: dstTask.id,
+        destZones: dstTask.zones,
+        note: `عاد من (${dstTask.zones}) الساعة ${nowStr}`
+    };
+    if (!Array.isArray(srcTask.workers)) srcTask.workers = [];
+    if (!srcTask.workers.includes('Team') && !srcTask.workers.includes(shortName)) srcTask.workers.push(shortName);
+    syncWorkerTimingNotesOnTask(srcTask, true);
+
+    const dstEmptyRunning = !!(dstTask.status && dstTask.status.includes('Progress') && !dstTask.pausedAtMs && !dstTask.stoppedForToday && !dstTask.fixedEndTime && getActiveWorkersCountOnTask(dstTask, log) === 0);
+    saveState(); renderTasks(log); renderAttendance(log);
+    showToast(`↩️ تم إرجاع ${shortName} إلى مهمته السابقة [${srcTask.zones}] الساعة ${nowStr}`);
+    if (dstEmptyRunning) {
+        openEmptyRunningTaskPrompt(dstIdx);
+    }
 }
 
 function openZonePickerModal(tIdx) {
@@ -9727,6 +9977,13 @@ function savePickedZones(tIdx) {
         const t = getDayLog().tasks[tIdx];
         const oldZones = t.zones;
         t.zones = val;
+        // V19.1: Automatically delete zone-specific notes for any removed zone!
+        if (t.zoneNotes && typeof t.zoneNotes === 'object') {
+            const keptSet = new Set(val.split(',').map(s => s.trim()).filter(Boolean));
+            Object.keys(t.zoneNotes).forEach(zk => {
+                if (!keptSet.has(zk)) delete t.zoneNotes[zk];
+            });
+        }
         if (oldZones !== val) {
             recordActivity({ sec: 'tasks', label: 'تعديل مناطق مهمة', before: oldZones, after: val, jump: { tab: 'tasks', taskId: t.id }, revert: { type: 'task_zones', taskId: t.id, oldZones } });
         }
@@ -9735,12 +9992,87 @@ function savePickedZones(tIdx) {
     closeModal(); saveState(); renderTasks(getDayLog());
 }
 
-function setTaskStatus(idx, st) {
-    pushUndo('تغيير حالة مهمة');
+function openQuickCompleteTimeModal(idx) {
     const log = getDayLog();
     const t = log.tasks[idx];
+    if (!t) return;
+    const now = Date.now();
+    const nowStr = formatTime24FromMs(now);
+    const planMins = parseDurationToMins(t.plannedDur || t.dur) || 60;
+    const defaultStartMs = Math.max(hhmmToDateMs('07:00', state.activeDate) || (now - planMins * 60000), now - planMins * 60000);
+    const defStart = t.fixedStartTime || formatTime24FromMs(defaultStartMs);
+    openModal(`
+        <h3 class="card-title">✅ تحديد وقت إكمال المهمة (${esc(t.zones)})</h3>
+        <p style="font-size:11.5px;color:var(--muted);margin-top:0;">هذه المهمة كانت بحالة «لم يبدأ» — حدد وقت البدء والانتهاء الفعلي:</p>
+        <div class="grid-2" style="margin-bottom:8px;">
+            <div>
+                <label class="lbl">من الساعة:</label>
+                <input type="time" id="qcStartTime" class="inp" style="font-weight:bold;text-align:center;" value="${esc(defStart)}">
+            </div>
+            <div>
+                <label class="lbl">إلى الساعة:</label>
+                <input type="time" id="qcEndTime" class="inp" style="font-weight:bold;text-align:center;" value="${esc(nowStr)}">
+            </div>
+        </div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;">
+            <span class="chip" style="margin:0;" onclick="applyQuickCompleteDur(15)">15 د</span>
+            <span class="chip" style="margin:0;" onclick="applyQuickCompleteDur(30)">30 د</span>
+            <span class="chip" style="margin:0;" onclick="applyQuickCompleteDur(60)">1 ساعة</span>
+            <span class="chip" style="margin:0;" onclick="applyQuickCompleteDur(90)">1:30 س</span>
+            <span class="chip" style="margin:0;" onclick="applyQuickCompleteDur(120)">2 ساعة</span>
+        </div>
+        <div class="grid-2">
+            <button class="btn btn-green" onclick="confirmQuickCompleteTask(${idx})">✓ اعتماد وإكمال</button>
+            <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+        </div>
+    `);
+}
+
+function applyQuickCompleteDur(mins) {
+    const eInp = document.getElementById('qcEndTime');
+    const sInp = document.getElementById('qcStartTime');
+    if (!eInp || !sInp) return;
+    const eMs = hhmmToDateMs(eInp.value || formatTime24FromMs(Date.now()), state.activeDate) || Date.now();
+    const sMs = Math.max(hhmmToDateMs('05:00', state.activeDate) || (eMs - mins * 60000), eMs - mins * 60000);
+    sInp.value = formatTime24FromMs(sMs);
+}
+
+function confirmQuickCompleteTask(idx) {
+    const log = getDayLog();
+    const t = log.tasks[idx];
+    if (!t) return;
+    const sVal = (document.getElementById('qcStartTime')?.value || '08:00').trim();
+    const eVal = (document.getElementById('qcEndTime')?.value || formatTime24FromMs(Date.now())).trim();
+    const sMs = hhmmToDateMs(sVal, state.activeDate);
+    const eMs = hhmmToDateMs(eVal, state.activeDate);
+    if (!sMs || !eMs || eMs <= sMs) {
+        showToast('⚠️ وقت النهاية يجب أن يكون بعد وقت البداية');
+        return;
+    }
+    t.fixedStartTime = sVal;
+    t.fixedEndTime = eVal;
+    t.startTimeMs = sMs;
+    t.endTimeMs = eMs;
+    t.dur = formatMsAsHrMin(eMs - sMs, true);
+    t._skipQuickCompletePrompt = true;
+    closeModal();
+    setTaskStatus(idx, 'Completed / مكتمل');
+}
+
+function setTaskStatus(idx, st) {
+    const log = getDayLog();
+    const t = log.tasks[idx];
+    if (!t) return;
+    const oldSt = t.status || '';
+    // V19.1: If marking a "Not Started" task directly as Completed, open quick time popup instead of inventing 08:00!
+    if (st.includes('Completed') && (oldSt.includes('Not Started') || oldSt.includes('Carried Over')) && !t._skipQuickCompletePrompt) {
+        openQuickCompleteTimeModal(idx);
+        return;
+    }
+    delete t._skipQuickCompletePrompt;
+
+    pushUndo('تغيير حالة مهمة');
     const oldSnap = JSON.parse(JSON.stringify(t));
-    const oldSt = t.status;
     t.status = st;
     const now = Date.now();
     const nowDate = new Date(now);
@@ -9748,7 +10080,31 @@ function setTaskStatus(idx, st) {
     const nowMins = nowDate.getHours() * 60 + nowDate.getMinutes();
 
     if (st.includes('Progress') && !oldSt.includes('Progress')) {
-        // V18.1: Preserve original planned duration & never snap afternoon/OT starts back to 08:00!
+        // V19.1: Check if resuming from Blocked — automatically deduct breakdown gap & add editable auto-note!
+        let breakdownNoteAdded = '';
+        if (oldSt.includes('Blocked')) {
+            const blkStartMs = t.blockedAtMs || t.endTimeMs || (t.fixedEndTime ? hhmmToDateMs(t.fixedEndTime, state.activeDate) : null);
+            if (blkStartMs && now > blkStartMs + 30000) {
+                const blkFromStr = formatTime24FromMs(blkStartMs);
+                const blkToStr = formatTime24FromMs(now);
+                const blkMins = Math.max(1, Math.round((now - blkStartMs) / 60000));
+                const pLog = ensureTaskPauseLog(t);
+                pLog.push({
+                    id: 'pl_blk_' + now,
+                    from: blkFromStr,
+                    fromMs: blkStartMs,
+                    to: blkToStr,
+                    toMs: now,
+                    reason: 'فترة عطل / توقف (Blocked)',
+                    autoKey: 'pause_blk_' + now
+                });
+                recomputePausedTotalMsFromLog(t);
+                syncPauseLogAutoNotes(t, true);
+                breakdownNoteAdded = ` (تم خصم فترة العطل ${blkMins} د تلقائياً)`;
+            }
+            delete t.blockedAtMs;
+        }
+
         if (!t.plannedDur) t.plannedDur = t.dur || '1:00 hr';
         t.fixedEndTime = '';
         t.stoppedForToday = false;
@@ -9767,7 +10123,7 @@ function setTaskStatus(idx, st) {
         if (state.activeDate !== todayStr) {
             showToast(`⚠️ تنبيه: بدأت المهمة (${t.fixedStartTime}) وأنت تفتح تاريخ (${state.activeDate}) وليس تاريخ اليوم (${todayStr})!`);
         } else {
-            showToast(`▶️ ${uiTr('بدأت المهمة الساعة', 'Task started at')} ${t.fixedStartTime}`);
+            showToast(`▶️ ${uiTr('بدأت المهمة الساعة', 'Task started at')} ${t.fixedStartTime}${breakdownNoteAdded}`);
         }
     } else if (st.includes('Completed')) {
         if (t.pausedAtMs) finalizeOpenTaskPause(t, now);
@@ -9776,11 +10132,11 @@ function setTaskStatus(idx, st) {
         }
         let overShiftMins = 0;
         if (oldSt.includes('Progress')) {
-            const netMs = getTaskNetElapsedMs(t, now);
+            const parts = getTaskActiveIntervals(t, now);
+            const netMs = Math.max(0, parts.reduce((sum, [a, b]) => sum + (b - a), 0));
             if (netMs > 0) t.dur = formatMsAsHrMin(netMs, true);
             else t.dur = '0:01 hr';
             if (!t.fixedEndTime) {
-                const parts = getTaskActiveIntervals(t, now);
                 if (parts.length > 0) {
                     let realEndMs = parts[parts.length - 1][1];
                     t.fixedEndTime = formatTime24FromMs(realEndMs);
@@ -9790,6 +10146,7 @@ function setTaskStatus(idx, st) {
                         t.fixedEndTime = formatTime24FromMs(realEndMs);
                     }
                     t.endTimeMs = realEndMs;
+                    t.netAdjustMins = 0;
                     const baseCapMs = getTaskShiftEndCapMs({ ...t, fixedEndTime: '', manualOt: 0 }, state.activeDate);
                     if (baseCapMs && realEndMs > baseCapMs + 4 * 60000) {
                         overShiftMins = Math.round((realEndMs - baseCapMs) / 60000);
@@ -9827,6 +10184,7 @@ function setTaskStatus(idx, st) {
             : `✅ ${uiTr('اكتملت المهمة', 'Task completed')} (${t.fixedStartTime} – ${t.fixedEndTime || ''} | ${t.dur})`);
     } else if (st.includes('Blocked')) {
         if (t.pausedAtMs) finalizeOpenTaskPause(t, now);
+        t.blockedAtMs = now;
         if (oldSt.includes('Progress')) {
             const netMs = getTaskNetElapsedMs(t, now);
             if (netMs > 0) t.dur = formatMsAsHrMin(netMs, true);
@@ -12934,7 +13292,7 @@ function buildDflPreviewInnerHtml(langOverride = null) {
 
         <div style="background:#eceff1;color:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:bold;">
             <span>${L('قائد الفريق:', 'Team Lead:')} ${esc(fmtDflLang(state.company.teamLead, dflLang))}</span>
-            <span>${L('التوقيع:', 'Signature:')} <span style="font-family:'${esc(sigFont)}',serif;font-style:${sigFont === 'Calibri' ? 'normal' : 'italic'};color:${sigColCss};">${esc(state.company.textSignature || '')}</span></span>
+            <span>${L('التوقيع:', 'Signature:')} <span style="font-family:'${esc(sigFont)}',sans-serif;font-style:normal;color:${sigColCss};">${esc(state.company.textSignature || '')}</span></span>
             <span>${state.activeDate}</span>
         </div>
         </div>`;
@@ -13424,7 +13782,7 @@ function fixOarForExport(mode) {
     runPreExportCheck(mode);
 }
 
-function executeExportByMode(mode) {
+function executeExportByModeDirect(mode) {
     if (mode === 'gemini_json') {
         markDayExported(state.activeDate);
         exportLightweightDFL();
@@ -13433,6 +13791,69 @@ function executeExportByMode(mode) {
     } else {
         generateDirectExcelDFL();
     }
+}
+
+function executeExportByMode(mode) {
+    if (mode === 'direct_excel' || mode === 'complete_zip') {
+        openDualStageExportPreviewModal(mode, 'summary');
+    } else {
+        executeExportByModeDirect(mode);
+    }
+}
+
+function openDualStageExportPreviewModal(mode = 'direct_excel', activeStage = 'summary') {
+    const site = getSite();
+    const log = getDayLog();
+    const curLang = (state.company && state.company.dflLangMode) || 'bilingual';
+    const presCnt = (log.attendance || []).filter(w => !String(w.status || '').includes('Absent')).length;
+    const absCnt = (log.attendance || []).filter(w => String(w.status || '').includes('Absent')).length;
+    const totOt = (log.attendance || []).reduce((s, w) => s + (parseFloat(w.ot) || 0), 0);
+    const doneTasks = (log.tasks || []).filter(t => t.status.includes('Completed')).length;
+    const progTasks = (log.tasks || []).filter(t => t.status.includes('Progress')).length;
+    const blkTasks = (log.tasks || []).filter(t => t.status.includes('Blocked')).length;
+    const totTaskMins = (log.tasks || []).reduce((s, t) => s + parseDurationToMins(getTaskReportDurationStr(t)), 0);
+    const irrHrs = computeMergedIrrigationHours(log, state.activeDate).toFixed(1);
+    const sigVal = (state.company && state.company.textSignature) || '';
+
+    const summaryHtml = `
+        <div class="grid-3" style="margin-bottom:8px;">
+            <div class="kpi-box"><div class="kpi-val">${formatMsAsHrMin(totTaskMins * 60000)}</div><div class="kpi-sub">إجمالي ساعات المهام</div></div>
+            <div class="kpi-box"><div class="kpi-val">${doneTasks}/${(log.tasks || []).length}</div><div class="kpi-sub">مكتمل (متوقف: ${blkTasks})</div></div>
+            <div class="kpi-box"><div class="kpi-val">${presCnt}/${(log.attendance || []).length}</div><div class="kpi-sub">حضور (غائب: ${absCnt}${totOt ? ' | OT ' + totOt + 'h' : ''})</div></div>
+        </div>
+        <div class="ir-sub-card" style="font-size:11.5px;margin-bottom:8px;line-height:1.55;">
+            <div>📅 <b>${esc(state.activeDate)}</b> — <b>DFL-${log.dflNum}</b> (${esc(site.name.split('/')[0].trim())})</div>
+            <div>💦 صافي ساعات منظومة الري (5C): <b>${irrHrs} ساعة</b> | المناطق: <b>${esc(log.perf.zonesIrrigated || '—')}</b></div>
+            ${progTasks ? `<div style="color:#b45309;">🔵 مهام جارية مثبتة: <b>${progTasks}</b></div>` : ''}
+            <div style="margin-top:4px;border-top:1px dashed #cbd5e1;padding-top:4px;">📝 <b>ملاحظات OAR:</b> ${esc((log.oar && log.oar.obs) ? log.oar.obs.slice(0, 140) : '—')}</div>
+        </div>
+        <div class="ir-sub-card" style="margin-bottom:8px;background:#f8fafc;">
+            <label class="lbl" style="margin-bottom:4px;">✍️ التوقيع النصي باللون الرصاصي (قابل للتعديل قبل التصدير):</label>
+            <input id="preExportSigInp" class="inp" style="margin:0;font-family:Calibri,sans-serif;color:#64748b;font-weight:600;text-align:center;" value="${esc(sigVal)}" placeholder="مثلاً: HUSSEIN .Y HUSSEIN" oninput="state.company.textSignature=this.value.trim();saveState(true);">
+        </div>
+    `;
+
+    const fullSheetHtml = `
+        <div style="max-height:360px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:7px;background:#f8fafc;margin-bottom:8px;">
+            ${buildDflPreviewInnerHtml(curLang)}
+        </div>
+    `;
+
+    openModal(`
+        <h3 class="card-title">👁️ مراجعة قبل التنزيل (DFL-${log.dflNum})</h3>
+        <div class="grid-2" style="margin-bottom:8px;">
+            <button class="btn btn-sm ${activeStage === 'summary' ? 'btn-blue' : 'btn-outline'}" onclick="openDualStageExportPreviewModal('${mode}', 'summary')">⚡ الملخص السريع</button>
+            <button class="btn btn-sm ${activeStage === 'full' ? 'btn-blue' : 'btn-outline'}" onclick="openDualStageExportPreviewModal('${mode}', 'full')">📄 معاينة شكل الإكسيل الكامل</button>
+        </div>
+        ${activeStage === 'summary' ? summaryHtml : fullSheetHtml}
+        <div class="grid-2" style="margin-bottom:6px;">
+            <button class="btn btn-green" onclick="closeModal();executeExportByModeDirect('${mode}')">📥 تنزيل الإكسيل الآن</button>
+            ${activeStage === 'summary'
+                ? `<button class="btn btn-outline" onclick="openDualStageExportPreviewModal('${mode}', 'full')">📄 معاينة الجدول الكامل</button>`
+                : `<button class="btn btn-purple" onclick="printDflPreviewAsPdf('${curLang}')">🖨️ طباعة / PDF</button>`}
+        </div>
+        <button class="btn btn-outline btn-full" style="margin:0;" onclick="closeModal()">إغلاق</button>
+    `);
 }
 
 function runPreExportCheck(mode = 'direct_excel') {
@@ -14259,14 +14680,42 @@ function createNewSite() {
 function updateSettingsSigPreview() {
     const prev = document.getElementById('stSigLivePreview');
     if (!prev) return;
-    const txt = (document.getElementById('stTxtSig')?.value || state.company.teamLead || 'H. M. ABED').trim();
-    const fnt = document.getElementById('stSigFont')?.value || 'Georgia';
-    const col = document.getElementById('stSigColor')?.value || 'FF1E3A8A';
+    const txt = (document.getElementById('stTxtSig')?.value || 'HUSSEIN .Y HUSSEIN').trim();
+    const fnt = document.getElementById('stSigFont')?.value || 'Calibri';
+    const col = document.getElementById('stSigColor')?.value || 'FF64748B';
     const cssCol = '#' + col.slice(2);
-    prev.style.fontFamily = `'${fnt}', cursive, serif`;
-    prev.style.fontStyle = fnt === 'Calibri' ? 'normal' : 'italic';
+    prev.style.fontFamily = `'${fnt}', sans-serif`;
+    prev.style.fontStyle = 'normal';
     prev.style.color = cssCol;
     prev.textContent = txt;
+}
+
+function autoSaveSettingsNow() {
+    const el = id => document.getElementById(id);
+    if (!el('stTl')) return;
+    state.company.teamLead = el('stTl').value.trim() || state.company.teamLead;
+    if (el('stTlRole')) state.company.teamLeadRole = el('stTlRole').value.trim() || 'Team Lead  /  قائد الفريق';
+    if (el('stTxtSig')) state.company.textSignature = el('stTxtSig').value.trim();
+    if (el('stSigFont')) state.company.sigFont = el('stSigFont').value || 'Calibri';
+    if (el('stSigColor')) state.company.sigColor = el('stSigColor').value || 'FF64748B';
+    if (el('stThemeMode')) state.company.themeMode = el('stThemeMode').value || 'light';
+    if (el('stUiLang')) state.company.uiLang = el('stUiLang').value || 'ar';
+    if (el('stDflLangMode')) state.company.dflLangMode = el('stDflLangMode').value || 'bilingual';
+    if (el('stSup')) state.company.supervisor = el('stSup').value.trim();
+    if (el('stUnit')) state.company.heightUnit = el('stUnit').value;
+    if (el('stRate')) state.company.outsideRate = parseFloat(el('stRate').value) || 25000;
+    if (el('stBrkStart')) state.company.breakStart = el('stBrkStart').value || '12:00';
+    if (el('stBrkEnd')) state.company.breakEnd = el('stBrkEnd').value || '13:00';
+    if (el('stAutoBreakChk')) state.company.autoBreakEnabled = el('stAutoBreakChk').checked;
+    if (el('stShowActBar')) state.company.showActivityBar = el('stShowActBar').checked;
+    if (el('stDflMode')) state.company.dflReportMode = el('stDflMode').value || 'single_day';
+    if (el('stPhotoWatermark')) state.company.photoWatermark = el('stPhotoWatermark').checked;
+    const site = getSite();
+    if (el('stSiteZones')) {
+        const zArr = el('stSiteZones').value.split(',').map(s => s.trim()).filter(Boolean);
+        if (zArr.length) site.zones = zArr;
+    }
+    saveState(true);
 }
 
 function applySettingsGovCoords(govKey) {
@@ -14299,7 +14748,10 @@ function captureSiteGpsCoords() {
     }, { enableHighAccuracy: true, timeout: 8000 });
 }
 
-function openSettingsModal() {
+let _settingsActiveTab = 'site';
+
+function openSettingsModal(tab = _settingsActiveTab || 'site') {
+    _settingsActiveTab = tab;
     const site = getSite();
     const curRole = state.company.teamLeadRole || 'Team Lead  /  قائد الفريق';
     const rolePresets = [
@@ -14308,186 +14760,232 @@ function openSettingsModal() {
         'Acting Team Lead  /  قائد فريق بالإنابة',
         'Field Engineer  /  مهندس موقع'
     ];
-    const sigFont = state.company.sigFont || 'Georgia';
-    const sigColor = state.company.sigColor || 'FF1E3A8A';
+    const sigFont = state.company.sigFont || 'Calibri';
+    const sigColor = state.company.sigColor || 'FF64748B';
     const stateSizeKb = Math.round((JSON.stringify(state).length || 0) / 1024);
     const photosCount = photoCache.size;
     const daysSinceBk = state.company.lastBackupAt ? Math.floor((Date.now() - state.company.lastBackupAt) / 86400000) : null;
 
-    openModal(`
-        <h3 class="card-title">⚙️ ${uiTr('إعدادات الشركة والموقع والمظهر', 'Company, Site & Appearance Settings')}</h3>
-        <div class="ir-sub-card" style="margin-bottom:9px;">
-            <div class="grid-2" style="margin-bottom:6px;">
-                <div>
-                    <label class="lbl">🎨 ${uiTr('مظهر البرنامج (Theme):', 'App Theme:')}</label>
-                    <select id="stThemeMode" class="inp" style="margin:0;font-weight:bold;">
-                        <option value="light" ${(state.company.themeMode || 'light') === 'light' ? 'selected' : ''}>🌤️ نهاري افتراضي (Light)</option>
-                        <option value="dark" ${state.company.themeMode === 'dark' ? 'selected' : ''}>🌙 الوضع الليلي (Dark Mode)</option>
-                        <option value="sun" ${state.company.themeMode === 'sun' ? 'selected' : ''}>☀️ وضع شمس الموقع (Sun Contrast)</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="lbl">🌐 ${uiTr('لغة الواجهة:', 'App UI Language:')}</label>
-                    <select id="stUiLang" class="inp" style="margin:0;font-weight:bold;">
-                        <option value="ar" ${!isEnUi() ? 'selected' : ''}>العربية (RTL)</option>
-                        <option value="en" ${isEnUi() ? 'selected' : ''}>English (LTR)</option>
-                    </select>
-                </div>
-            </div>
-            <label class="lbl">📑 ${uiTr('لغة كتابة وتصدير ملف الـ DFL:', 'DFL Export Output Language:')}</label>
-            <select id="stDflLangMode" class="inp" style="margin:0;font-weight:bold;">
-                <option value="bilingual" ${(state.company.dflLangMode || 'bilingual') === 'bilingual' ? 'selected' : ''}>🌐 ثنائي اللغة (English / عربي — الرسمي)</option>
-                <option value="ar" ${state.company.dflLangMode === 'ar' ? 'selected' : ''}>🇮🇶 عربي كامل (Arabic Only)</option>
-                <option value="en" ${state.company.dflLangMode === 'en' ? 'selected' : ''}>🇬🇧 إنجليزي كامل (English Only)</option>
-            </select>
-        </div>
-
-        <div class="grid-2">
-            <div>
-                <label class="lbl">👤 قائد الفريق (Team Lead — B8):</label>
-                <div class="inp-wrap"><input id="stTl" list="globalAttendanceList" class="inp" value="${esc(state.company.teamLead)}"><button class="clr-btn" onclick="quickClearField('stTl')">✕</button></div>
-            </div>
-            <div>
-                <label class="lbl">🪪 الدور في الـ DFL (Role — F8):</label>
-                <input id="stTlRole" list="stRolePresetsList" class="inp" value="${esc(curRole)}" placeholder="Team Lead  /  قائد الفريق">
-                <datalist id="stRolePresetsList">${rolePresets.map(r => `<option value="${esc(r)}">`).join('')}</datalist>
-            </div>
-        </div>
-
-        <div class="ir-sub-card" style="margin-bottom:9px;">
-            <label class="lbl">✍️ التوقيع الكتابي النصي وتنسيق الخط (E131 & IR/SDL):</label>
+    const sec1Html = `
+        <div class="ir-sub-card" style="margin-bottom:8px;">
+            <label class="lbl">✍️ التوقيع النصي الحر (لون رصاصي DFL رسمي — E131 & IR/SDL):</label>
             <div class="inp-wrap" style="margin-bottom:6px;">
-                <input id="stTxtSig" class="inp" value="${esc(state.company.textSignature || '')}" placeholder="مثلاً: HUSSEIN M. ABED" oninput="updateSettingsSigPreview()">
-                <button class="clr-btn" onclick="quickClearField('stTxtSig', updateSettingsSigPreview)">✕</button>
+                <input id="stTxtSig" class="inp" value="${esc(state.company.textSignature || '')}" placeholder="مثلاً: HUSSEIN .Y HUSSEIN" oninput="updateSettingsSigPreview();autoSaveSettingsNow()">
+                <button class="clr-btn" onclick="quickClearField('stTxtSig', () => { updateSettingsSigPreview(); autoSaveSettingsNow(); })">✕</button>
             </div>
             <div class="grid-2" style="margin-bottom:6px;">
                 <div>
                     <label class="lbl">نوع خط التوقيع:</label>
-                    <select id="stSigFont" class="inp" style="margin:0;" onchange="updateSettingsSigPreview()">
-                        <option value="Georgia" ${sigFont === 'Georgia' ? 'selected' : ''}>Georgia Italic (كلاسيكي فخم)</option>
-                        <option value="Segoe Script" ${sigFont === 'Segoe Script' ? 'selected' : ''}>Segoe Script (توقيع يدوي)</option>
-                        <option value="Brush Script MT" ${sigFont === 'Brush Script MT' ? 'selected' : ''}>Brush Script (خطاطي مائل)</option>
-                        <option value="Calibri" ${sigFont === 'Calibri' ? 'selected' : ''}>Calibri Bold (رسمي مستقيم)</option>
+                    <select id="stSigFont" class="inp" style="margin:0;" onchange="updateSettingsSigPreview();autoSaveSettingsNow()">
+                        <option value="Calibri" ${sigFont === 'Calibri' ? 'selected' : ''}>Calibri (رسمي DFL الافتراضي)</option>
+                        <option value="Georgia" ${sigFont === 'Georgia' ? 'selected' : ''}>Georgia (كلاسيكي)</option>
+                        <option value="Segoe Script" ${sigFont === 'Segoe Script' ? 'selected' : ''}>Segoe Script</option>
                     </select>
                 </div>
                 <div>
-                    <label class="lbl">لون حبر التوقيع:</label>
-                    <select id="stSigColor" class="inp" style="margin:0;" onchange="updateSettingsSigPreview()">
-                        <option value="FF64748B" ${sigColor === 'FF64748B' ? 'selected' : ''}>🩶 رصاصي DFL الرسمي (Slate Gray)</option>
-                        <option value="FF1E3A8A" ${sigColor === 'FF1E3A8A' ? 'selected' : ''}>🔵 كحلي رسمي (Royal Navy)</option>
-                        <option value="FF0F172A" ${sigColor === 'FF0F172A' ? 'selected' : ''}>⚫ أسود فحمي (Deep Black)</option>
-                        <option value="FF166534" ${sigColor === 'FF166534' ? 'selected' : ''}>🟢 أخضر غابات (Forest Green)</option>
+                    <label class="lbl">لون التوقيع:</label>
+                    <select id="stSigColor" class="inp" style="margin:0;" onchange="updateSettingsSigPreview();autoSaveSettingsNow()">
+                        <option value="FF64748B" ${sigColor === 'FF64748B' ? 'selected' : ''}>🩶 رصاصي DFL (الافتراضي)</option>
+                        <option value="FF475569" ${sigColor === 'FF475569' ? 'selected' : ''}>🩶 رصاصي غامق</option>
+                        <option value="FF0F172A" ${sigColor === 'FF0F172A' ? 'selected' : ''}>⚫ أسود</option>
+                        <option value="FF1E3A8A" ${sigColor === 'FF1E3A8A' ? 'selected' : ''}>🔵 كحلي</option>
                     </select>
                 </div>
             </div>
             <div style="background:white;border:1px dashed #cbd5e1;border-radius:7px;padding:6px 10px;font-size:12px;display:flex;justify-content:space-between;align-items:center;">
                 <span style="font-weight:bold;color:#0f172a;">Signature / التوقيع:</span>
-                <span id="stSigLivePreview" style="font-size:15px;font-weight:bold;"></span>
+                <span id="stSigLivePreview" style="font-size:14px;"></span>
             </div>
         </div>
 
-        <label class="lbl">المشرف / السوبرفايزر (Supervisor — F9):</label>
-        <div class="inp-wrap"><input id="stSup" list="globalSupervisorsList" class="inp" value="${esc(state.company.supervisor || 'Maitham Ibrahim')}"><button class="clr-btn" onclick="quickClearField('stSup')">✕</button></div>
+        <div class="grid-2">
+            <div>
+                <label class="lbl">👤 قائد الفريق (B8):</label>
+                <div class="inp-wrap"><input id="stTl" list="globalAttendanceList" class="inp" value="${esc(state.company.teamLead)}" onchange="autoSaveSettingsNow()"><button class="clr-btn" onclick="quickClearField('stTl', autoSaveSettingsNow)">✕</button></div>
+            </div>
+            <div>
+                <label class="lbl">🪪 الدور (Role — F8):</label>
+                <input id="stTlRole" list="stRolePresetsList" class="inp" value="${esc(curRole)}" onchange="autoSaveSettingsNow()">
+                <datalist id="stRolePresetsList">${rolePresets.map(r => `<option value="${esc(r)}">`).join('')}</datalist>
+            </div>
+        </div>
+
+        <label class="lbl">المشرف / السوبرفايزر (F9):</label>
+        <div class="inp-wrap"><input id="stSup" list="globalSupervisorsList" class="inp" value="${esc(state.company.supervisor || 'Maitham Ibrahim')}" onchange="autoSaveSettingsNow()"><button class="clr-btn" onclick="quickClearField('stSup', autoSaveSettingsNow)">✕</button></div>
 
         <div class="grid-2">
-            <div><label class="lbl">وحدة الأطوال:</label><select id="stUnit" class="inp"><option value="م" ${state.company.heightUnit === 'م' ? 'selected' : ''}>المتر (م)</option><option value="سم" ${state.company.heightUnit === 'سم' ? 'selected' : ''}>السنتيمتر (سم)</option></select></div>
-            <div><label class="lbl">أجر العامل الخارجي (IQD):</label><input type="number" id="stRate" class="inp" value="${state.company.outsideRate}"></div>
+            <div><label class="lbl">وحدة الأطوال:</label><select id="stUnit" class="inp" onchange="autoSaveSettingsNow()"><option value="م" ${state.company.heightUnit === 'م' ? 'selected' : ''}>المتر (م)</option><option value="سم" ${state.company.heightUnit === 'سم' ? 'selected' : ''}>السنتيمتر (سم)</option></select></div>
+            <div><label class="lbl">أجر العامل الخارجي (IQD):</label><input type="number" id="stRate" class="inp" value="${state.company.outsideRate}" onchange="autoSaveSettingsNow()"></div>
+        </div>
+
+        <div class="ir-sub-card" style="margin-bottom:8px;">
+            <div class="grid-2" style="margin-bottom:6px;">
+                <div>
+                    <label class="lbl">🎨 مظهر البرنامج:</label>
+                    <select id="stThemeMode" class="inp" style="margin:0;" onchange="autoSaveSettingsNow();applyThemeDom()">
+                        <option value="light" ${(state.company.themeMode || 'light') === 'light' ? 'selected' : ''}>🌤️ نهاري (Light)</option>
+                        <option value="dark" ${state.company.themeMode === 'dark' ? 'selected' : ''}>🌙 ليلي (Dark)</option>
+                        <option value="sun" ${state.company.themeMode === 'sun' ? 'selected' : ''}>☀️ وضع الشمس</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="lbl">🌐 لغة الواجهة:</label>
+                    <select id="stUiLang" class="inp" style="margin:0;" onchange="autoSaveSettingsNow();applyUiLanguageDom()">
+                        <option value="ar" ${!isEnUi() ? 'selected' : ''}>العربية (RTL)</option>
+                        <option value="en" ${isEnUi() ? 'selected' : ''}>English (LTR)</option>
+                    </select>
+                </div>
+            </div>
+            <label class="lbl">📑 لغة ملف الـ DFL:</label>
+            <select id="stDflLangMode" class="inp" style="margin:0;" onchange="autoSaveSettingsNow()">
+                <option value="bilingual" ${(state.company.dflLangMode || 'bilingual') === 'bilingual' ? 'selected' : ''}>🌐 ثنائي اللغة (AR + EN)</option>
+                <option value="ar" ${state.company.dflLangMode === 'ar' ? 'selected' : ''}>🇮🇶 عربي كامل</option>
+                <option value="en" ${state.company.dflLangMode === 'en' ? 'selected' : ''}>🇬🇧 English Only</option>
+            </select>
+        </div>
+
+        <div style="background:#fefce8;border:1px solid #fde047;border-radius:9px;padding:8px;margin-bottom:8px;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:bold;color:#854d0e;margin-bottom:6px;cursor:pointer;">
+                <input type="checkbox" id="stAutoBreakChk" ${state.company.autoBreakEnabled ? 'checked' : ''} onchange="autoSaveSettingsNow()"> ☕ تفعيل الخصم التلقائي للاستراحة (متوقف افتراضياً)
+            </label>
+            <div class="grid-2">
+                <div><label class="lbl">بداية الاستراحة:</label><input type="time" id="stBrkStart" class="inp" style="margin:0;background:white;" value="${esc(state.company.breakStart || '12:00')}" onchange="autoSaveSettingsNow()"></div>
+                <div><label class="lbl">نهاية الاستراحة:</label><input type="time" id="stBrkEnd" class="inp" style="margin:0;background:white;" value="${esc(state.company.breakEnd || '13:00')}" onchange="autoSaveSettingsNow()"></div>
+            </div>
         </div>
 
         <div class="ir-sub-card" style="margin-bottom:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-                <label class="lbl" style="margin:0;">🌤️ موقع الطقس لهذا المشروع (${esc(site.cityLabel || 'الحلة')}):</label>
-                <button type="button" class="btn btn-blue btn-sm" style="padding:2px 8px;" onclick="captureSiteGpsCoords()">📍 التقاط GPS</button>
+                <label class="lbl" style="margin:0;">🌤️ موقع الطقس (${esc(site.cityLabel || 'الحلة')}):</label>
+                <button type="button" class="btn btn-blue btn-sm" style="padding:2px 8px;" onclick="captureSiteGpsCoords()">📍 GPS</button>
             </div>
             <select class="inp" style="margin-bottom:5px;" onchange="applySettingsGovCoords(this.value)">
-                <option value="">— اختر محافظة جاهزة أو التقط GPS —</option>
+                <option value="">— اختر محافظة جاهزة —</option>
                 ${IRAQ_GOV_COORDS.map(g => `<option value="${g.key}" ${Math.abs((site.lat || 0) - g.lat) < 0.02 ? 'selected' : ''}>${esc(g.label)}</option>`).join('')}
             </select>
             <div class="grid-3">
-                <input id="stSiteCity" class="inp" style="margin:0;font-size:11.5px;" value="${esc(site.cityLabel || 'بابل — المحاويل')}" placeholder="اسم المدينة">
-                <input type="number" step="0.0001" id="stSiteLat" class="inp" style="margin:0;font-size:11.5px;" value="${site.lat ?? 32.6105}" placeholder="Lat">
-                <input type="number" step="0.0001" id="stSiteLon" class="inp" style="margin:0;font-size:11.5px;" value="${site.lon ?? 44.3828}" placeholder="Lon">
+                <input id="stSiteCity" class="inp" style="margin:0;font-size:11px;" value="${esc(site.cityLabel || 'بابل — المحاويل')}" placeholder="المدينة">
+                <input type="number" step="0.0001" id="stSiteLat" class="inp" style="margin:0;font-size:11px;" value="${site.lat ?? 32.6105}" placeholder="Lat">
+                <input type="number" step="0.0001" id="stSiteLon" class="inp" style="margin:0;font-size:11px;" value="${site.lon ?? 44.3828}" placeholder="Lon">
             </div>
-        </div>
-
-        <div style="background:#fefce8;border:1px solid #fde047;border-radius:9px;padding:8px;margin-bottom:8px;">
-            <label class="lbl" style="color:#854d0e;">☕ وقت استراحة العمل اليومية (تتوقف العدادات تلقائياً):</label>
-            <div class="grid-2">
-                <div><label class="lbl">بداية الاستراحة:</label><input type="time" id="stBrkStart" class="inp" style="margin:0;background:white;" value="${esc(state.company.breakStart || '12:00')}"></div>
-                <div><label class="lbl">نهاية الاستراحة:</label><input type="time" id="stBrkEnd" class="inp" style="margin:0;background:white;" value="${esc(state.company.breakEnd || '13:00')}"></div>
-            </div>
-            <button class="btn btn-outline btn-sm" style="width:100%;margin-top:6px;background:white;" onclick="requestBreakNotificationsPermission()">🔔 تفعيل إشعارات الاستراحة على شاشة الهاتف</button>
         </div>
 
         <label class="lbl">مناطق الموقع الحالي (مفصولة بفاصلة):</label>
         <div class="inp-wrap">
-            <textarea id="stSiteZones" class="inp auto-grow" rows="2">${esc(site.zones.join(', '))}</textarea>
-            <button class="clr-btn top-align" onclick="quickClearField('stSiteZones')">✕</button>
+            <textarea id="stSiteZones" class="inp auto-grow" rows="2" onchange="autoSaveSettingsNow()">${esc(site.zones.join(', '))}</textarea>
+            <button class="clr-btn top-align" onclick="quickClearField('stSiteZones', autoSaveSettingsNow)">✕</button>
         </div>
 
-        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:8px;margin-bottom:8px;">
-            <label class="lbl" style="color:#166534;">🗂️ نظام التقرير اليومي (DFL Report Mode):</label>
-            <select id="stDflMode" class="inp" style="margin:0;background:white;font-weight:bold;">
-                <option value="single_day" ${(state.company.dflReportMode || 'single_day') === 'single_day' ? 'selected' : ''}>☀️ يوم واحد كامل (V04 — الافتراضي)</option>
-                <option value="two_shift" ${state.company.dflReportMode === 'two_shift' ? 'selected' : ''}>🌗 نظام الشفتين القديم (12 الظهر ⬅️ 12 الظهر)</option>
+        <div class="grid-2" style="margin-bottom:7px;">
+            <select id="stDflMode" class="inp" style="margin:0;" onchange="autoSaveSettingsNow()">
+                <option value="single_day" ${(state.company.dflReportMode || 'single_day') === 'single_day' ? 'selected' : ''}>☀️ يوم واحد كامل (V04)</option>
+                <option value="two_shift" ${state.company.dflReportMode === 'two_shift' ? 'selected' : ''}>🌗 نظام الشفتين</option>
             </select>
+            <label style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:bold;"><input type="checkbox" id="stPhotoWatermark" ${state.company.photoWatermark !== false ? 'checked' : ''} onchange="autoSaveSettingsNow()"> 🏷️ شريط الصور</label>
         </div>
-
-        <label style="display:flex;align-items:center;gap:6px;background:#fefce8;border:1px solid #fde047;border-radius:8px;padding:8px;margin-bottom:7px;font-size:12px;font-weight:bold;color:#854d0e;cursor:pointer;">
-            <input type="checkbox" id="stPhotoWatermark" ${state.company.photoWatermark !== false ? 'checked' : ''}> 🏷️ طباعة شريط المعلومات على الصور (الموقع، المنطقة، التاريخ والوقت)
+        <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:bold;margin-bottom:8px;">
+            <input type="checkbox" id="stShowActBar" ${state.company.showActivityBar !== false ? 'checked' : ''} onchange="autoSaveSettingsNow()"> 📜 إظهار شريط آخر حركة والتراجع السريع
         </label>
-        <label style="display:flex;align-items:center;gap:6px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:8px;margin-bottom:9px;font-size:12px;font-weight:bold;color:#0369a1;cursor:pointer;">
-            <input type="checkbox" id="stShowActBar" ${state.company.showActivityBar !== false ? 'checked' : ''}> 📜 إظهار شريط «آخر حركة والتراجع السريع» أعلى الشاشة
-        </label>
+    `;
 
+    const sec2Html = `
+        <p style="font-size:11.5px;color:var(--muted);margin-top:0;">القائمة الدائمة للكادر (${state.company.staffPool.length}) — أي تعديل يُحفظ فوراً ويظهر بالأيام القادمة:</p>
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:8px;margin-bottom:9px;">
+            <label class="lbl" style="color:#166534;">+ إضافة عامل / موظف دائم جديد:</label>
+            <input id="spNewName" class="inp" style="background:white;margin-bottom:5px;" placeholder="الاسم الكامل...">
+            <div style="display:flex;gap:5px;">
+                <select id="spNewType" class="inp" style="margin:0;flex:1;background:white;">
+                    ${ROLES.map(r => `<option value="${r}">${r}</option>`).join('')}
+                </select>
+                <button class="btn btn-green btn-sm" onclick="addPermanentStaffFromSettings()">+ إضافة</button>
+            </div>
+        </div>
+        <div style="max-height:280px;overflow-y:auto;">
+            ${state.company.staffPool.map((s, i) => `
+                <div class="meter-card" style="padding:7px 9px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <div style="flex:1;min-width:0;">
+                        <b style="font-size:12px;">${esc(s.name)}</b>
+                        <div style="font-size:10px;color:var(--muted);">${esc(s.type)} (${esc(s.tIn || '08:00')} – ${esc(s.tOut || '16:00')})</div>
+                    </div>
+                    <div style="display:flex;gap:4px;">
+                        <button class="btn btn-outline btn-sm" onclick="editPermanentStaffName(${i})">✏️</button>
+                        <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="removeStaffFromPool(${i})">🗑️</button>
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+
+    const sec3Html = `
         <div class="ir-sub-card" style="font-size:11.5px;margin-bottom:9px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span>💾 حجم قاعدة البيانات النصية: <b>${stateSizeKb.toLocaleString()} KB</b> | الصور المخزنة: <b>${photosCount}</b></span>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+                <span>💾 حجم القاعدة النصية: <b>${stateSizeKb.toLocaleString()} KB</b> | الصور المخزنة: <b>${photosCount}</b></span>
                 <span class="badge" style="background:${daysSinceBk === null || daysSinceBk >= 7 ? '#fef3c7' : '#dcfce7'};color:${daysSinceBk === null || daysSinceBk >= 7 ? '#92400e' : '#166534'};">
-                    ${daysSinceBk === null ? '⚠️ لم يُحفظ نسخ احتياطي بعد' : `✓ نسخ احتياطي قبل ${daysSinceBk} يوم`}
+                    ${daysSinceBk === null ? '⚠️ لم يُحفظ نسخ احتياطي بعد' : `✓ آخر نسخ قبل ${daysSinceBk} يوم`}
                 </span>
             </div>
         </div>
-
-        <div class="ir-sub-card" style="margin-bottom:9px;background:#f8fafc;">
-            <div style="font-weight:bold;font-size:12px;margin-bottom:6px;">📦 القسم 3: النسخ الاحتياطي والاستعادة (شامل الأرشيف والصور)</div>
-            <div class="grid-2" style="margin-bottom:6px;">
-                <button class="btn btn-blue btn-sm" onclick="downloadFullBackup('TFF_FullBackup_Photos', true)">💾 حفظ نسخة احتياطية (مع الصور)</button>
-                <button class="btn btn-outline btn-sm" onclick="triggerBackupRestore()">📂 استعادة نسخة احتياطية</button>
-            </div>
-            <button class="btn btn-outline btn-full btn-sm" style="color:var(--red);" onclick="purgeOldPhotos()">🧹 تنظيف الصور الأقدم من 30 يوم</button>
+        <div class="ir-sub-card" style="background:#f0f9ff;border-color:#bae6fd;margin-bottom:9px;">
+            <b style="font-size:12.5px;display:block;margin-bottom:4px;color:#0369a1;">📦 نسخ احتياطي شامل (الإعدادات + الأرشيف + الصور المضغوطة)</b>
+            <p style="font-size:11px;color:var(--muted);margin:0 0 8px 0;">تُضغط الصور تلقائياً قبل الحفظ حتى يبقى حجم الملف خفيفاً وسريعاً عند الاستعادة على أي جهاز أو بعد تحديث المتصفح.</p>
+            <button class="btn btn-green btn-full" style="margin-bottom:6px;padding:11px;" onclick="downloadCompressedBackupWithPhotos()">💾 تنزيل نسخة احتياطية كاملة (مع الصور المضغوطة)</button>
+            <button class="btn btn-blue btn-full" style="margin-bottom:0;padding:9px;font-size:12.5px;" onclick="downloadScopedBackupFile('light', 'json')">⚡ تنزيل نسخة خفيفة (بيانات فقط بدون صور)</button>
         </div>
-        <button class="btn btn-blue btn-full" onclick="openStaffPoolManager()">👷 القسم 2: إدارة القائمة الدائمة للكادر (${state.company.staffPool.length})</button>
-        <div class="grid-2"><button class="btn btn-green" onclick="saveSettings()">💾 حفظ الإعدادات</button><button class="btn btn-outline" onclick="closeModal()">إغلاق</button></div>
+        <div class="ir-sub-card" style="margin-bottom:9px;">
+            <b style="font-size:12.5px;display:block;margin-bottom:6px;">📂 استعادة نسخة احتياطية سابقة</b>
+            <button class="btn btn-outline btn-full" style="margin-bottom:6px;border-color:var(--blue);color:var(--blue);" onclick="triggerBackupRestore()">📂 اختيار ملف النسخة الاحتياطية (.json / .txt)</button>
+            <button class="btn btn-outline btn-full btn-sm" style="margin:0;color:var(--red);" onclick="purgeOldPhotos()">🧹 تنظيف الصور الأقدم من 30 يوم</button>
+        </div>
+    `;
+
+    openModal(`
+        <h3 class="card-title">⚙️ الإعدادات والنسخ الاحتياطي (حفظ تلقائي ✓)</h3>
+        <div class="grid-3" style="margin-bottom:10px;">
+            <button class="btn btn-sm ${tab === 'site' ? 'btn-green' : 'btn-outline'}" onclick="openSettingsModal('site')">1️⃣ الموقع والتوقيع</button>
+            <button class="btn btn-sm ${tab === 'staff' ? 'btn-green' : 'btn-outline'}" onclick="openSettingsModal('staff')">2️⃣ الكادر (${state.company.staffPool.length})</button>
+            <button class="btn btn-sm ${tab === 'backup' ? 'btn-green' : 'btn-outline'}" onclick="openSettingsModal('backup')">3️⃣ نسخ احتياطي</button>
+        </div>
+        <div style="max-height:64vh;overflow-y:auto;padding-left:2px;">
+            ${tab === 'site' ? sec1Html : (tab === 'staff' ? sec2Html : sec3Html)}
+        </div>
+        <div class="grid-2" style="margin-top:9px;">
+            ${tab === 'site' ? `<button class="btn btn-green" onclick="saveSettings()">💾 حفظ وإغلاق</button>` : `<button class="btn btn-green" onclick="closeModal();renderAll()">✓ تم</button>`}
+            <button class="btn btn-outline" onclick="closeModal()">إغلاق</button>
+        </div>
     `);
-    setTimeout(updateSettingsSigPreview, 20);
+    if (tab === 'site') setTimeout(updateSettingsSigPreview, 20);
 }
+
+function addPermanentStaffFromSettings() {
+    const name = (document.getElementById('spNewName')?.value || '').trim();
+    const type = document.getElementById('spNewType')?.value || ROLES[1];
+    if (!name) return;
+    const tOut = type.includes('Outside') ? '16:00' : '17:00';
+    state.company.staffPool.push({ name, type, tIn: '08:00', tOut });
+    saveState(true);
+    openSettingsModal('staff');
+    showToast(`✓ تمت إضافة ${name} لقائمة الكادر الثابت`);
+}
+
+function editPermanentStaffName(idx) {
+    const s = state.company.staffPool[idx];
+    if (!s) return;
+    const nw = prompt('تعديل اسم العامل في القائمة الدائمة:', s.name);
+    if (nw && nw.trim()) {
+        s.name = nw.trim();
+        saveState(true);
+        openSettingsModal('staff');
+        showToast('✓ تم تحديث الاسم وحفظه فوراً');
+    }
+}
+
 function saveSettings() {
-    state.company.teamLead = document.getElementById('stTl').value.trim() || state.company.teamLead;
-    state.company.teamLeadRole = document.getElementById('stTlRole')?.value.trim() || 'Team Lead  /  قائد الفريق';
-    state.company.textSignature = document.getElementById('stTxtSig').value.trim();
-    state.company.sigFont = document.getElementById('stSigFont')?.value || 'Georgia';
-    state.company.sigColor = document.getElementById('stSigColor')?.value || 'FF1E3A8A';
-    state.company.themeMode = document.getElementById('stThemeMode')?.value || 'light';
-    state.company.uiLang = document.getElementById('stUiLang')?.value || 'ar';
-    state.company.dflLangMode = document.getElementById('stDflLangMode')?.value || 'bilingual';
-    const newSup = document.getElementById('stSup').value.trim();
-    state.company.supervisor = newSup;
+    autoSaveSettingsNow();
+    const newSup = state.company.supervisor;
     if (newSup) {
         if (!Array.isArray(state.company.supervisors)) state.company.supervisors = ['Maitham Ibrahim'];
         if (!state.company.supervisors.includes(newSup)) state.company.supervisors.push(newSup);
     }
-    state.company.heightUnit = document.getElementById('stUnit').value;
-    state.company.outsideRate = parseFloat(document.getElementById('stRate').value) || 25000;
-    state.company.breakStart = document.getElementById('stBrkStart').value || '12:00';
-    state.company.breakEnd = document.getElementById('stBrkEnd').value || '13:00';
-    const actChk = document.getElementById('stShowActBar');
-    if (actChk) state.company.showActivityBar = actChk.checked;
-    const modeSel = document.getElementById('stDflMode');
-    if (modeSel) state.company.dflReportMode = modeSel.value || 'single_day';
-    const wmChk = document.getElementById('stPhotoWatermark');
-    if (wmChk) state.company.photoWatermark = wmChk.checked;
-
     const site = getSite();
     const sLat = parseFloat(document.getElementById('stSiteLat')?.value);
     const sLon = parseFloat(document.getElementById('stSiteLon')?.value);
@@ -14495,28 +14993,75 @@ function saveSettings() {
     if (!isNaN(sLat)) site.lat = sLat;
     if (!isNaN(sLon)) site.lon = sLon;
     if (sCity) site.cityLabel = sCity;
-
-    const zArr = document.getElementById('stSiteZones').value.split(',').map(s => s.trim()).filter(Boolean);
-    if (zArr.length) site.zones = zArr;
     applyThemeDom();
     applyUiLanguageDom();
-    closeModal(); saveState(); renderAll(); showToast(uiTr('✓ تم حفظ الإعدادات بنجاح', '✓ Settings saved'));
+    closeModal(); saveState(true); renderAll(); showToast(uiTr('✓ تم حفظ الإعدادات بنجاح', '✓ Settings saved'));
 }
-function openStaffPoolManager() {
-    openModal(`
-        <h3 class="card-title">👷 القائمة الدائمة للكادر</h3>
-        <div style="max-height:260px;overflow-y:auto;margin-bottom:10px;">
-            ${state.company.staffPool.map((s, i) => `
-                <div class="meter-card" style="padding:7px;display:flex;justify-content:space-between;align-items:center;">
-                    <div><b style="font-size:12px;">${esc(s.name)}</b><div style="font-size:10px;color:var(--muted);">${esc(s.type)}</div></div>
-                    <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="removeStaffFromPool(${i})">حذف</button>
-                </div>
-            `).join('')}
-        </div>
-        <button class="btn btn-outline btn-full" onclick="openSettingsModal()">رجوع للإعدادات</button>
-    `);
+
+function openStaffPoolManager() { openSettingsModal('staff'); }
+function removeStaffFromPool(i) { state.company.staffPool.splice(i, 1); saveState(true); openSettingsModal('staff'); }
+
+function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
+    return new Promise(resolve => {
+        if (!dataUrl || !String(dataUrl).startsWith('data:image')) { resolve(dataUrl || ''); return; }
+        const img = new Image();
+        img.onload = () => {
+            try {
+                let w = img.width, h = img.height;
+                if (w > maxDim || h > maxDim) {
+                    const ratio = Math.min(maxDim / w, maxDim / h);
+                    w = Math.round(w * ratio);
+                    h = Math.round(h * ratio);
+                }
+                const c = document.createElement('canvas');
+                c.width = w; c.height = h;
+                const ctx = c.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve(c.toDataURL('image/jpeg', quality));
+            } catch { resolve(dataUrl); }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+    });
 }
-function removeStaffFromPool(i) { state.company.staffPool.splice(i, 1); saveState(); openStaffPoolManager(); }
+
+async function downloadCompressedBackupWithPhotos() {
+    showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
+    const cloneState = JSON.parse(JSON.stringify(state));
+    cloneState.schemaVersion = 'V19.1';
+    cloneState.exportScope = 'full_with_photos';
+    const compressArr = async arr => {
+        if (!Array.isArray(arr) || !arr.length) return [];
+        const out = [];
+        for (const pid of arr) {
+            const raw = getPhotoUrl(pid);
+            if (raw) out.push(await compressDataUrlForBackup(raw, 900, 0.65));
+        }
+        return out;
+    };
+    for (const s of Object.values(cloneState.sites || {})) {
+        for (const iss of (s.issues || [])) iss.photos = await compressArr(iss.photos);
+        for (const z of (s.inventory || [])) {
+            for (const p of (z.plants || [])) {
+                for (const e of (p.entries || [])) e.photos = await compressArr(e.photos);
+            }
+        }
+        for (const dl of Object.values(s.logs || {})) {
+            for (const t of (dl.tasks || [])) t.photos = await compressArr(t.photos);
+            for (const m of (dl.meters || [])) m.photos = await compressArr(m.photos);
+            for (const ir of (dl.incidents || [])) ir.photos = await compressArr(ir.photos);
+            for (const sd of (dl.sdls || [])) sd.photos = await compressArr(sd.photos);
+        }
+    }
+    if (state && state.company) { state.company.lastBackupAt = Date.now(); saveState(true); }
+    const jsonStr = JSON.stringify(cloneState);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `TFF_FullBackup_CompressedPhotos_${state.activeDate}.json`;
+    a.click();
+    showToast(`✅ تم تنزيل النسخة الاحتياطية مع الصور المضغوطة (${Math.round(jsonStr.length / 1024).toLocaleString()} KB)!`);
+}
 
 function purgeOldPhotos() {
     const cutoff = getLocalDateStr(Date.now() - 30 * 86400000);
@@ -16727,6 +17272,86 @@ window.addEventListener('DOMContentLoaded', async () => {
     bootApp();
     fetchHillaWeather(false);
 });
+
+
+/* ================= V19.1: Streamlined Menus (Header ☰, Tasks Tools ▾, Attendance •••) ================= */
+function openHeaderMoreMenuModal() {
+    const mode = (state.company && state.company.themeMode) || 'light';
+    const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
+    openModal(`
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V19.1)</h3>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
+            <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
+            <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
+            <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openActivityLogModal('all')">📜 سجل آخر الحركات والحماية من الأخطاء</button>
+            <button class="btn btn-outline" style="justify-content:flex-start;" onclick="cycleThemeMode();closeModal()">${themeLbl}</button>
+            <button class="btn btn-outline" style="justify-content:flex-start;" onclick="toggleAppUiLang();closeModal()">🌐 تبديل لغة الواجهة (${isEnUi() ? 'العربية' : 'English'})</button>
+        </div>
+        <button class="btn btn-outline btn-full" style="margin:0;" onclick="closeModal()">إغلاق</button>
+    `);
+}
+
+function openTasksToolsDrawerModal() {
+    const site = getSite();
+    const list = computeZoneThirstData();
+    const critCount = list.filter(x => x.daysAgo !== null && x.daysAgo >= 3).length;
+    openModal(`
+        <h3 class="card-title">📌 أدوات وقوالب المهام والري</h3>
+        <label class="lbl">⚡ إضافة سريعة لمهمة ري:</label>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;">
+            <span class="chip" style="margin:0;" onclick="closeModal();quickAddTaskPresetChip('Irrigation  /  ري المنطقة', 'Drip only', '1:00 hr', false, true)">💧 ري تنقيط</span>
+            <span class="chip" style="margin:0;" onclick="closeModal();quickAddTaskPresetChip('Irrigation  /  ري المنطقة', 'Sprinklers only', '0:15 hr', false, true)">💦 ري مرشات</span>
+            <span class="chip" style="margin:0;" onclick="closeModal();quickAddTaskPresetChip('Irrigation  /  ري المنطقة', 'Hose with multi-outlet spray gun', '0:30 hr', false, false)">🔫 ري بالخرطوم</span>
+            <span class="chip" style="margin:0;" onclick="closeModal();quickAddTaskPresetChip('Irrigation  /  ري المنطقة', 'Irrigating the area using a water tanker', '1:00 hr', true, false)">🚚 ري تنكر</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+            <button class="btn btn-blue" style="justify-content:flex-start;" onclick="closeModal();openVisualDayTimelineModal()">📊 خريطة اليوم الزمنية (Timeline)</button>
+            <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openTaskPresetsModal()">📌 قوالب مهام جاهزة</button>
+            <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openPlanEditorModal()">🗓️ تعديل خطة الري الأسبوعية</button>
+            <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openZoneThirstRadarModal()">🌡️ رادار عطش المناطق ${critCount ? `(${critCount} متأخرة 3+ أيام)` : ''}</button>
+        </div>
+        <button class="btn btn-outline btn-full" style="margin:0;" onclick="closeModal()">إغلاق</button>
+    `);
+}
+
+function openZoneThirstRadarModal() {
+    const list = computeZoneThirstData();
+    openModal(`
+        <h3 class="card-title">🌡️ رادار ري المناطق (${list.length})</h3>
+        <p style="font-size:11.5px;color:var(--muted);margin-top:0;">اضغط على أي منطقة لإنشاء مهمة ري لها مباشرة:</p>
+        <div class="radar-grid" style="max-height:320px;overflow-y:auto;margin-bottom:10px;">
+            ${list.map(item => {
+                let cls = 'radar-none', label = 'لم تُروَ';
+                if (item.daysAgo === 0) { cls = 'radar-fresh'; label = 'اليوم'; }
+                else if (item.daysAgo === 1) { cls = 'radar-warn'; label = 'أمس'; }
+                else if (item.daysAgo === 2) { cls = 'radar-warn'; label = 'منذ يومين'; }
+                else if (item.daysAgo !== null && item.daysAgo >= 3) { cls = 'radar-crit'; label = `منذ ${item.daysAgo} أيام`; }
+                return `<span class="radar-pill ${cls}" onclick="closeModal();quickIrrigateFromRadar('${esc(item.zone)}')">📍 ${esc(item.zone)}: ${label}</span>`;
+            }).join('')}
+        </div>
+        <button class="btn btn-outline btn-full" style="margin:0;" onclick="closeModal()">إغلاق</button>
+    `);
+}
+
+function openWorkerMoreMenuModal(idx) {
+    const log = getDayLog();
+    const w = log.attendance[idx];
+    if (!w) return;
+    const sn = (w.name.split('/')[1] || w.name).trim();
+    const isHalf = w.status.includes('Half Day');
+    const isOtSt = w.status.includes('Overtime');
+    openModal(`
+        <h3 class="card-title">••• خيارات العامل: ${esc(sn)}</h3>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;">
+            <button class="btn ${isHalf ? 'btn-blue' : 'btn-outline'}" style="justify-content:flex-start;" onclick="closeModal();setWorkerAtt(${idx},'Half Day / نصف يوم')">🌓 تسجيل «نصف يوم» (Half Day)</button>
+            <button class="btn ${isOtSt ? 'btn-purple' : 'btn-outline'}" style="justify-content:flex-start;" onclick="closeModal();setWorkerAtt(${idx},'Overtime  /  اوفرتايم')">⏰ تسجيل «أوفرتايم» (OT)</button>
+            <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openWorkerNoteModal(${idx})">📝 ملاحظة الحضور${w.note ? ' (موجودة ✓)' : ''}</button>
+            <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();editWorkerModal(${idx})">✏️ تعديل الاسم / نوع التوظيف</button>
+            <button class="btn btn-outline" style="justify-content:flex-start;color:var(--red);border-color:#fca5a5;" onclick="closeModal();deleteWorkerFromToday(${idx})">🗑️ حذف العامل من قائمة اليوم</button>
+        </div>
+        <button class="btn btn-outline btn-full" style="margin:0;" onclick="closeModal()">إغلاق</button>
+    `);
+}
 
 </script>
 </body>
