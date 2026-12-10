@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V19.4</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V19.5</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -428,7 +428,7 @@
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
                 <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
-                <span id="savePill" class="save-pill" style="display:none;">✓ V19.4</span>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V19.5</span>
             </div>
         </div>
         <div class="header-row2">
@@ -486,7 +486,7 @@
         <!-- TAB 2: Tasks & Irrigation -->
         <div id="tab-tasks" class="tab-pane">
 
-            <!-- V19.4 Row 1: Compact Command Strip (Clock + Plan + Yesterday + Tools Menu) -->
+            <!-- V19.5 Row 1: Compact Command Strip (Clock + Plan + Yesterday + Tools Menu) -->
             <div id="liveShiftClockBar" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:white;border-radius:10px;padding:7px 9px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;box-shadow:0 2px 6px rgba(15,23,42,0.14);">
                 <div style="display:flex;align-items:center;gap:5px;">
                     <span style="font-size:14px;">🕒</span>
@@ -505,7 +505,7 @@
                 </div>
             </div>
 
-            <!-- V19.4 Row 2: Integrated Search + Quick Status Filter Bar -->
+            <!-- V19.5 Row 2: Integrated Search + Quick Status Filter Bar -->
             <div style="display:flex;gap:5px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
                 <div class="inp-wrap" style="margin:0;flex:1;min-width:155px;">
                     <input id="taskSearchInp" class="inp" style="background:white;border-color:#93c5fd;padding:6px 28px 6px 26px;font-size:12px;font-weight:bold;" placeholder="🔍 ابحث بمنطقة، وصف، عامل..." oninput="onTaskSearchInput(this.value)">
@@ -4399,18 +4399,18 @@ function initDB() {
 function saveState(immediate = false) {
     const pill = document.getElementById('savePill');
     if (pill) { pill.className = 'save-pill saving'; pill.textContent = '⏳ حفظ...'; }
-    // V19.4: Immediate synchronous localStorage flush prevents settings/data loss on reload/update!
+    // V19.5: Immediate synchronous localStorage flush prevents settings/data loss on reload/update!
     try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (lsErr) { if (!db) showToast(uiTr('⚠️ مساحة المتصفح ممتلئة — احفظ نسخة احتياطية ونظّف الصور القديمة!', '⚠️ Storage full — export backup & purge old photos!')); }
     const flushIdb = () => {
         if (!db) {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.4'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.5'; }
             return;
         }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(state, 'root');
-            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.4'; } };
+            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.5'; } };
         } catch {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.4'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.5'; }
         }
     };
     clearTimeout(saveTimer);
@@ -4737,7 +4737,7 @@ function isTaskCappedByShiftEnd(t, nowMs = Date.now(), dateStr = state.activeDat
     if (!t || !t.status || !t.status.includes('Progress') || t.pausedAtMs || t.fixedEndTime || t.stoppedForToday || t.timerFrozen) {
         return false;
     }
-    // V19.4: Automatically cap open tasks at official shift end unless OT is explicitly enabled!
+    // V19.5: Automatically cap open tasks at official shift end unless OT is explicitly enabled!
     if (t.allowOvertime || (parseFloat(t.manualOt) > 0)) {
         return false;
     }
@@ -4866,7 +4866,7 @@ function subtractIntervalRange(parts, cutStart, cutEnd) {
 
 function isTaskOpenDuration(t) {
     if (!t) return true;
-    // V19.4: Live timer runs freely by default so "1:00 hr" never locks real task duration!
+    // V19.5: Live timer runs freely by default so "1:00 hr" never locks real task duration!
     if (t.durMode === 'timed_strict') return false;
     return true;
 }
@@ -4980,7 +4980,7 @@ function getTaskActiveIntervals(t, nowMs = Date.now(), dateStr = state.activeDat
             const eodMax = hhmmToDateMs('23:59', dateStr);
             if (dateStr === todayStr) {
                 eMs = eodMax ? Math.min(nowMs, eodMax) : nowMs;
-                // V19.4: Automatically cap open tasks at shift end unless OT is enabled
+                // V19.5: Automatically cap open tasks at shift end unless OT is enabled
                 if (!t.allowOvertime && !(parseFloat(t.manualOt) > 0) && capMs && eMs > capMs) {
                     eMs = capMs;
                 }
@@ -5011,7 +5011,7 @@ function getTaskActiveIntervals(t, nowMs = Date.now(), dateStr = state.activeDat
         parts = deductPausedMsFromIntervals(parts, t.pausedTotalMs);
     }
 
-    // V19.4: Apply quick net-duration adjustment (+/- mins) without altering start time!
+    // V19.5: Apply quick net-duration adjustment (+/- mins) without altering start time!
     const netAdjMins = parseInt(t.netAdjustMins, 10) || 0;
     if (netAdjMins < 0 && parts.length > 0) {
         const totalBefore = parts.reduce((sum, [a, b]) => sum + (b - a), 0);
@@ -5838,7 +5838,7 @@ function clampIntervalsToAttendanceWindow(parts, shortName, extraTaskOtHrs = 0, 
     const manualTaskOt = parseFloat(extraTaskOtHrs) || 0;
     const eodMs = hhmmToDateMs('23:59', state.activeDate);
 
-    // V19.4: For Team tasks, each worker stops strictly at their own attendance tOut (+ personal OT)!
+    // V19.5: For Team tasks, each worker stops strictly at their own attendance tOut (+ personal OT)!
     if (isTeamTask) {
         if (wOtHrs > 0) {
             attOutMs += Math.round(wOtHrs * 3600000);
@@ -7108,8 +7108,8 @@ function openTaskTimeControlModal(tIdx) {
                 <div>
                     <label class="lbl">وضع الوقت المخصص للمهمة:</label>
                     <select id="tmcDurMode" class="inp" style="margin:0;padding:5px;font-weight:bold;background:white;">
-                        <option value="timed" ${!isTaskOpenDuration(t) ? 'selected' : ''}>⏱️ وقت محدد (مع تنبيه)</option>
-                        <option value="open" ${isTaskOpenDuration(t) ? 'selected' : ''}>🔓 وقت مفتوح (بدون خط أحمر)</option>
+                        <option value="open" ${isTaskOpenDuration(t) ? 'selected' : ''}>🔓 وقت مفتوح (بدون حد — افتراضي)</option>
+                        <option value="timed_strict" ${!isTaskOpenDuration(t) ? 'selected' : ''}>⏱️ تنبيه عند انتهاء المدة المستهدفة</option>
                     </select>
                 </div>
                 <div>
@@ -7127,10 +7127,10 @@ function openTaskTimeControlModal(tIdx) {
         <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px;margin-bottom:9px;">
             <label class="lbl" style="color:#92400e;">2️⃣ فترة الاستراحة (${bw.startStr} – ${bw.endStr}) والأوفرتايم اليدوي:</label>
             <div class="grid-2" style="margin-bottom:7px;">
-                <button type="button" id="tmcBrkAutoBtn" class="btn btn-sm ${!t.ignoreBreak ? 'btn-green' : 'btn-outline'}" onclick="setTmcBreakMode(false, ${tIdx})">☕ خصم تلقائي للاستراحة</button>
-                <button type="button" id="tmcBrkOffBtn" class="btn btn-sm ${t.ignoreBreak ? 'btn-orange' : 'btn-outline'}" onclick="setTmcBreakMode(true, ${tIdx})">⏸️ إيقاف الخصم (يدوي)</button>
+                <button type="button" id="tmcBrkAutoBtn" class="btn btn-sm ${isTaskBreakDeducted(t) ? 'btn-green' : 'btn-outline'}" onclick="setTmcBreakMode(false, ${tIdx})">☕ تفعيل خصم الاستراحة</button>
+                <button type="button" id="tmcBrkOffBtn" class="btn btn-sm ${!isTaskBreakDeducted(t) ? 'btn-orange' : 'btn-outline'}" onclick="setTmcBreakMode(true, ${tIdx})">⏸️ بدون خصم استراحة</button>
             </div>
-            <input type="hidden" id="tmcIgnoreBreakVal" value="${t.ignoreBreak ? '1' : '0'}">
+            <input type="hidden" id="tmcIgnoreBreakVal" value="${isTaskBreakDeducted(t) ? '0' : '1'}">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                 <label class="lbl" style="margin:0;color:#92400e;">⏸️ فترات التوقف المؤقت (تعديل من – إلى – السبب):</label>
                 <button type="button" class="btn btn-outline btn-sm" style="background:white;padding:2px 7px;font-size:10.5px;" onclick="addTmcPauseRow(${tIdx})">+ إضافة توقف</button>
@@ -7463,13 +7463,15 @@ function saveTaskTimeControl(tIdx) {
     const clearLivePause = !!document.getElementById('tmcClearLivePauseChk')?.checked;
     const stoppedChk = document.getElementById('tmcStoppedForTodayChk');
 
-    const chosenDurMode = document.getElementById('tmcDurMode')?.value || (isTaskOpenDuration(t) ? 'open' : 'timed');
+    const chosenDurMode = document.getElementById('tmcDurMode')?.value || (isTaskOpenDuration(t) ? 'open' : 'timed_strict');
     const chosenPlannedDur = document.getElementById('tmcPlannedDurSel')?.value || t.plannedDur || t.dur || '1:00 hr';
     t.durMode = chosenDurMode;
     t.plannedDur = chosenPlannedDur;
     if (!eStr && !isProg) t.dur = chosenPlannedDur;
     t.fixedStartTime = sStr;
+    t.applyBreak = !ignBrk;
     t.ignoreBreak = ignBrk;
+    if (eStr) t.netAdjustMins = 0;
     t.manualPauseFrom = '';
     t.manualPauseTo = '';
     t.manualPauseReason = '';
@@ -9109,10 +9111,13 @@ function renderTasks(log) {
                 ${IRR_DESC_PRESETS.map(pr => `<span class="chip ${t.desc === pr.text ? 'active' : ''}" onclick="applyIrrPreset(${idx}, '${esc(pr.text)}', '${pr.dur}')">${pr.label}</span>`).join('')}
             </div>` : ''}
 
-            <!-- Row 3: Clean Actual Time Display + Optional Break Toggle (No "مخصص" lock on card face!) -->
+            <!-- Row 3: Live Actual Time Display + Custom Time Button (Non-locking) + Manual Break Toggle -->
             <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px;">
                 <span class="badge" style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;padding:4px 9px;font-size:11.5px;" ${isProg ? `data-live-range-id="${t.id}"` : ''}>
                     ⏱️ ${esc(timeRangeStr)} (${esc(repDurStr)})${(parseInt(t.netAdjustMins, 10) || 0) !== 0 ? ` [${t.netAdjustMins > 0 ? '+' : ''}${t.netAdjustMins} د]` : ''}
+                </span>
+                <span class="chip" style="margin:0;background:white;color:#0369a1;border-color:#7dd3fc;" onclick="openTaskTimeControlModal(${idx})" title="ضبط وقت مخصص (بداية/نهاية/تنبيه/توقف/عمال)">
+                    ⚙️ ${uiTr('مخصص', 'Custom')}
                 </span>
                 <span class="chip" style="margin:0;background:${isTaskBreakDeducted(t) ? '#fef3c7' : '#f1f5f9'};color:${isTaskBreakDeducted(t) ? '#92400e' : '#475569'};border-color:${isTaskBreakDeducted(t) ? '#f59e0b' : 'var(--border)'};" onclick="toggleTaskIgnoreBreak(${idx})" title="اضغط لتفعيل أو إيقاف خصم استراحة الظهر يدوياً">
                     ☕ ${isTaskBreakDeducted(t) ? uiTr('خصم استراحة (مفعّل)', 'Break Deducted') : uiTr('بدون خصم استراحة', 'No Break Cut')}
@@ -9840,7 +9845,7 @@ function quickToggleSingleWorkerOnTask(tIdx, shortName) {
         t.workers = resolveAssignedWorkerShortNames(t, log);
     }
     const exists = t.workers.includes(shortName);
-    // V19.4: Block double-assigning a worker who is currently active on another In-Progress task!
+    // V19.5: Block double-assigning a worker who is currently active on another In-Progress task!
     if (!exists) {
         const conflict = findWorkerOtherRunningTask(log, shortName, tIdx);
         const targetIsRunning = !!(t.status && t.status.includes('Progress') && !t.stoppedForToday && !t.fixedEndTime);
@@ -9920,7 +9925,7 @@ function confirmAutoTransferWorker(fromIdx, toIdx, shortName) {
     }
     if (!dstTask.workers.includes(shortName)) dstTask.workers.push(shortName);
     if (!dstTask.workerTimings) dstTask.workerTimings = {};
-    // V19.4: If destination task is "Not Started", do NOT start worker time until user manually starts it!
+    // V19.5: If destination task is "Not Started", do NOT start worker time until user manually starts it!
     const dstIsNotSt = !!(dstTask.status && (dstTask.status.includes('Not Started') || dstTask.status.includes('Carried Over')));
     dstTask.workerTimings[shortName] = {
         from: dstIsNotSt ? '' : nowStr,
@@ -10015,7 +10020,7 @@ function savePickedZones(tIdx) {
         const t = getDayLog().tasks[tIdx];
         const oldZones = t.zones;
         t.zones = val;
-        // V19.4: Automatically delete zone-specific notes for any removed zone!
+        // V19.5: Automatically delete zone-specific notes for any removed zone!
         if (t.zoneNotes && typeof t.zoneNotes === 'object') {
             const keptSet = new Set(val.split(',').map(s => s.trim()).filter(Boolean));
             Object.keys(t.zoneNotes).forEach(zk => {
@@ -10102,7 +10107,7 @@ function setTaskStatus(idx, st) {
     const t = log.tasks[idx];
     if (!t) return;
     const oldSt = t.status || '';
-    // V19.4: If marking a "Not Started" task directly as Completed, open quick time popup instead of inventing 08:00!
+    // V19.5: If marking a "Not Started" task directly as Completed, open quick time popup instead of inventing 08:00!
     if (st.includes('Completed') && (oldSt.includes('Not Started') || oldSt.includes('Carried Over')) && !t._skipQuickCompletePrompt) {
         openQuickCompleteTimeModal(idx);
         return;
@@ -10118,7 +10123,7 @@ function setTaskStatus(idx, st) {
     const nowMins = nowDate.getHours() * 60 + nowDate.getMinutes();
 
     if (st.includes('Progress') && !oldSt.includes('Progress')) {
-        // V19.4: Check if resuming from Blocked — automatically deduct breakdown gap & add editable auto-note!
+        // V19.5: Check if resuming from Blocked — automatically deduct breakdown gap & add editable auto-note!
         let breakdownNoteAdded = '';
         if (oldSt.includes('Blocked')) {
             const blkStartMs = t.blockedAtMs || t.endTimeMs || (t.fixedEndTime ? hhmmToDateMs(t.fixedEndTime, state.activeDate) : null);
@@ -10171,7 +10176,8 @@ function setTaskStatus(idx, st) {
         }
         let overShiftMins = 0;
         if (oldSt.includes('Progress')) {
-            const parts = getTaskActiveIntervals(t, now);
+            // V19.5 CRITICAL FIX: Evaluate live elapsed intervals with oldSt ('In Progress') so it uses real clock time, NOT fallback t.dur (1:00 hr)!
+            const parts = getTaskActiveIntervals({ ...t, status: oldSt }, now);
             const netMs = Math.max(0, parts.reduce((sum, [a, b]) => sum + (b - a), 0));
             if (netMs > 0) t.dur = formatMsAsHrMin(netMs, true);
             else t.dur = '0:01 hr';
@@ -10226,17 +10232,22 @@ function setTaskStatus(idx, st) {
         if (t.pausedAtMs) finalizeOpenTaskPause(t, now);
         t.blockedAtMs = now;
         if (oldSt.includes('Progress')) {
-            const netMs = getTaskNetElapsedMs(t, now);
+            // V19.5 CRITICAL FIX: Evaluate live elapsed intervals with oldSt ('In Progress') before status becomes Blocked!
+            const blkParts = getTaskActiveIntervals({ ...t, status: oldSt }, now);
+            const netMs = Math.max(0, blkParts.reduce((sum, [a, b]) => sum + (b - a), 0));
             if (netMs > 0) t.dur = formatMsAsHrMin(netMs, true);
             if (!t.fixedEndTime) {
-                t.fixedEndTime = formatTime24FromMs(now);
+                let realEndMs = blkParts.length > 0 ? blkParts[blkParts.length - 1][1] : now;
+                t.fixedEndTime = formatTime24FromMs(realEndMs);
                 if (t.fixedStartTime && t.fixedEndTime === t.fixedStartTime && netMs > 0) {
-                    const baseSMs = hhmmToDateMs(t.fixedStartTime, state.activeDate) || now;
-                    t.fixedEndTime = formatTime24FromMs(baseSMs + 60000);
+                    const baseSMs = hhmmToDateMs(t.fixedStartTime, state.activeDate) || realEndMs;
+                    realEndMs = baseSMs + 60000;
+                    t.fixedEndTime = formatTime24FromMs(realEndMs);
                 }
-                t.endTimeMs = now;
+                t.endTimeMs = realEndMs;
+                t.netAdjustMins = 0;
             }
-            stampWorkersOnTaskLifecycle(t, log, 'finish');
+            stampWorkersOnTaskLifecycle(t, log, 'finish', oldSnap.fixedEndTime || '');
         }
         t.stoppedForToday = false;
         t.startTimeMs = null;
@@ -10980,7 +10991,7 @@ function stampWorkersOnTaskLifecycle(t, log = getDayLog(), mode = 'sync', prevFr
                 t.workerTimings[wn] = { from: taskStart, to: taskEnd, mode: 'normal', note: '' };
             } else {
                 if (!cur.from) cur.from = taskStart;
-                // V19.4: Always sync & clamp worker end time so it never exceeds or contradicts actual taskEnd!
+                // V19.5: Always sync & clamp worker end time so it never exceeds or contradicts actual taskEnd!
                 if (cur.mode !== 'moved') {
                     if (!cur.to || cur.to > taskEnd || (prevFrozenEnd && cur.to === prevFrozenEnd)) {
                         cur.to = taskEnd;
@@ -11035,7 +11046,7 @@ function syncWorkerTimingNotesOnTask(t, forceRestore = false) {
         } else if (wt.from || wt.to) {
             const taskStart = t.fixedStartTime || (t.startTimeMs ? formatTime24FromMs(t.startTimeMs) : '08:00');
             const taskEnd = t.fixedEndTime || '';
-            // V19.4: Clamp stale worker end time if task is finished with an earlier end time
+            // V19.5: Clamp stale worker end time if task is finished with an earlier end time
             if (taskEnd && wt.to && wt.to > taskEnd) wt.to = taskEnd;
             const joinedDiff = !!(wt.from && taskStart && wt.from !== taskStart);
             const leftDiff = !!(wt.to && (!taskEnd || wt.to !== taskEnd));
@@ -15154,7 +15165,7 @@ function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
 async function downloadCompressedBackupWithPhotos() {
     showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
     const cloneState = JSON.parse(JSON.stringify(state));
-    cloneState.schemaVersion = 'V19.4';
+    cloneState.schemaVersion = 'V19.5';
     cloneState.exportScope = 'full_with_photos';
     const compressArr = async arr => {
         if (!Array.isArray(arr) || !arr.length) return [];
@@ -17400,12 +17411,12 @@ window.addEventListener('DOMContentLoaded', async () => {
 });
 
 
-/* ================= V19.4: Streamlined Menus (Header ☰, Tasks Tools ▾, Attendance •••) ================= */
+/* ================= V19.5: Streamlined Menus (Header ☰, Tasks Tools ▾, Attendance •••) ================= */
 function openHeaderMoreMenuModal() {
     const mode = (state.company && state.company.themeMode) || 'light';
     const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
     openModal(`
-        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V19.4)</h3>
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V19.5)</h3>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
