@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tff-fos-offline-v19.6';
+const CACHE_NAME = 'tff-fos-offline-v19.7';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -28,6 +28,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  if (event.request.url.includes('open-meteo.com')) return;
 
   if (event.request.mode === 'navigate') {
     event.respondWith(
