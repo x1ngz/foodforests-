@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V19.6</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V19.7</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -428,7 +428,7 @@
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
                 <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
-                <span id="savePill" class="save-pill" style="display:none;">✓ V19.6</span>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V19.7</span>
             </div>
         </div>
         <div class="header-row2">
@@ -486,7 +486,7 @@
         <!-- TAB 2: Tasks & Irrigation -->
         <div id="tab-tasks" class="tab-pane">
 
-            <!-- V19.6 Row 1: Compact Command Strip (Clock + Plan + Yesterday + Tools Menu) -->
+            <!-- V19.7 Row 1: Compact Command Strip (Clock + Plan + Yesterday + Tools Menu) -->
             <div id="liveShiftClockBar" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:white;border-radius:10px;padding:7px 9px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;box-shadow:0 2px 6px rgba(15,23,42,0.14);">
                 <div style="display:flex;align-items:center;gap:5px;">
                     <span style="font-size:14px;">🕒</span>
@@ -505,7 +505,7 @@
                 </div>
             </div>
 
-            <!-- V19.6 Row 2: Integrated Search + Quick Status Filter Bar -->
+            <!-- V19.7 Row 2: Integrated Search + Quick Status Filter Bar -->
             <div style="display:flex;gap:5px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
                 <div class="inp-wrap" style="margin:0;flex:1;min-width:155px;">
                     <input id="taskSearchInp" class="inp" style="background:white;border-color:#93c5fd;padding:6px 28px 6px 26px;font-size:12px;font-weight:bold;" placeholder="🔍 ابحث بمنطقة، وصف، عامل..." oninput="onTaskSearchInput(this.value)">
@@ -536,9 +536,9 @@
         <div id="tab-tools" class="tab-pane">
                         <!-- Section 1: Weather Conditions Card -->
             <div class="card">
-                <div class="card-head">
-                    <h3 class="card-title">🌤️ الأحوال الجوية (القسم 1 — الحلة)</h3>
-                    <button class="btn btn-blue btn-sm" onclick="fetchHillaWeather(true)">🔄 جلب طقس الحلة</button>
+                <div class="card-head" style="flex-wrap:wrap;gap:5px;">
+                    <h3 class="card-title" id="wxCardTitle">🌤️ الأحوال الجوية (القسم 1)</h3>
+                    <button class="btn btn-blue btn-sm" id="wxFetchBtn" onclick="fetchHillaWeather(true)">🔄 جلب الطقس</button>
                 </div>
                 <div id="wxHourSelectorBox"></div>
                 <div class="grid-2">
@@ -1163,7 +1163,8 @@ const DEFAULT_TOOL_BUNDLES = {
 };
 
 const IRAQ_GOV_COORDS = [
-    { key: 'mahawil', label: 'بابل — المحاويل / الحلة (Babil)', lat: 32.6105, lon: 44.3828 },
+    { key: 'mahawil', label: 'بابل — المحاويل (Mahawil)', lat: 32.6105, lon: 44.3828 },
+    { key: 'hilla', label: 'بابل — الحلة (Hilla)', lat: 32.4637, lon: 44.4196 },
     { key: 'baghdad', label: 'بغداد (Baghdad)', lat: 33.3152, lon: 44.3661 },
     { key: 'karbala', label: 'كربلاء (Karbala)', lat: 32.6160, lon: 44.0249 },
     { key: 'najaf', label: 'النجف / الكوفة (Najaf)', lat: 32.0000, lon: 44.3333 },
@@ -1176,6 +1177,27 @@ const IRAQ_GOV_COORDS = [
     { key: 'erbil', label: 'أربيل (Erbil)', lat: 36.1911, lon: 44.0092 },
     { key: 'kirkuk', label: 'كركوك (Kirkuk)', lat: 35.4681, lon: 44.3922 }
 ];
+
+function findMatchingGovKey(site) {
+    if (!site) return '';
+    const lat = Number(site.lat);
+    const lon = Number(site.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return '';
+    let bestKey = '';
+    let bestDist = Infinity;
+    for (const g of IRAQ_GOV_COORDS) {
+        const dLat = Math.abs(lat - g.lat);
+        const dLon = Math.abs(lon - g.lon);
+        if (dLat < 0.03 && dLon < 0.03) {
+            const dist = dLat + dLon;
+            if (dist < bestDist) {
+                bestDist = dist;
+                bestKey = g.key;
+            }
+        }
+    }
+    return bestKey;
+}
 
 const IR_EMP_TYPE_OPTIONS = [
     'Employee / موظف',
@@ -2547,7 +2569,7 @@ function migrateInlinePhotosInState() {
     if (migrated) saveState();
 }
 
-/* ================= V9: Weather Auto-Fetch & Full Fields ================= */
+/* ================= V19.7: Weather Auto-Fetch, Dynamic Region Switcher & Full WMO/Archive Engine ================= */
 function ensureWeatherObj(log) {
     if (!log.weather || typeof log.weather !== 'object') {
         log.weather = { cond: '', tMin: '', tMax: '', wind: '', hum: '', uv: '', press: '', precip: '', time: '', notes: '' };
@@ -2556,58 +2578,105 @@ function ensureWeatherObj(log) {
 }
 
 function updateWeatherField(k, v) {
-    const wx = ensureWeatherObj(getDayLog());
+    const log = getDayLog();
+    const wx = ensureWeatherObj(log);
     wx[k] = v;
+    if (k === 'time') {
+        const m = String(v || '').match(/^(\d{1,2})/);
+        if (m) {
+            const parsed = parseInt(m[1], 10);
+            if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 23) wx.selectedHour = parsed;
+        }
+    }
     saveState();
+    if (k === 'tMin' || k === 'tMax' || k === 'time') {
+        renderWeatherInteractiveStrip(log);
+    }
 }
 
 function mapWmoCodeToBilingual(code) {
     const c = Number(code);
+    if (!Number.isFinite(c)) return '';
     if (c === 0) return 'Clear / صافي';
-    if ([1, 2].includes(c)) return 'Partly Cloudy / غائم جزئياً';
+    if (c === 1 || c === 2) return 'Partly Cloudy / غائم جزئياً';
     if (c === 3) return 'Overcast / غائم';
-    if ([45, 48].includes(c)) return 'Fog / ضباب';
-    if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(c)) return 'Rain / أمطار';
-    if ([95, 96, 99].includes(c)) return 'Thunderstorm / عاصفة رعدية';
+    if (c === 45 || c === 48) return 'Fog / ضباب';
+    if (c === 51 || c === 53 || c === 55) return 'Drizzle / رذاذ';
+    if (c === 56 || c === 57) return 'Freezing Drizzle / رذاذ متجمد';
+    if (c === 61 || c === 63 || c === 65) return 'Rain / أمطار';
+    if (c === 66 || c === 67) return 'Freezing Rain / أمطار متجمدة';
+    if (c === 71 || c === 73 || c === 75 || c === 77 || c === 85 || c === 86) return 'Snow / ثلوج';
+    if (c === 80 || c === 81 || c === 82) return 'Rain Showers / زخات مطر';
+    if (c === 95 || c === 96 || c === 97 || c === 99) return 'Thunderstorm / عاصفة رعدية';
     return 'Clear / صافي';
 }
 
 function getWmoEmoji(code) {
     const c = Number(code);
+    if (!Number.isFinite(c)) return '🌤️';
     if (c === 0) return '☀️';
-    if ([1, 2].includes(c)) return '🌤️';
+    if (c === 1 || c === 2) return '🌤️';
     if (c === 3) return '☁️';
-    if ([45, 48].includes(c)) return '🌫️';
-    if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(c)) return '🌧️';
-    if ([95, 96, 99].includes(c)) return '⛈️';
+    if (c === 45 || c === 48) return '🌫️';
+    if (c === 51 || c === 53 || c === 55 || c === 56 || c === 57) return '🌦️';
+    if (c === 61 || c === 63 || c === 65 || c === 66 || c === 67 || c === 80 || c === 81 || c === 82) return '🌧️';
+    if (c === 71 || c === 73 || c === 75 || c === 77 || c === 85 || c === 86) return '❄️';
+    if (c === 95 || c === 96 || c === 97 || c === 99) return '⛈️';
     return '🌤️';
 }
 
-function getWeatherHourIndex(wx) {
-    if (wx && typeof wx.selectedHour === 'number' && wx.selectedHour >= 0 && wx.selectedHour <= 23) return wx.selectedHour;
-    const m = String((wx && wx.time) || '08:00').match(/^(\d{1,2})/);
-    const h = m ? parseInt(m[1], 10) : 8;
-    return isNaN(h) ? 8 : Math.max(0, Math.min(23, h));
+function getWeatherHourIndex(wx, preferNowIfUnset = false) {
+    if (wx && typeof wx.selectedHour === 'number' && Number.isFinite(wx.selectedHour) && wx.selectedHour >= 0 && wx.selectedHour <= 23) {
+        return wx.selectedHour;
+    }
+    if (wx && wx.time) {
+        const m = String(wx.time).match(/^(\d{1,2})/);
+        if (m) {
+            const h = parseInt(m[1], 10);
+            if (Number.isFinite(h) && h >= 0 && h <= 23) return h;
+        }
+    }
+    if (preferNowIfUnset && state.activeDate === getLocalDateStr(new Date())) {
+        return new Date().getHours();
+    }
+    return 8;
+}
+
+function wxRoundOrEmpty(val, decimals = 1) {
+    if (val === null || val === undefined || val === '') return '';
+    const num = Number(val);
+    if (!Number.isFinite(num)) return '';
+    const mult = Math.pow(10, decimals);
+    return Math.round(num * mult) / mult;
+}
+
+function isAutoWeatherNote(noteStr) {
+    const s = String(noteStr || '').trim();
+    return !s || s.startsWith('Temp @') || s.startsWith('Auto-fetched');
 }
 
 function applyWeatherHourSnapshot(log, hourInt) {
     const wx = ensureWeatherObj(log);
-    const h = Math.max(0, Math.min(23, parseInt(hourInt, 10) || 0));
+    const parsedH = parseInt(hourInt, 10);
+    const h = Number.isFinite(parsedH) ? Math.max(0, Math.min(23, parsedH)) : 8;
     const hStr = `${String(h).padStart(2, '0')}:00`;
     wx.selectedHour = h;
     wx.time = hStr;
     const hr = wx.hourly;
     if (hr && Array.isArray(hr.temp) && hr.temp.length > h) {
-        const tempAtH = hr.temp[h] != null ? Math.round(hr.temp[h] * 10) / 10 : '';
+        const tempAtH = wxRoundOrEmpty(hr.temp[h], 1);
         wx.hourTemp = tempAtH;
         if (hr.code && hr.code[h] != null) wx.cond = mapWmoCodeToBilingual(hr.code[h]);
-        if (hr.wind && hr.wind[h] != null) wx.wind = Math.round(hr.wind[h] * 10) / 10;
-        if (hr.hum && hr.hum[h] != null) wx.hum = Math.round(hr.hum[h]);
-        if (hr.uv && hr.uv[h] != null) wx.uv = Math.round(hr.uv[h] * 10) / 10;
-        if (hr.press && hr.press[h] != null) wx.press = Math.round(hr.press[h]);
-        if (hr.precip && hr.precip[h] != null) wx.precip = Math.round(hr.precip[h] * 10) / 10;
-        const cityShort = ((getSite() && getSite().cityLabel) || 'Mahawil').split('(')[0].trim();
-        wx.notes = tempAtH !== '' ? `Temp @ ${hStr}: ${tempAtH}°C (${cityShort})` : `Auto-fetched (${cityShort} @ ${hStr})`;
+        if (hr.wind && hr.wind[h] != null) wx.wind = wxRoundOrEmpty(hr.wind[h], 1);
+        if (hr.hum && hr.hum[h] != null) wx.hum = wxRoundOrEmpty(hr.hum[h], 0);
+        if (hr.uv && hr.uv[h] != null) wx.uv = wxRoundOrEmpty(hr.uv[h], 1);
+        if (hr.press && hr.press[h] != null) wx.press = wxRoundOrEmpty(hr.press[h], 0);
+        if (hr.precip && hr.precip[h] != null) wx.precip = wxRoundOrEmpty(hr.precip[h], 1);
+        if (isAutoWeatherNote(wx.notes)) {
+            const site = getSite();
+            const cityShort = ((site && site.cityLabel) || 'بابل — المحاويل').split('(')[0].trim();
+            wx.notes = tempAtH !== '' ? `Temp @ ${hStr}: ${tempAtH}°C (${cityShort})` : `Auto-fetched (${cityShort} @ ${hStr})`;
+        }
         return true;
     }
     return false;
@@ -2616,7 +2685,8 @@ function applyWeatherHourSnapshot(log, hourInt) {
 async function selectWeatherHour(hourVal) {
     const log = getDayLog();
     const wx = ensureWeatherObj(log);
-    const h = hourVal === 'now' ? new Date().getHours() : Math.max(0, Math.min(23, parseInt(hourVal, 10) || 8));
+    const parsedH = hourVal === 'now' ? new Date().getHours() : parseInt(hourVal, 10);
+    const h = Number.isFinite(parsedH) ? Math.max(0, Math.min(23, parsedH)) : 8;
     if (wx.hourly && Array.isArray(wx.hourly.temp) && wx.hourly.temp.length > h) {
         applyWeatherHourSnapshot(log, h);
         saveState();
@@ -2634,11 +2704,67 @@ async function selectWeatherHour(hourVal) {
     }
 }
 
+async function quickSwitchWeatherRegion(govKey) {
+    if (!govKey) return;
+    const g = IRAQ_GOV_COORDS.find(x => x.key === govKey);
+    if (!g) return;
+    const site = getSite();
+    site.lat = g.lat;
+    site.lon = g.lon;
+    site.cityLabel = g.label;
+    saveState(true);
+    renderReadingsAndTools(getDayLog());
+    if (navigator.onLine) {
+        await fetchHillaWeather(true);
+    } else {
+        showToast(`📍 تم تغيير منطقة الطقس إلى ${g.label} (سيتم الجلب عند توفر الإنترنت)`);
+    }
+}
+
+function captureQuickWeatherGps() {
+    if (!navigator.geolocation) {
+        showToast(uiTr('⚠️ جهازك لا يدعم GPS — اختر المحافظة من القائمة', '⚠️ Geolocation not supported'));
+        return;
+    }
+    showToast(uiTr('📍 جاري التقاط موقعك الحالي لتحديث الطقس...', '📍 Capturing GPS location for weather...'));
+    navigator.geolocation.getCurrentPosition(async pos => {
+        const site = getSite();
+        site.lat = +(pos.coords.latitude.toFixed(4));
+        site.lon = +(pos.coords.longitude.toFixed(4));
+        const matched = findMatchingGovKey(site);
+        if (matched) {
+            const g = IRAQ_GOV_COORDS.find(x => x.key === matched);
+            if (g) site.cityLabel = g.label;
+        } else {
+            site.cityLabel = `GPS (${site.lat}, ${site.lon})`;
+        }
+        saveState(true);
+        renderReadingsAndTools(getDayLog());
+        if (navigator.onLine) await fetchHillaWeather(true);
+        else showToast(`✅ تم حفظ موقع GPS: ${site.lat}, ${site.lon}`);
+    }, () => {
+        showToast(uiTr('⚠️ تعذر التقاط GPS — تأكد من تفعيل الموقع أو اختر المحافظة', '⚠️ Could not get GPS location'));
+    }, { enableHighAccuracy: true, timeout: 8000 });
+}
+
 function renderWeatherInteractiveStrip(log) {
+    const site = getSite();
+    const cityDisplay = (site && site.cityLabel) ? site.cityLabel.split('(')[0].trim() : 'بابل — المحاويل';
+    const titleEl = document.getElementById('wxCardTitle');
+    if (titleEl) {
+        titleEl.textContent = isEnUi()
+            ? `🌤️ Weather Conditions (Sec 1 — ${cityDisplay})`
+            : `🌤️ الأحوال الجوية (القسم 1 — ${cityDisplay})`;
+    }
+    const fetchBtn = document.getElementById('wxFetchBtn');
+    if (fetchBtn) {
+        fetchBtn.textContent = isEnUi() ? '🔄 Fetch Weather' : '🔄 جلب الطقس';
+    }
+
     const box = document.getElementById('wxHourSelectorBox');
     if (!box) return;
     const wx = ensureWeatherObj(log);
-    const selH = getWeatherHourIndex(wx);
+    const selH = getWeatherHourIndex(wx, false);
     const nowH = new Date().getHours();
     const hr = wx.hourly && Array.isArray(wx.hourly.temp) ? wx.hourly : null;
     const quickHours = [8, 10, 12, 14, 16];
@@ -2647,12 +2773,24 @@ function renderWeatherInteractiveStrip(log) {
         const tTag = (hr && hr.temp[h] != null) ? ` — ${Math.round(hr.temp[h])}°C` : '';
         return `<option value="${h}" ${selH === h ? 'selected' : ''}>${hh}${tTag}</option>`;
     }).join('');
-    const selTemp = (hr && hr.temp[selH] != null) ? (Math.round(hr.temp[selH] * 10) / 10) : (wx.hourTemp ?? '');
+    const selTemp = (hr && hr.temp[selH] != null) ? wxRoundOrEmpty(hr.temp[selH], 1) : (wx.hourTemp ?? '');
+    const matchedGov = findMatchingGovKey(site);
+    const customOptHtml = !matchedGov && site && site.cityLabel
+        ? `<option value="" selected>📍 ${esc(site.cityLabel)} (${Number(site.lat).toFixed(3)}, ${Number(site.lon).toFixed(3)})</option>`
+        : `<option value="" ${!matchedGov ? 'selected' : ''}>— منطقة مخصصة / GPS —</option>`;
 
     box.innerHTML = `
     <div class="wx-hour-strip">
+        <div style="display:flex;gap:5px;align-items:center;margin-bottom:6px;flex-wrap:wrap;">
+            <span style="font-size:11px;font-weight:bold;color:#0369a1;white-space:nowrap;">📍 المنطقة:</span>
+            <select class="inp" style="flex:1;min-width:145px;margin:0;padding:4px 6px;font-size:11px;font-weight:bold;background:white;" onchange="quickSwitchWeatherRegion(this.value)">
+                ${customOptHtml}
+                ${IRAQ_GOV_COORDS.map(g => `<option value="${g.key}" ${matchedGov === g.key ? 'selected' : ''}>${esc(g.label)}</option>`).join('')}
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" style="background:white;padding:3px 7px;font-size:11px;" onclick="captureQuickWeatherGps()" title="التقاط إحداثيات موقعك الحالي عبر GPS">📍 GPS</button>
+        </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-            <span style="font-size:11px;font-weight:bold;color:#0369a1;">🕒 اختر ساعة القراءة (تحديث تفاعلي فوري):</span>
+            <span style="font-size:11px;font-weight:bold;color:#0369a1;">🕒 ساعة القراءة (تحديث تفاعلي فوري):</span>
             <select class="inp" style="width:auto;min-width:112px;margin:0;padding:3px 6px;font-size:11px;font-weight:bold;background:white;" onchange="selectWeatherHour(this.value)">
                 ${hourOpts}
             </select>
@@ -2666,51 +2804,77 @@ function renderWeatherInteractiveStrip(log) {
             }).join('')}
             <span class="wx-hour-chip ${selH === nowH && !quickHours.includes(nowH) ? 'active' : ''}" style="border-color:#0284c7;" onclick="selectWeatherHour('now')"><span>⚡ الآن</span><span style="font-size:10px;">${String(nowH).padStart(2, '0')}:00</span></span>
         </div>
-        ${selTemp !== '' ? `<div style="margin-top:5px;font-size:11px;color:#0369a1;font-weight:bold;">🌡️ الحرارة الساعة <b>${String(selH).padStart(2, '0')}:00</b>: <b>${selTemp}°C</b> | الصغرى/العظمى لليوم: <b>${wx.tMin ?? '-'}° / ${wx.tMax ?? '-'}°C</b></div>` : ''}
+        ${(selTemp !== '' || wx.tMin !== '' || wx.tMax !== '') ? `<div style="margin-top:5px;font-size:11px;color:#0369a1;font-weight:bold;">${selTemp !== '' ? `🌡️ الحرارة الساعة <b>${String(selH).padStart(2, '0')}:00</b>: <b>${selTemp}°C</b> | ` : ''}الصغرى/العظمى لليوم: <b>${wx.tMin !== '' && wx.tMin != null ? wx.tMin : '-'}° / ${wx.tMax !== '' && wx.tMax != null ? wx.tMax : '-'}°C</b>${wx.sourceTag ? ` <span style="opacity:0.75;">(${esc(wx.sourceTag)})</span>` : ''}</div>` : ''}
     </div>`;
 }
 
 async function fetchHillaWeather(manualTrigger = false, targetHour = null) {
     const log = getDayLog();
     const wx = ensureWeatherObj(log);
+    const site = getSite();
+    const sLat = (typeof site.lat === 'number' && Number.isFinite(site.lat)) ? site.lat : 32.6105;
+    const sLon = (typeof site.lon === 'number' && Number.isFinite(site.lon)) ? site.lon : 44.3828;
+    const cityShort = ((site && site.cityLabel) || 'بابل — المحاويل').split('(')[0].trim();
+    const coordSig = `${sLat.toFixed(3)},${sLon.toFixed(3)}`;
+
     const hasHourly = !!(wx.hourly && Array.isArray(wx.hourly.temp) && wx.hourly.temp.length >= 24);
-    if (!manualTrigger && wx.cond && wx.tMax !== '' && hasHourly) return;
+    const sameCoords = wx.fetchedCoordSig === coordSig;
+    if (!manualTrigger && wx.cond && wx.tMax !== '' && hasHourly && sameCoords) return;
+
     if (!navigator.onLine) {
         if (manualTrigger) showToast('⚠️ لا يوجد اتصال بالإنترنت — يمكنك إدخال قراءات الطقس يدوياً');
         return;
     }
-    if (manualTrigger) showToast('⏳ جاري جلب طقس الحلة (24 ساعة تفاعلية)...');
+    if (manualTrigger) showToast(`⏳ جاري جلب طقس ${cityShort} (24 ساعة تفاعلية)...`);
+
     try {
         const d = state.activeDate;
-        const site = getSite();
-        const sLat = (typeof site.lat === 'number' && !isNaN(site.lat)) ? site.lat : 32.6105;
-        const sLon = (typeof site.lon === 'number' && !isNaN(site.lon)) ? site.lon : 44.3828;
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${sLat}&longitude=${sLon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,uv_index_max&hourly=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,uv_index,precipitation,weather_code&timezone=Asia%2FBaghdad&start_date=${d}&end_date=${d}`;
-        const res = await fetch(url);
+        const todayMs = new Date(getLocalDateStr(new Date()) + 'T12:00:00').getTime();
+        const targetMs = new Date(d + 'T12:00:00').getTime();
+        const diffDays = Math.round((todayMs - targetMs) / 86400000);
+        const useArchiveDirectly = diffDays > 60;
+
+        const buildForecastUrl = () =>
+            `https://api.open-meteo.com/v1/forecast?latitude=${sLat}&longitude=${sLon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,uv_index_max&hourly=temperature_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,uv_index,precipitation,weather_code&timezone=Asia%2FBaghdad&start_date=${d}&end_date=${d}`;
+        const buildArchiveUrl = () =>
+            `https://archive-api.open-meteo.com/v1/archive?latitude=${sLat}&longitude=${sLon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&hourly=temperature_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,precipitation,weather_code&timezone=Asia%2FBaghdad&start_date=${d}&end_date=${d}`;
+
+        let isArchive = useArchiveDirectly;
+        let res = await fetch(isArchive ? buildArchiveUrl() : buildForecastUrl(), { cache: 'no-store' });
+        if (!res.ok && !isArchive && diffDays > 0) {
+            isArchive = true;
+            res = await fetch(buildArchiveUrl(), { cache: 'no-store' });
+        }
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
+
         if (data && data.daily && data.daily.time && data.daily.time.length > 0) {
             const hObj = data.hourly || {};
-            const chosenHour = targetHour !== null
-                ? Math.max(0, Math.min(23, parseInt(targetHour, 10) || 8))
-                : getWeatherHourIndex(wx);
+            const parsedTarget = targetHour !== null ? parseInt(targetHour, 10) : NaN;
+            const chosenHour = Number.isFinite(parsedTarget)
+                ? Math.max(0, Math.min(23, parsedTarget))
+                : getWeatherHourIndex(wx, true);
+            const preservedManualNote = isAutoWeatherNote(wx.notes) ? '' : wx.notes;
+
             log.weather = {
-                cond: mapWmoCodeToBilingual(data.daily.weather_code[0]),
-                tMin: Math.round(data.daily.temperature_2m_min[0] * 10) / 10,
-                tMax: Math.round(data.daily.temperature_2m_max[0] * 10) / 10,
-                wind: Math.round((data.daily.wind_speed_10m_max[0] || 0) * 10) / 10,
-                hum: 45,
-                uv: Math.round((data.daily.uv_index_max[0] || 3) * 10) / 10,
-                press: 1015,
-                precip: Math.round((data.daily.precipitation_sum[0] || 0) * 10) / 10,
+                cond: mapWmoCodeToBilingual(data.daily.weather_code?.[0]),
+                tMin: wxRoundOrEmpty(data.daily.temperature_2m_min?.[0], 1),
+                tMax: wxRoundOrEmpty(data.daily.temperature_2m_max?.[0], 1),
+                wind: wxRoundOrEmpty(data.daily.wind_speed_10m_max?.[0], 1),
+                hum: '',
+                uv: !isArchive ? wxRoundOrEmpty(data.daily.uv_index_max?.[0], 1) : '',
+                press: '',
+                precip: wxRoundOrEmpty(data.daily.precipitation_sum?.[0], 1),
                 time: `${String(chosenHour).padStart(2, '0')}:00`,
                 selectedHour: chosenHour,
                 hourTemp: '',
-                notes: '',
+                notes: preservedManualNote,
+                fetchedCoordSig: coordSig,
+                sourceTag: isArchive ? 'أرشيف تاريخي' : cityShort,
                 hourly: {
                     temp: hObj.temperature_2m || [],
                     hum: hObj.relative_humidity_2m || [],
-                    press: hObj.surface_pressure || [],
+                    press: hObj.pressure_msl || [],
                     wind: hObj.wind_speed_10m || [],
                     uv: hObj.uv_index || [],
                     precip: hObj.precipitation || [],
@@ -2720,10 +2884,12 @@ async function fetchHillaWeather(manualTrigger = false, targetHour = null) {
             applyWeatherHourSnapshot(log, chosenHour);
             saveState();
             renderReadingsAndTools(log);
-            if (manualTrigger) showToast(`✅ تم جلب طقس الحلة التفاعلي (الساعة ${log.weather.time})!`);
+            if (manualTrigger) showToast(`✅ تم جلب طقس ${cityShort} (الساعة ${log.weather.time})!`);
+        } else if (manualTrigger) {
+            showToast('⚠️ لم تتوفر بيانات طقس لهذا التاريخ — يمكنك التعبئة يدوياً');
         }
     } catch {
-        if (manualTrigger) showToast('⚠️ تعذر جلب الطقس تلقائياً — يمكنك تعبئته يدوياً');
+        if (manualTrigger) showToast('⚠️ تعذر جلب الطقس تلقائياً — تأكد من التاريخ والاتصال أو عبّئه يدوياً');
     }
 }
 
@@ -3419,14 +3585,15 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
         }
 
         const wx = ensureWeatherObj(log);
+        const safeWxNum = (v, fallback = null) => (v !== '' && v !== null && v !== undefined && Number.isFinite(Number(v))) ? Number(v) : fallback;
         ws.getCell('B13').value = fmtDflLang(wx.cond || 'Clear / صافي', dflLang);
-        ws.getCell('C13').value = wx.tMin !== '' ? Number(wx.tMin) : null;
-        ws.getCell('D13').value = wx.tMax !== '' ? Number(wx.tMax) : null;
-        ws.getCell('E13').value = wx.wind !== '' ? `${wx.wind} km/h` : null;
-        ws.getCell('F13').value = wx.hum !== '' ? Number(wx.hum) : null;
-        ws.getCell('G13').value = wx.uv !== '' ? Number(wx.uv) : null;
-        ws.getCell('H13').value = wx.press !== '' ? Number(wx.press) : null;
-        ws.getCell('I13').value = wx.precip !== '' ? Number(wx.precip) : 0;
+        ws.getCell('C13').value = safeWxNum(wx.tMin);
+        ws.getCell('D13').value = safeWxNum(wx.tMax);
+        ws.getCell('E13').value = (wx.wind !== '' && wx.wind != null && Number.isFinite(Number(wx.wind))) ? `${wx.wind} km/h` : null;
+        ws.getCell('F13').value = safeWxNum(wx.hum);
+        ws.getCell('G13').value = safeWxNum(wx.uv);
+        ws.getCell('H13').value = safeWxNum(wx.press);
+        ws.getCell('I13').value = safeWxNum(wx.precip, 0);
         ws.getCell('J13').value = wx.time || '08:00';
         ws.getCell('K13').value = wx.notes || '';
         ws.getRow(14).hidden = true;
@@ -4433,18 +4600,18 @@ function initDB() {
 function saveState(immediate = false) {
     const pill = document.getElementById('savePill');
     if (pill) { pill.className = 'save-pill saving'; pill.textContent = '⏳ حفظ...'; }
-    // V19.6: Immediate synchronous localStorage flush prevents settings/data loss on reload/update!
+    // V19.7: Immediate synchronous localStorage flush prevents settings/data loss on reload/update!
     try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (lsErr) { if (!db) showToast(uiTr('⚠️ مساحة المتصفح ممتلئة — احفظ نسخة احتياطية ونظّف الصور القديمة!', '⚠️ Storage full — export backup & purge old photos!')); }
     const flushIdb = () => {
         if (!db) {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.6'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.7'; }
             return;
         }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(state, 'root');
-            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.6'; } };
+            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.7'; } };
         } catch {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.6'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.7'; }
         }
     };
     clearTimeout(saveTimer);
@@ -4773,7 +4940,7 @@ function isTaskCappedByShiftEnd(t, nowMs = Date.now(), dateStr = state.activeDat
     if (!t || !t.status || !t.status.includes('Progress') || t.pausedAtMs || t.fixedEndTime || t.stoppedForToday || t.timerFrozen) {
         return false;
     }
-    // V19.6: Automatically cap open tasks at official shift end unless OT is explicitly enabled!
+    // V19.7: Automatically cap open tasks at official shift end unless OT is explicitly enabled!
     if (t.allowOvertime || (parseFloat(t.manualOt) > 0)) {
         return false;
     }
@@ -4902,7 +5069,7 @@ function subtractIntervalRange(parts, cutStart, cutEnd) {
 
 function isTaskOpenDuration(t) {
     if (!t) return true;
-    // V19.6: Live timer runs freely by default so "1:00 hr" never locks real task duration!
+    // V19.7: Live timer runs freely by default so "1:00 hr" never locks real task duration!
     if (t.durMode === 'timed_strict') return false;
     return true;
 }
@@ -5016,7 +5183,7 @@ function getTaskActiveIntervals(t, nowMs = Date.now(), dateStr = state.activeDat
             const eodMax = hhmmToDateMs('23:59', dateStr);
             if (dateStr === todayStr) {
                 eMs = eodMax ? Math.min(nowMs, eodMax) : nowMs;
-                // V19.6: Automatically cap open tasks at shift end unless OT is enabled
+                // V19.7: Automatically cap open tasks at shift end unless OT is enabled
                 if (!t.allowOvertime && !(parseFloat(t.manualOt) > 0) && capMs && eMs > capMs) {
                     eMs = capMs;
                 }
@@ -5047,7 +5214,7 @@ function getTaskActiveIntervals(t, nowMs = Date.now(), dateStr = state.activeDat
         parts = deductPausedMsFromIntervals(parts, t.pausedTotalMs);
     }
 
-    // V19.6: Apply quick net-duration adjustment (+/- mins) without altering start time!
+    // V19.7: Apply quick net-duration adjustment (+/- mins) without altering start time!
     const netAdjMins = parseInt(t.netAdjustMins, 10) || 0;
     if (netAdjMins < 0 && parts.length > 0) {
         const totalBefore = parts.reduce((sum, [a, b]) => sum + (b - a), 0);
@@ -5874,7 +6041,7 @@ function clampIntervalsToAttendanceWindow(parts, shortName, extraTaskOtHrs = 0, 
     const manualTaskOt = parseFloat(extraTaskOtHrs) || 0;
     const eodMs = hhmmToDateMs('23:59', state.activeDate);
 
-    // V19.6: For Team tasks, each worker stops strictly at their own attendance tOut (+ personal OT)!
+    // V19.7: For Team tasks, each worker stops strictly at their own attendance tOut (+ personal OT)!
     if (isTeamTask) {
         if (wOtHrs > 0) {
             attOutMs += Math.round(wOtHrs * 3600000);
@@ -9897,7 +10064,7 @@ function quickToggleSingleWorkerOnTask(tIdx, shortName) {
         t.workers = resolveAssignedWorkerShortNames(t, log);
     }
     const exists = t.workers.includes(shortName);
-    // V19.6: Block double-assigning a worker who is currently active on another In-Progress task!
+    // V19.7: Block double-assigning a worker who is currently active on another In-Progress task!
     if (!exists) {
         const conflict = findWorkerOtherRunningTask(log, shortName, tIdx);
         const targetIsRunning = !!(t.status && t.status.includes('Progress') && !t.stoppedForToday && !t.fixedEndTime);
@@ -9977,7 +10144,7 @@ function confirmAutoTransferWorker(fromIdx, toIdx, shortName) {
     }
     if (!dstTask.workers.includes(shortName)) dstTask.workers.push(shortName);
     if (!dstTask.workerTimings) dstTask.workerTimings = {};
-    // V19.6: If destination task is "Not Started", do NOT start worker time until user manually starts it!
+    // V19.7: If destination task is "Not Started", do NOT start worker time until user manually starts it!
     const dstIsNotSt = !!(dstTask.status && (dstTask.status.includes('Not Started') || dstTask.status.includes('Carried Over')));
     dstTask.workerTimings[shortName] = {
         from: dstIsNotSt ? '' : nowStr,
@@ -10072,7 +10239,7 @@ function savePickedZones(tIdx) {
         const t = getDayLog().tasks[tIdx];
         const oldZones = t.zones;
         t.zones = val;
-        // V19.6: Automatically delete zone-specific notes for any removed zone!
+        // V19.7: Automatically delete zone-specific notes for any removed zone!
         if (t.zoneNotes && typeof t.zoneNotes === 'object') {
             const keptSet = new Set(val.split(',').map(s => s.trim()).filter(Boolean));
             Object.keys(t.zoneNotes).forEach(zk => {
@@ -10159,7 +10326,7 @@ function setTaskStatus(idx, st) {
     const t = log.tasks[idx];
     if (!t) return;
     const oldSt = t.status || '';
-    // V19.6: If marking a "Not Started" task directly as Completed, open quick time popup instead of inventing 08:00!
+    // V19.7: If marking a "Not Started" task directly as Completed, open quick time popup instead of inventing 08:00!
     if (st.includes('Completed') && (oldSt.includes('Not Started') || oldSt.includes('Carried Over')) && !t._skipQuickCompletePrompt) {
         openQuickCompleteTimeModal(idx);
         return;
@@ -10175,7 +10342,7 @@ function setTaskStatus(idx, st) {
     const nowMins = nowDate.getHours() * 60 + nowDate.getMinutes();
 
     if (st.includes('Progress') && !oldSt.includes('Progress')) {
-        // V19.6: Check if resuming from Blocked — automatically deduct breakdown gap & add editable auto-note!
+        // V19.7: Check if resuming from Blocked — automatically deduct breakdown gap & add editable auto-note!
         let breakdownNoteAdded = '';
         if (oldSt.includes('Blocked')) {
             const blkStartMs = t.blockedAtMs || t.endTimeMs || (t.fixedEndTime ? hhmmToDateMs(t.fixedEndTime, state.activeDate) : null);
@@ -10228,7 +10395,7 @@ function setTaskStatus(idx, st) {
         }
         let overShiftMins = 0;
         if (oldSt.includes('Progress')) {
-            // V19.6 CRITICAL FIX: Evaluate live elapsed intervals with oldSt ('In Progress') so it uses real clock time, NOT fallback t.dur (1:00 hr)!
+            // V19.7 CRITICAL FIX: Evaluate live elapsed intervals with oldSt ('In Progress') so it uses real clock time, NOT fallback t.dur (1:00 hr)!
             const parts = getTaskActiveIntervals({ ...t, status: oldSt }, now);
             const netMs = Math.max(0, parts.reduce((sum, [a, b]) => sum + (b - a), 0));
             if (netMs > 0) t.dur = formatMsAsHrMin(netMs, true);
@@ -10284,7 +10451,7 @@ function setTaskStatus(idx, st) {
         if (t.pausedAtMs) finalizeOpenTaskPause(t, now);
         t.blockedAtMs = now;
         if (oldSt.includes('Progress')) {
-            // V19.6 CRITICAL FIX: Evaluate live elapsed intervals with oldSt ('In Progress') before status becomes Blocked!
+            // V19.7 CRITICAL FIX: Evaluate live elapsed intervals with oldSt ('In Progress') before status becomes Blocked!
             const blkParts = getTaskActiveIntervals({ ...t, status: oldSt }, now);
             const netMs = Math.max(0, blkParts.reduce((sum, [a, b]) => sum + (b - a), 0));
             if (netMs > 0) t.dur = formatMsAsHrMin(netMs, true);
@@ -11043,7 +11210,7 @@ function stampWorkersOnTaskLifecycle(t, log = getDayLog(), mode = 'sync', prevFr
                 t.workerTimings[wn] = { from: taskStart, to: taskEnd, mode: 'normal', note: '' };
             } else {
                 if (!cur.from) cur.from = taskStart;
-                // V19.6: Always sync & clamp worker end time so it never exceeds or contradicts actual taskEnd!
+                // V19.7: Always sync & clamp worker end time so it never exceeds or contradicts actual taskEnd!
                 if (cur.mode !== 'moved') {
                     if (!cur.to || cur.to > taskEnd || (prevFrozenEnd && cur.to === prevFrozenEnd)) {
                         cur.to = taskEnd;
@@ -11098,7 +11265,7 @@ function syncWorkerTimingNotesOnTask(t, forceRestore = false) {
         } else if (wt.from || wt.to) {
             const taskStart = t.fixedStartTime || (t.startTimeMs ? formatTime24FromMs(t.startTimeMs) : '08:00');
             const taskEnd = t.fixedEndTime || '';
-            // V19.6: Clamp stale worker end time if task is finished with an earlier end time
+            // V19.7: Clamp stale worker end time if task is finished with an earlier end time
             if (taskEnd && wt.to && wt.to > taskEnd) wt.to = taskEnd;
             const joinedDiff = !!(wt.from && taskStart && wt.from !== taskStart);
             const leftDiff = !!(wt.to && (!taskEnd || wt.to !== taskEnd));
@@ -13081,7 +13248,7 @@ function confirmSdlResolve(idx) {
 
 function deleteSdl(i) { pushUndo('حذف سجل انحراف'); getDayLog().sdls.splice(i, 1); saveState(); renderExportAndIssues(getSite(), getDayLog()); }
 
-/* ================= V19.6: Official Maintenance Log Module (Integrated like IR & SDL) ================= */
+/* ================= V19.7: Official Maintenance Log Module (Integrated like IR & SDL) ================= */
 const ML_WORK_TYPES = [
     'Routine Check / فحص روتيني',
     'Repair / إصلاح',
@@ -15321,6 +15488,20 @@ function autoSaveSettingsNow() {
         const zArr = el('stSiteZones').value.split(',').map(s => s.trim()).filter(Boolean);
         if (zArr.length) site.zones = zArr;
     }
+    if (el('stSiteLat')) {
+        const sLat = parseFloat(el('stSiteLat').value);
+        if (Number.isFinite(sLat)) site.lat = sLat;
+    }
+    if (el('stSiteLon')) {
+        const sLon = parseFloat(el('stSiteLon').value);
+        if (Number.isFinite(sLon)) site.lon = sLon;
+    }
+    if (el('stSiteCity')) {
+        const sCity = el('stSiteCity').value.trim();
+        if (sCity) site.cityLabel = sCity;
+    }
+    const wxTitleLbl = el('stWxLocTitle');
+    if (wxTitleLbl) wxTitleLbl.textContent = `🌤️ موقع الطقس (${site.cityLabel || 'بابل — المحاويل'}):`;
     saveState(true);
 }
 
@@ -15333,6 +15514,9 @@ function applySettingsGovCoords(govKey) {
     if (latEl) latEl.value = g.lat;
     if (lonEl) lonEl.value = g.lon;
     if (lblEl) lblEl.value = g.label;
+    autoSaveSettingsNow();
+    renderReadingsAndTools(getDayLog());
+    showToast(`📍 تم ضبط منطقة الطقس إلى: ${g.label}`);
 }
 
 function captureSiteGpsCoords() {
@@ -15346,8 +15530,21 @@ function captureSiteGpsCoords() {
         const lon = +(pos.coords.longitude.toFixed(4));
         const latEl = document.getElementById('stSiteLat');
         const lonEl = document.getElementById('stSiteLon');
+        const lblEl = document.getElementById('stSiteCity');
+        const govSel = document.getElementById('stGovPresetSel');
         if (latEl) latEl.value = lat;
         if (lonEl) lonEl.value = lon;
+        const matched = findMatchingGovKey({ lat, lon });
+        if (matched) {
+            const g = IRAQ_GOV_COORDS.find(x => x.key === matched);
+            if (g && lblEl) lblEl.value = g.label;
+            if (govSel) govSel.value = matched;
+        } else {
+            if (lblEl) lblEl.value = `GPS (${lat}, ${lon})`;
+            if (govSel) govSel.value = '';
+        }
+        autoSaveSettingsNow();
+        renderReadingsAndTools(getDayLog());
         showToast(`✅ GPS: ${lat}, ${lon}`);
     }, () => {
         showToast(uiTr('⚠️ تعذر التقاط GPS — تأكد من تفعيل الموقع أو اختر المحافظة', '⚠️ Could not get GPS location'));
@@ -15462,17 +15659,20 @@ function openSettingsModal(tab = _settingsActiveTab || 'site') {
 
         <div class="ir-sub-card" style="margin-bottom:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-                <label class="lbl" style="margin:0;">🌤️ موقع الطقس (${esc(site.cityLabel || 'الحلة')}):</label>
+                <label class="lbl" id="stWxLocTitle" style="margin:0;">🌤️ موقع الطقس (${esc(site.cityLabel || 'بابل — المحاويل')}):</label>
                 <button type="button" class="btn btn-blue btn-sm" style="padding:2px 8px;" onclick="captureSiteGpsCoords()">📍 GPS</button>
             </div>
-            <select class="inp" style="margin-bottom:5px;" onchange="applySettingsGovCoords(this.value)">
-                <option value="">— اختر محافظة جاهزة —</option>
-                ${IRAQ_GOV_COORDS.map(g => `<option value="${g.key}" ${Math.abs((site.lat || 0) - g.lat) < 0.02 ? 'selected' : ''}>${esc(g.label)}</option>`).join('')}
+            <select id="stGovPresetSel" class="inp" style="margin-bottom:5px;" onchange="applySettingsGovCoords(this.value)">
+                <option value="">— اختر محافظة / مدينة جاهزة —</option>
+                ${(() => {
+                    const matchedKey = findMatchingGovKey(site);
+                    return IRAQ_GOV_COORDS.map(g => `<option value="${g.key}" ${matchedKey === g.key ? 'selected' : ''}>${esc(g.label)}</option>`).join('');
+                })()}
             </select>
             <div class="grid-3">
-                <input id="stSiteCity" class="inp" style="margin:0;font-size:11px;" value="${esc(site.cityLabel || 'بابل — المحاويل')}" placeholder="المدينة">
-                <input type="number" step="0.0001" id="stSiteLat" class="inp" style="margin:0;font-size:11px;" value="${site.lat ?? 32.6105}" placeholder="Lat">
-                <input type="number" step="0.0001" id="stSiteLon" class="inp" style="margin:0;font-size:11px;" value="${site.lon ?? 44.3828}" placeholder="Lon">
+                <input id="stSiteCity" class="inp" style="margin:0;font-size:11px;" value="${esc(site.cityLabel || 'بابل — المحاويل')}" placeholder="المدينة" onchange="autoSaveSettingsNow()">
+                <input type="number" step="0.0001" id="stSiteLat" class="inp" style="margin:0;font-size:11px;" value="${site.lat ?? 32.6105}" placeholder="Lat" onchange="autoSaveSettingsNow()">
+                <input type="number" step="0.0001" id="stSiteLon" class="inp" style="margin:0;font-size:11px;" value="${site.lon ?? 44.3828}" placeholder="Lon" onchange="autoSaveSettingsNow()">
             </div>
         </div>
 
@@ -15586,22 +15786,30 @@ function editPermanentStaffName(idx) {
 }
 
 function saveSettings() {
+    const site = getSite();
+    const prevCoordSig = `${Number(site.lat || 0).toFixed(3)},${Number(site.lon || 0).toFixed(3)}`;
     autoSaveSettingsNow();
     const newSup = state.company.supervisor;
     if (newSup) {
         if (!Array.isArray(state.company.supervisors)) state.company.supervisors = ['Maitham Ibrahim'];
         if (!state.company.supervisors.includes(newSup)) state.company.supervisors.push(newSup);
     }
-    const site = getSite();
     const sLat = parseFloat(document.getElementById('stSiteLat')?.value);
     const sLon = parseFloat(document.getElementById('stSiteLon')?.value);
     const sCity = (document.getElementById('stSiteCity')?.value || '').trim();
-    if (!isNaN(sLat)) site.lat = sLat;
-    if (!isNaN(sLon)) site.lon = sLon;
+    if (Number.isFinite(sLat)) site.lat = sLat;
+    if (Number.isFinite(sLon)) site.lon = sLon;
     if (sCity) site.cityLabel = sCity;
+    const newCoordSig = `${Number(site.lat || 0).toFixed(3)},${Number(site.lon || 0).toFixed(3)}`;
+    const wxChanged = newCoordSig !== prevCoordSig || (getDayLog().weather && getDayLog().weather.fetchedCoordSig && getDayLog().weather.fetchedCoordSig !== newCoordSig);
     applyThemeDom();
     applyUiLanguageDom();
-    closeModal(); saveState(true); renderAll(); showToast(uiTr('✓ تم حفظ الإعدادات بنجاح', '✓ Settings saved'));
+    closeModal(); saveState(true); renderAll();
+    if (wxChanged && navigator.onLine) {
+        fetchHillaWeather(true);
+    } else {
+        showToast(uiTr('✓ تم حفظ الإعدادات بنجاح', '✓ Settings saved'));
+    }
 }
 
 function openStaffPoolManager() { openSettingsModal('staff'); }
@@ -15634,7 +15842,7 @@ function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
 async function downloadCompressedBackupWithPhotos() {
     showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
     const cloneState = JSON.parse(JSON.stringify(state));
-    cloneState.schemaVersion = 'V19.6';
+    cloneState.schemaVersion = 'V19.7';
     cloneState.exportScope = 'full_with_photos';
     const compressArr = async arr => {
         if (!Array.isArray(arr) || !arr.length) return [];
@@ -17889,12 +18097,12 @@ window.addEventListener('DOMContentLoaded', async () => {
 });
 
 
-/* ================= V19.6: Streamlined Menus (Header ☰, Tasks Tools ▾, Attendance •••) ================= */
+/* ================= V19.7: Streamlined Menus (Header ☰, Tasks Tools ▾, Attendance •••) ================= */
 function openHeaderMoreMenuModal() {
     const mode = (state.company && state.company.themeMode) || 'light';
     const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
     openModal(`
-        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V19.6)</h3>
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V19.7)</h3>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
