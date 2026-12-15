@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tff-fos-offline-v19.8';
+const CACHE_NAME = 'tff-fos-offline-v19.9';
 const CORE_ASSETS = [
   './',
   './index.html',
