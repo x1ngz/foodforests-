@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V19.7</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V19.8</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -428,7 +428,7 @@
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
                 <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
-                <span id="savePill" class="save-pill" style="display:none;">✓ V19.7</span>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V19.8</span>
             </div>
         </div>
         <div class="header-row2">
@@ -486,7 +486,7 @@
         <!-- TAB 2: Tasks & Irrigation -->
         <div id="tab-tasks" class="tab-pane">
 
-            <!-- V19.7 Row 1: Compact Command Strip (Clock + Plan + Yesterday + Tools Menu) -->
+            <!-- V19.8 Row 1: Compact Command Strip (Clock + Plan + Yesterday + Tools Menu) -->
             <div id="liveShiftClockBar" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:white;border-radius:10px;padding:7px 9px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;box-shadow:0 2px 6px rgba(15,23,42,0.14);">
                 <div style="display:flex;align-items:center;gap:5px;">
                     <span style="font-size:14px;">🕒</span>
@@ -505,7 +505,7 @@
                 </div>
             </div>
 
-            <!-- V19.7 Row 2: Integrated Search + Quick Status Filter Bar -->
+            <!-- V19.8 Row 2: Integrated Search + Quick Status Filter Bar -->
             <div style="display:flex;gap:5px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
                 <div class="inp-wrap" style="margin:0;flex:1;min-width:155px;">
                     <input id="taskSearchInp" class="inp" style="background:white;border-color:#93c5fd;padding:6px 28px 6px 26px;font-size:12px;font-weight:bold;" placeholder="🔍 ابحث بمنطقة، وصف، عامل..." oninput="onTaskSearchInput(this.value)">
@@ -2569,7 +2569,7 @@ function migrateInlinePhotosInState() {
     if (migrated) saveState();
 }
 
-/* ================= V19.7: Weather Auto-Fetch, Dynamic Region Switcher & Full WMO/Archive Engine ================= */
+/* ================= V19.8: Weather Auto-Fetch, Dynamic Region Switcher & Full WMO/Archive Engine ================= */
 function ensureWeatherObj(log) {
     if (!log.weather || typeof log.weather !== 'object') {
         log.weather = { cond: '', tMin: '', tMax: '', wind: '', hum: '', uv: '', press: '', precip: '', time: '', notes: '' };
@@ -4600,18 +4600,18 @@ function initDB() {
 function saveState(immediate = false) {
     const pill = document.getElementById('savePill');
     if (pill) { pill.className = 'save-pill saving'; pill.textContent = '⏳ حفظ...'; }
-    // V19.7: Immediate synchronous localStorage flush prevents settings/data loss on reload/update!
+    // V19.8: Immediate synchronous localStorage flush prevents settings/data loss on reload/update!
     try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (lsErr) { if (!db) showToast(uiTr('⚠️ مساحة المتصفح ممتلئة — احفظ نسخة احتياطية ونظّف الصور القديمة!', '⚠️ Storage full — export backup & purge old photos!')); }
     const flushIdb = () => {
         if (!db) {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.7'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.8'; }
             return;
         }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(state, 'root');
-            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.7'; } };
+            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.8'; } };
         } catch {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.7'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.8'; }
         }
     };
     clearTimeout(saveTimer);
@@ -4940,7 +4940,7 @@ function isTaskCappedByShiftEnd(t, nowMs = Date.now(), dateStr = state.activeDat
     if (!t || !t.status || !t.status.includes('Progress') || t.pausedAtMs || t.fixedEndTime || t.stoppedForToday || t.timerFrozen) {
         return false;
     }
-    // V19.7: Automatically cap open tasks at official shift end unless OT is explicitly enabled!
+    // V19.8: Automatically cap open tasks at official shift end unless OT is explicitly enabled!
     if (t.allowOvertime || (parseFloat(t.manualOt) > 0)) {
         return false;
     }
@@ -5069,7 +5069,7 @@ function subtractIntervalRange(parts, cutStart, cutEnd) {
 
 function isTaskOpenDuration(t) {
     if (!t) return true;
-    // V19.7: Live timer runs freely by default so "1:00 hr" never locks real task duration!
+    // V19.8: Live timer runs freely by default so "1:00 hr" never locks real task duration!
     if (t.durMode === 'timed_strict') return false;
     return true;
 }
@@ -5183,7 +5183,7 @@ function getTaskActiveIntervals(t, nowMs = Date.now(), dateStr = state.activeDat
             const eodMax = hhmmToDateMs('23:59', dateStr);
             if (dateStr === todayStr) {
                 eMs = eodMax ? Math.min(nowMs, eodMax) : nowMs;
-                // V19.7: Automatically cap open tasks at shift end unless OT is enabled
+                // V19.8: Automatically cap open tasks at shift end unless OT is enabled
                 if (!t.allowOvertime && !(parseFloat(t.manualOt) > 0) && capMs && eMs > capMs) {
                     eMs = capMs;
                 }
@@ -5214,7 +5214,7 @@ function getTaskActiveIntervals(t, nowMs = Date.now(), dateStr = state.activeDat
         parts = deductPausedMsFromIntervals(parts, t.pausedTotalMs);
     }
 
-    // V19.7: Apply quick net-duration adjustment (+/- mins) without altering start time!
+    // V19.8: Apply quick net-duration adjustment (+/- mins) without altering start time!
     const netAdjMins = parseInt(t.netAdjustMins, 10) || 0;
     if (netAdjMins < 0 && parts.length > 0) {
         const totalBefore = parts.reduce((sum, [a, b]) => sum + (b - a), 0);
@@ -6041,7 +6041,7 @@ function clampIntervalsToAttendanceWindow(parts, shortName, extraTaskOtHrs = 0, 
     const manualTaskOt = parseFloat(extraTaskOtHrs) || 0;
     const eodMs = hhmmToDateMs('23:59', state.activeDate);
 
-    // V19.7: For Team tasks, each worker stops strictly at their own attendance tOut (+ personal OT)!
+    // V19.8: For Team tasks, each worker stops strictly at their own attendance tOut (+ personal OT)!
     if (isTeamTask) {
         if (wOtHrs > 0) {
             attOutMs += Math.round(wOtHrs * 3600000);
@@ -6086,6 +6086,42 @@ function deductPausedMsFromIntervals(parts, pausedMs) {
     return out;
 }
 
+function dedupeWorkerSegments(segs) {
+    if (!Array.isArray(segs)) return [];
+    const out = [];
+    const seen = new Set();
+    segs.forEach(s => {
+        if (!s || !s.from || !s.to || s.from >= s.to) return;
+        const k = `${s.from}|${s.to}`;
+        if (!seen.has(k)) {
+            seen.add(k);
+            out.push({ from: s.from, to: s.to });
+        }
+    });
+    return out.sort((a, b) => a.from.localeCompare(b.from));
+}
+
+function collectPreservedWorkerSegments(prevWt, incomingSrcTaskId, incomingFromStr) {
+    if (!prevWt || typeof prevWt !== 'object') return [];
+    const segs = Array.isArray(prevWt.prevSegments) ? prevWt.prevSegments.map(s => ({ from: s.from, to: s.to })) : [];
+    // Re-saving the exact same transfer from the same source task: preserve existing prevSegments without duplicating
+    if (incomingSrcTaskId && prevWt.srcTaskId === incomingSrcTaskId && (prevWt.mode === 'from_moved' || prevWt.mode === 'from_roundtrip')) {
+        return dedupeWorkerSegments(segs);
+    }
+    const cutoff = incomingFromStr || '';
+    if (prevWt.mode === 'roundtrip') {
+        if (prevWt.from && prevWt.awayFrom && prevWt.from < prevWt.awayFrom && (!cutoff || prevWt.awayFrom <= cutoff)) {
+            segs.push({ from: prevWt.from, to: prevWt.awayFrom });
+        }
+        if (prevWt.awayTo && prevWt.to && prevWt.awayTo < prevWt.to && (!cutoff || prevWt.to <= cutoff)) {
+            segs.push({ from: prevWt.awayTo, to: prevWt.to });
+        }
+    } else if (prevWt.from && prevWt.to && prevWt.from < prevWt.to && (!cutoff || prevWt.to <= cutoff)) {
+        segs.push({ from: prevWt.from, to: prevWt.to });
+    }
+    return dedupeWorkerSegments(segs);
+}
+
 function getWorkerIntervalsForTask(t, shortName, nowMs = Date.now()) {
     const wt = (t.workerTimings && t.workerTimings[shortName]) || null;
     const taskParts = getTaskActiveIntervals(t, nowMs, state.activeDate);
@@ -6097,15 +6133,28 @@ function getWorkerIntervalsForTask(t, shortName, nowMs = Date.now()) {
 
     const taskOtHrs = parseFloat(t.manualOt) || 0;
     const isPassive = isTaskPassiveIrrigation(t);
+    const hasPrevSegs = !!(wt && Array.isArray(wt.prevSegments) && wt.prevSegments.length > 0);
 
-    if (wt && (wt.from || wt.to || (wt.awayFrom && wt.awayTo))) {
+    if (wt && (wt.from || wt.to || (wt.awayFrom && wt.awayTo) || hasPrevSegs)) {
+        const rawParts = [];
+        if (hasPrevSegs) {
+            wt.prevSegments.forEach(seg => {
+                if (!seg || !seg.from || !seg.to) return;
+                const ps = hhmmToDateMs(seg.from, state.activeDate);
+                const pe = hhmmToDateMs(seg.to, state.activeDate);
+                if (ps && pe && pe > ps) rawParts.push([ps, pe]);
+            });
+        }
         const sMs = wt.from ? hhmmToDateMs(wt.from, state.activeDate) : taskParts[0][0];
         const eMs = wt.to ? hhmmToDateMs(wt.to, state.activeDate) : taskParts[taskParts.length - 1][1];
-        // Bug 2 Fix: If explicit worker range is invalid (eMs <= sMs), return 0 instead of falling through to full task
-        if (!sMs || !eMs || eMs <= sMs) {
+        if (sMs && eMs && eMs > sMs) {
+            rawParts.push([sMs, eMs]);
+        }
+        // Bug 2 Fix: If explicit worker range is invalid (eMs <= sMs) and no valid prevSegments, return 0
+        if (!rawParts.length) {
             return { intervals: [], mins: 0, rawMins: 0, labelRange: '', wt };
         }
-        let cleanParts = [[sMs, eMs]];
+        let cleanParts = mergeTimeIntervals(rawParts);
         const mergedCuts = buildTaskUnifiedCutIntervals(t, state.activeDate);
         mergedCuts.forEach(([cs, ce]) => {
             cleanParts = subtractIntervalRange(cleanParts, cs, ce);
@@ -7380,7 +7429,8 @@ function openTaskTimeControlModal(tIdx) {
                     const wAwayTo = wt.awayTo || '';
                     const destEntry = wt.destTaskId ? otherTasks.find(x => x.ot.id === wt.destTaskId) : null;
                     const selDestIdx = destEntry ? String(destEntry.oi) : '';
-                    const hasCustomWt = !!(wt.from || wt.to || wt.awayFrom || wt.destTaskId || (wt.mode && wt.mode !== 'normal'));
+                    const prevSegs = Array.isArray(wt.prevSegments) ? wt.prevSegments.filter(s => s && s.from && s.to) : [];
+                    const hasCustomWt = !!(wt.from || wt.to || wt.awayFrom || wt.destTaskId || prevSegs.length || (wt.mode && wt.mode !== 'normal'));
                     const isRtMode = wt.mode === 'roundtrip';
                     return `
                     <div id="tmcWkBox_${wI}" style="background:${checked ? '#f0fdf4' : 'white'};border:1px solid ${checked ? '#86efac' : '#e2e8f0'};border-radius:8px;padding:7px;margin-bottom:6px;">
@@ -7401,10 +7451,21 @@ function openTaskTimeControlModal(tIdx) {
                                 <span>انتهى:</span>
                                 <input type="time" id="tmcWkTo_${wI}" class="inp" style="margin:0;padding:3px 5px;flex:1;font-weight:bold;" value="${esc(wTo || (checked && endVal ? endVal : ''))}" placeholder="${esc(endVal || 'جاري')}">
                             </div>
+                            <div id="tmcWkPrevSegsWrap_${wI}" style="margin-bottom:${prevSegs.length ? '5px' : '0'};">
+                                ${prevSegs.map(seg => `
+                                <div class="tmc-prev-seg-row" data-widx="${wI}" style="display:flex;gap:4px;align-items:center;font-size:10.5px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:3px 5px;margin-bottom:3px;">
+                                    <span style="color:#1d4ed8;font-weight:bold;white-space:nowrap;">⏱️ فترة سابقة:</span>
+                                    <input type="time" class="inp tmc-pseg-from" style="margin:0;padding:2px 4px;flex:1;font-size:11px;font-weight:bold;background:white;" value="${esc(seg.from)}">
+                                    <span>–</span>
+                                    <input type="time" class="inp tmc-pseg-to" style="margin:0;padding:2px 4px;flex:1;font-size:11px;font-weight:bold;background:white;" value="${esc(seg.to)}">
+                                    <button type="button" class="btn btn-outline btn-sm" style="padding:1px 5px;font-size:10px;color:var(--red);background:white;" onclick="this.closest('.tmc-prev-seg-row').remove()" title="حذف هذه الفترة">✕</button>
+                                </div>`).join('')}
+                            </div>
                             <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px;">
-                                <span class="chip" style="margin:0;padding:1px 6px;font-size:9.5px;background:white;" onclick="document.getElementById('tmcWkFrom_${wI}').value=document.getElementById('tmcStart')?.value||'${esc(startVal)}'">من البداية (${esc(startVal)})</span>
-                                <span class="chip" style="margin:0;padding:1px 6px;font-size:9.5px;background:#e0f2fe;color:#0369a1;" onclick="document.getElementById('tmcWkFrom_${wI}').value='${esc(nowStr)}'">بدأ الآن (${esc(nowStr)})</span>
-                                <span class="chip" style="margin:0;padding:1px 6px;font-size:9.5px;background:#fef3c7;color:#92400e;" onclick="document.getElementById('tmcWkTo_${wI}').value='${esc(nowStr)}'">انتهى الآن (${esc(nowStr)})</span>
+                                <span class="chip" style="margin:0;padding:1px 6px;font-size:9.5px;background:white;" onclick="const _el=document.getElementById('tmcWkFrom_${wI}');if(_el){_el.value=document.getElementById('tmcStart')?.value||'${esc(startVal)}';_el.dataset.manual='1';}">من البداية (${esc(startVal)})</span>
+                                <span class="chip" style="margin:0;padding:1px 6px;font-size:9.5px;background:#e0f2fe;color:#0369a1;" onclick="const _el=document.getElementById('tmcWkFrom_${wI}');if(_el){_el.value='${esc(nowStr)}';_el.dataset.manual='1';}">بدأ الآن (${esc(nowStr)})</span>
+                                <span class="chip" style="margin:0;padding:1px 6px;font-size:9.5px;background:#fef3c7;color:#92400e;" onclick="const _el=document.getElementById('tmcWkTo_${wI}');if(_el){_el.value='${esc(nowStr)}';_el.dataset.manual='1';}">انتهى الآن (${esc(nowStr)})</span>
+                                <span class="chip" style="margin:0;padding:1px 6px;font-size:9.5px;background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;" onclick="addTmcPrevSegmentRow(${wI}, '${esc(startVal)}')">+ فترة سابقة</span>
                             </div>
                             ${otherTasks.length > 0 ? `
                             <div style="display:flex;gap:5px;align-items:center;font-size:11px;">
@@ -7440,17 +7501,37 @@ function openTaskTimeControlModal(tIdx) {
     updateTaskTimeControlPreview(tIdx);
 }
 
+function addTmcPrevSegmentRow(wI, defaultFrom = '08:00') {
+    const wrap = document.getElementById(`tmcWkPrevSegsWrap_${wI}`);
+    if (!wrap) return;
+    wrap.style.marginBottom = '5px';
+    const row = document.createElement('div');
+    row.className = 'tmc-prev-seg-row';
+    row.dataset.widx = String(wI);
+    row.style.cssText = 'display:flex;gap:4px;align-items:center;font-size:10.5px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:3px 5px;margin-bottom:3px;';
+    row.innerHTML = `
+        <span style="color:#1d4ed8;font-weight:bold;white-space:nowrap;">⏱️ فترة سابقة:</span>
+        <input type="time" class="inp tmc-pseg-from" style="margin:0;padding:2px 4px;flex:1;font-size:11px;font-weight:bold;background:white;" value="${esc(defaultFrom || '')}">
+        <span>–</span>
+        <input type="time" class="inp tmc-pseg-to" style="margin:0;padding:2px 4px;flex:1;font-size:11px;font-weight:bold;background:white;" value="">
+        <button type="button" class="btn btn-outline btn-sm" style="padding:1px 5px;font-size:10px;color:var(--red);background:white;" onclick="this.closest('.tmc-prev-seg-row').remove()" title="حذف هذه الفترة">✕</button>
+    `;
+    wrap.appendChild(row);
+}
+
 function resetTmcWorkerInputs(wI) {
     const f = document.getElementById(`tmcWkFrom_${wI}`);
     const to = document.getElementById(`tmcWkTo_${wI}`);
     const dest = document.getElementById(`tmcWkDest_${wI}`);
     const opts = document.getElementById(`tmcWkTrOpts_${wI}`);
     const ret = document.getElementById(`tmcWkRet_${wI}`);
-    if (f) f.value = '';
-    if (to) to.value = '';
+    const pWrap = document.getElementById(`tmcWkPrevSegsWrap_${wI}`);
+    if (f) { f.value = ''; f.dataset.reset = '1'; f.dataset.manual = ''; }
+    if (to) { to.value = ''; to.dataset.manual = ''; }
     if (dest) dest.value = '';
     if (opts) opts.style.display = 'none';
     if (ret) ret.value = '';
+    if (pWrap) { pWrap.innerHTML = ''; pWrap.style.marginBottom = '0'; }
     showToast('🧹 تم مسح التوقيت/الانتقال المخصص لهذا العامل — اضغط حفظ للاعتماد');
 }
 
@@ -7780,11 +7861,35 @@ function saveTaskTimeControl(tIdx) {
         const tVal = document.getElementById(`tmcWkTo_${wI}`)?.value || '';
         const destVal = document.getElementById(`tmcWkDest_${wI}`)?.value;
 
+        const uiPrevSegs = [];
+        const pWrap = document.getElementById(`tmcWkPrevSegsWrap_${wI}`);
+        if (pWrap) {
+            pWrap.querySelectorAll('.tmc-prev-seg-row').forEach(r => {
+                const pf = r.querySelector('.tmc-pseg-from')?.value || '';
+                const pt = r.querySelector('.tmc-pseg-to')?.value || '';
+                if (pf && pt && pf < pt) uiPrevSegs.push({ from: pf, to: pt });
+            });
+        }
+        const cleanUiPrevSegs = dedupeWorkerSegments(uiPrevSegs);
+
         const cleanupPrevDestTransfer = (newDestId = '') => {
             if (prevWt && prevWt.destTaskId && prevWt.destTaskId !== newDestId) {
                 const oldDest = (log.tasks || []).find(x => x.id === prevWt.destTaskId);
                 if (oldDest && oldDest.workerTimings && oldDest.workerTimings[shortName]) {
-                    delete oldDest.workerTimings[shortName];
+                    const oldDestWt = oldDest.workerTimings[shortName];
+                    if (Array.isArray(oldDestWt.prevSegments) && oldDestWt.prevSegments.length > 0) {
+                        const restored = oldDestWt.prevSegments[oldDestWt.prevSegments.length - 1];
+                        const remSegs = oldDestWt.prevSegments.slice(0, -1);
+                        oldDest.workerTimings[shortName] = {
+                            from: restored.from,
+                            to: restored.to,
+                            mode: 'normal',
+                            note: '',
+                            ...(remSegs.length ? { prevSegments: remSegs } : {})
+                        };
+                    } else {
+                        delete oldDest.workerTimings[shortName];
+                    }
                     syncWorkerTimingNotesOnTask(oldDest);
                 }
             }
@@ -7809,7 +7914,8 @@ function saveTaskTimeControl(tIdx) {
                     destZones: destTask.zones,
                     destLabel: formatTaskRefLabel(destTask),
                     reason: trReason,
-                    note: `إلى (${formatTaskRefLabel(destTask)})`
+                    note: `إلى (${formatTaskRefLabel(destTask)})`,
+                    ...(cleanUiPrevSegs.length ? { prevSegments: cleanUiPrevSegs } : {})
                 };
             } else {
                 t.workerTimings[shortName] = {
@@ -7820,7 +7926,8 @@ function saveTaskTimeControl(tIdx) {
                     destZones: destTask.zones,
                     destLabel: formatTaskRefLabel(destTask),
                     reason: trReason,
-                    note: `إلى (${formatTaskRefLabel(destTask)})`
+                    note: `إلى (${formatTaskRefLabel(destTask)})`,
+                    ...(cleanUiPrevSegs.length ? { prevSegments: cleanUiPrevSegs } : {})
                 };
             }
             if (!Array.isArray(destTask.workers)) destTask.workers = [];
@@ -7828,6 +7935,7 @@ function saveTaskTimeControl(tIdx) {
                 destTask.workers.push(shortName);
             }
             if (!destTask.workerTimings) destTask.workerTimings = {};
+            const preservedDestSegs = collectPreservedWorkerSegments(destTask.workerTimings[shortName], t.id, trTime);
             destTask.workerTimings[shortName] = {
                 from: trTime,
                 to: trMode === 'roundtrip' ? retTime : '',
@@ -7836,25 +7944,32 @@ function saveTaskTimeControl(tIdx) {
                 srcZones: t.zones,
                 srcLabel: formatTaskRefLabel(t),
                 reason: trReason,
-                note: `من (${formatTaskRefLabel(t)})`
+                note: `من (${formatTaskRefLabel(t)})`,
+                ...(preservedDestSegs.length ? { prevSegments: preservedDestSegs } : {})
             };
             syncWorkerTimingNotesOnTask(destTask, true);
         } else {
             cleanupPrevDestTransfer('');
             const fInpEl = document.getElementById(`tmcWkFrom_${wI}`);
             const tInpEl = document.getElementById(`tmcWkTo_${wI}`);
+            const wasReset = fInpEl?.dataset.reset === '1';
             const syncedFrom = (!fInpEl?.dataset.manual && oldStartStr && fVal === oldStartStr && sStr) ? sStr : fVal;
             const syncedTo = (!tInpEl?.dataset.manual && oldEndStr && tVal === oldEndStr && eStr) ? eStr : tVal;
             const autoFrom = isNotSt ? (syncedFrom || sStr || '') : (syncedFrom || sStr || '08:00');
             const autoTo = isNotSt ? (syncedTo || '') : (syncedTo || (eStr || ''));
+            const prevIsIncoming = (prevWt.mode === 'from_moved' || prevWt.mode === 'from_roundtrip');
+            const manualResetToTaskStart = prevIsIncoming && !wasReset && fInpEl?.dataset.manual === '1' && prevWt.from && autoFrom !== prevWt.from && autoFrom === sStr && cleanUiPrevSegs.length === 0;
+            const keepIncomingTag = prevIsIncoming && !wasReset && !manualResetToTaskStart;
             t.workerTimings[shortName] = {
                 from: autoFrom,
                 to: autoTo,
-                mode: (prevWt.mode === 'from_moved' || prevWt.mode === 'from_roundtrip') ? prevWt.mode : 'normal',
-                srcTaskId: prevWt.srcTaskId || '',
-                srcZones: prevWt.srcZones || '',
-                reason: prevWt.reason || '',
-                note: prevWt.mode === 'normal' ? (prevWt.note || '') : ''
+                mode: keepIncomingTag ? prevWt.mode : 'normal',
+                srcTaskId: keepIncomingTag ? (prevWt.srcTaskId || '') : '',
+                srcZones: keepIncomingTag ? (prevWt.srcZones || '') : '',
+                srcLabel: keepIncomingTag ? (prevWt.srcLabel || '') : '',
+                reason: wasReset ? '' : (prevWt.reason || ''),
+                note: (!keepIncomingTag && !wasReset && prevWt.mode === 'normal') ? (prevWt.note || '') : '',
+                ...(cleanUiPrevSegs.length ? { prevSegments: cleanUiPrevSegs } : {})
             };
         }
     });
@@ -9447,9 +9562,14 @@ function renderTasks(log) {
                         const isMv = wt.mode === 'moved';
                         const fStr = wt.from || taskStartFallback;
                         const toStr = wt.to || taskEndFallback;
-                        const timeTag = fStr
-                            ? (toStr ? ` (${esc(fStr)}–${esc(toStr)})` : ` (بدأ ${esc(fStr)})`)
+                        const prevSegsStr = (Array.isArray(wt.prevSegments) && wt.prevSegments.length)
+                            ? wt.prevSegments.filter(s => s && s.from && s.to).map(s => `${s.from}–${s.to}`).join(' + ')
                             : '';
+                        const curTag = fStr
+                            ? (toStr ? `${fStr}–${toStr}` : (prevSegsStr ? `${fStr}…` : `بدأ ${fStr}`))
+                            : '';
+                        const combinedTag = [prevSegsStr, curTag].filter(Boolean).join(' + ');
+                        const timeTag = combinedTag ? ` (${esc(combinedTag)})` : '';
                         const bg = isRt ? '#fef3c7' : (isMv ? '#f3e8ff' : '#f0fdf4');
                         const col = isRt ? '#92400e' : (isMv ? '#6b21a8' : '#166534');
                         const brd = isRt ? '#fcd34d' : (isMv ? '#d8b4fe' : '#86efac');
@@ -9987,11 +10107,17 @@ function openQuickCrewAssignModal(tIdx) {
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:${assignedHere ? '#f0fdf4' : 'white'};border:1px solid ${assignedHere ? '#86efac' : (conflict ? '#fcd34d' : 'var(--border)')};border-radius:9px;padding:7px 10px;">
                     <div style="flex:1;">
                         <b style="font-size:12.5px;">👤 ${esc(sn)}</b>
-                        ${wtHere && wtHere.from ? `<span style="font-size:10.5px;color:#0369a1;margin-right:5px;">(${esc(wtHere.from)}${wtHere.to ? '–' + esc(wtHere.to) : '…'})</span>` : ''}
+                        ${(() => {
+                            const psTxt = (wtHere && Array.isArray(wtHere.prevSegments) && wtHere.prevSegments.length)
+                                ? wtHere.prevSegments.map(s => `${s.from}–${s.to}`).join(' + ') + (wtHere.from ? ' + ' : '')
+                                : '';
+                            const curTxt = wtHere && wtHere.from ? `${wtHere.from}${wtHere.to ? '–' + wtHere.to : '…'}` : '';
+                            return (psTxt || curTxt) ? `<span style="font-size:10.5px;color:#0369a1;margin-right:5px;">(${esc(psTxt + curTxt)})</span>` : '';
+                        })()}
                         ${conflict ? `<div style="font-size:10.5px;color:#b45309;font-weight:bold;">🔵 شغّال الآن في #${conflict.idx + 1} [${esc(conflict.task.zones)}]</div>` : ''}
                     </div>
                     <div style="display:flex;gap:4px;">
-                        ${(!assignedHere && conflict) ? `<button type="button" class="btn btn-orange btn-sm" onclick="confirmAutoTransferWorker(${conflict.idx}, ${tIdx}, '${esc(sn)}')">🔀 نقل لهنا</button>` : ''}
+                        ${((!assignedHere || (wtHere && wtHere.mode === 'moved')) && conflict) ? `<button type="button" class="btn btn-orange btn-sm" onclick="confirmAutoTransferWorker(${conflict.idx}, ${tIdx}, '${esc(sn)}')">${assignedHere ? '↩️ إرجاع لهنا' : '🔀 نقل لهنا'}</button>` : ''}
                         <button type="button" class="btn btn-sm ${assignedHere ? 'btn-red' : 'btn-blue'}" onclick="quickToggleSingleWorkerOnTask(${tIdx}, '${esc(sn)}')">${assignedHere ? '✕ إزالة' : '+ إضافة'}</button>
                     </div>
                 </div>`;
@@ -10064,7 +10190,7 @@ function quickToggleSingleWorkerOnTask(tIdx, shortName) {
         t.workers = resolveAssignedWorkerShortNames(t, log);
     }
     const exists = t.workers.includes(shortName);
-    // V19.7: Block double-assigning a worker who is currently active on another In-Progress task!
+    // V19.8: Block double-assigning a worker who is currently active on another In-Progress task!
     if (!exists) {
         const conflict = findWorkerOtherRunningTask(log, shortName, tIdx);
         const targetIsRunning = !!(t.status && t.status.includes('Progress') && !t.stoppedForToday && !t.fixedEndTime);
@@ -10127,6 +10253,7 @@ function confirmAutoTransferWorker(fromIdx, toIdx, shortName) {
     }
     if (!srcTask.workerTimings) srcTask.workerTimings = {};
     const prevSrcWt = srcTask.workerTimings[shortName] || {};
+    const srcPrevSegs = dedupeWorkerSegments(prevSrcWt.prevSegments || []);
     srcTask.workerTimings[shortName] = {
         from: prevSrcWt.from || srcTask.fixedStartTime || '08:00',
         to: nowStr,
@@ -10134,7 +10261,8 @@ function confirmAutoTransferWorker(fromIdx, toIdx, shortName) {
         destTaskId: dstTask.id,
         destZones: dstTask.zones,
         destLabel: formatTaskRefLabel(dstTask),
-        note: `إلى (${formatTaskRefLabel(dstTask)})`
+        note: `إلى (${formatTaskRefLabel(dstTask)})`,
+        ...(srcPrevSegs.length ? { prevSegments: srcPrevSegs } : {})
     };
     syncWorkerTimingNotesOnTask(srcTask, true);
 
@@ -10144,8 +10272,9 @@ function confirmAutoTransferWorker(fromIdx, toIdx, shortName) {
     }
     if (!dstTask.workers.includes(shortName)) dstTask.workers.push(shortName);
     if (!dstTask.workerTimings) dstTask.workerTimings = {};
-    // V19.7: If destination task is "Not Started", do NOT start worker time until user manually starts it!
+    // V19.8: Preserve any earlier stint this worker already had on dstTask (e.g. morning 08:25-09:18 before returning!)
     const dstIsNotSt = !!(dstTask.status && (dstTask.status.includes('Not Started') || dstTask.status.includes('Carried Over')));
+    const preservedDstSegs = collectPreservedWorkerSegments(dstTask.workerTimings[shortName], srcTask.id, dstIsNotSt ? '' : nowStr);
     dstTask.workerTimings[shortName] = {
         from: dstIsNotSt ? '' : nowStr,
         to: dstTask.fixedEndTime || '',
@@ -10154,7 +10283,8 @@ function confirmAutoTransferWorker(fromIdx, toIdx, shortName) {
         srcZones: srcTask.zones,
         srcLabel: formatTaskRefLabel(srcTask),
         returnedToSrc: false,
-        note: `من (${formatTaskRefLabel(srcTask)})`
+        note: `من (${formatTaskRefLabel(srcTask)})`,
+        ...(preservedDstSegs.length ? { prevSegments: preservedDstSegs } : {})
     };
     syncWorkerTimingNotesOnTask(dstTask, true);
 
@@ -10194,6 +10324,7 @@ function returnWorkerToSourceTask(dstIdx, shortName) {
     if (!srcTask.workerTimings) srcTask.workerTimings = {};
     const sWt = srcTask.workerTimings[shortName] || {};
     const awayFrom = sWt.to || dWt.from || nowStr;
+    const sPrevSegs = dedupeWorkerSegments(sWt.prevSegments || []);
     srcTask.workerTimings[shortName] = {
         from: sWt.from || srcTask.fixedStartTime || '08:00',
         to: srcTask.fixedEndTime || '',
@@ -10203,7 +10334,8 @@ function returnWorkerToSourceTask(dstIdx, shortName) {
         destTaskId: dstTask.id,
         destZones: dstTask.zones,
         destLabel: formatTaskRefLabel(dstTask),
-        note: `عاد من (${formatTaskRefLabel(dstTask)}) الساعة ${nowStr}`
+        note: `عاد من (${formatTaskRefLabel(dstTask)}) الساعة ${nowStr}`,
+        ...(sPrevSegs.length ? { prevSegments: sPrevSegs } : {})
     };
     if (!Array.isArray(srcTask.workers)) srcTask.workers = [];
     if (!srcTask.workers.includes('Team') && !srcTask.workers.includes(shortName)) srcTask.workers.push(shortName);
@@ -10239,7 +10371,7 @@ function savePickedZones(tIdx) {
         const t = getDayLog().tasks[tIdx];
         const oldZones = t.zones;
         t.zones = val;
-        // V19.7: Automatically delete zone-specific notes for any removed zone!
+        // V19.8: Automatically delete zone-specific notes for any removed zone!
         if (t.zoneNotes && typeof t.zoneNotes === 'object') {
             const keptSet = new Set(val.split(',').map(s => s.trim()).filter(Boolean));
             Object.keys(t.zoneNotes).forEach(zk => {
@@ -10326,7 +10458,7 @@ function setTaskStatus(idx, st) {
     const t = log.tasks[idx];
     if (!t) return;
     const oldSt = t.status || '';
-    // V19.7: If marking a "Not Started" task directly as Completed, open quick time popup instead of inventing 08:00!
+    // V19.8: If marking a "Not Started" task directly as Completed, open quick time popup instead of inventing 08:00!
     if (st.includes('Completed') && (oldSt.includes('Not Started') || oldSt.includes('Carried Over')) && !t._skipQuickCompletePrompt) {
         openQuickCompleteTimeModal(idx);
         return;
@@ -10342,7 +10474,7 @@ function setTaskStatus(idx, st) {
     const nowMins = nowDate.getHours() * 60 + nowDate.getMinutes();
 
     if (st.includes('Progress') && !oldSt.includes('Progress')) {
-        // V19.7: Check if resuming from Blocked — automatically deduct breakdown gap & add editable auto-note!
+        // V19.8: Check if resuming from Blocked — automatically deduct breakdown gap & add editable auto-note!
         let breakdownNoteAdded = '';
         if (oldSt.includes('Blocked')) {
             const blkStartMs = t.blockedAtMs || t.endTimeMs || (t.fixedEndTime ? hhmmToDateMs(t.fixedEndTime, state.activeDate) : null);
@@ -10395,7 +10527,7 @@ function setTaskStatus(idx, st) {
         }
         let overShiftMins = 0;
         if (oldSt.includes('Progress')) {
-            // V19.7 CRITICAL FIX: Evaluate live elapsed intervals with oldSt ('In Progress') so it uses real clock time, NOT fallback t.dur (1:00 hr)!
+            // V19.8 CRITICAL FIX: Evaluate live elapsed intervals with oldSt ('In Progress') so it uses real clock time, NOT fallback t.dur (1:00 hr)!
             const parts = getTaskActiveIntervals({ ...t, status: oldSt }, now);
             const netMs = Math.max(0, parts.reduce((sum, [a, b]) => sum + (b - a), 0));
             if (netMs > 0) t.dur = formatMsAsHrMin(netMs, true);
@@ -10451,7 +10583,7 @@ function setTaskStatus(idx, st) {
         if (t.pausedAtMs) finalizeOpenTaskPause(t, now);
         t.blockedAtMs = now;
         if (oldSt.includes('Progress')) {
-            // V19.7 CRITICAL FIX: Evaluate live elapsed intervals with oldSt ('In Progress') before status becomes Blocked!
+            // V19.8 CRITICAL FIX: Evaluate live elapsed intervals with oldSt ('In Progress') before status becomes Blocked!
             const blkParts = getTaskActiveIntervals({ ...t, status: oldSt }, now);
             const netMs = Math.max(0, blkParts.reduce((sum, [a, b]) => sum + (b - a), 0));
             if (netMs > 0) t.dur = formatMsAsHrMin(netMs, true);
@@ -11210,7 +11342,7 @@ function stampWorkersOnTaskLifecycle(t, log = getDayLog(), mode = 'sync', prevFr
                 t.workerTimings[wn] = { from: taskStart, to: taskEnd, mode: 'normal', note: '' };
             } else {
                 if (!cur.from) cur.from = taskStart;
-                // V19.7: Always sync & clamp worker end time so it never exceeds or contradicts actual taskEnd!
+                // V19.8: Always sync & clamp worker end time so it never exceeds or contradicts actual taskEnd!
                 if (cur.mode !== 'moved') {
                     if (!cur.to || cur.to > taskEnd || (prevFrozenEnd && cur.to === prevFrozenEnd)) {
                         cur.to = taskEnd;
@@ -11250,28 +11382,40 @@ function syncWorkerTimingNotesOnTask(t, forceRestore = false) {
         const reasonStr = String(wt.reason || '').trim();
         const destLbl = resolveLinkedLabel(wt.destTaskId, wt.destLabel, wt.destZones, wt.note, /^إلى\s*\(|\)$/g);
         const srcLbl = resolveLinkedLabel(wt.srcTaskId, wt.srcLabel, wt.srcZones, wt.note, /^من\s*\(|\)$/g);
+        const prevSegs = Array.isArray(wt.prevSegments) ? wt.prevSegments.filter(s => s && s.from && s.to) : [];
+        const prevTxt = prevSegs.map(s => `${s.from}–${s.to}`).join(' ، ');
         let txt = '';
 
         if (wt.mode === 'moved') {
-            txt = `انتقل ${wn} إلى مهمة (${destLbl || 'أخرى'})${wt.to ? ' الساعة ' + wt.to : ''}${reasonStr ? ' — ' + reasonStr : ''}`;
+            txt = prevTxt
+                ? `عمل ${wn} (${prevTxt}) ثم انتقل إلى مهمة (${destLbl || 'أخرى'})${wt.to ? ' الساعة ' + wt.to : ''}${reasonStr ? ' — ' + reasonStr : ''}`
+                : `انتقل ${wn} إلى مهمة (${destLbl || 'أخرى'})${wt.to ? ' الساعة ' + wt.to : ''}${reasonStr ? ' — ' + reasonStr : ''}`;
         } else if (wt.mode === 'from_moved') {
-            txt = `انضم ${wn} قادماً من مهمة (${srcLbl || 'سابقة'})${wt.from ? ' الساعة ' + wt.from : ''}${reasonStr ? ' — ' + reasonStr : ''}`;
+            txt = prevTxt
+                ? `عمل ${wn} (${prevTxt}) ثم عاد قادماً من مهمة (${srcLbl || 'سابقة'})${wt.from ? ' الساعة ' + wt.from : ''}${reasonStr ? ' — ' + reasonStr : ''}`
+                : `انضم ${wn} قادماً من مهمة (${srcLbl || 'سابقة'})${wt.from ? ' الساعة ' + wt.from : ''}${reasonStr ? ' — ' + reasonStr : ''}`;
         } else if (wt.mode === 'roundtrip') {
             const awayRng = (wt.awayFrom || wt.awayTo) ? ` (${wt.awayFrom || ''}–${wt.awayTo || ''})` : '';
-            txt = `غادر ${wn} مؤقتاً لإسناد (${destLbl || 'مهمة أخرى'})${awayRng} ثم عاد للاستكمال${reasonStr ? ' — ' + reasonStr : ''}`;
+            txt = `${prevTxt ? `عمل ${wn} (${prevTxt}) ثم ` : ''}غادر ${wn} مؤقتاً لإسناد (${destLbl || 'مهمة أخرى'})${awayRng} ثم عاد للاستكمال${reasonStr ? ' — ' + reasonStr : ''}`;
         } else if (wt.mode === 'from_roundtrip') {
             const supRng = (wt.from || wt.to) ? ` (${wt.from || ''}–${wt.to || ''})` : '';
-            txt = `إسناد مؤقت من ${wn} قادماً من (${srcLbl || 'مهمة سابقة'})${supRng}${reasonStr ? ' — ' + reasonStr : ''}`;
-        } else if (wt.from || wt.to) {
+            txt = prevTxt
+                ? `عمل ${wn} (${prevTxt}) ثم إسناد مؤقت قادماً من (${srcLbl || 'مهمة سابقة'})${supRng}${reasonStr ? ' — ' + reasonStr : ''}`
+                : `إسناد مؤقت من ${wn} قادماً من (${srcLbl || 'مهمة سابقة'})${supRng}${reasonStr ? ' — ' + reasonStr : ''}`;
+        } else if (wt.from || wt.to || prevTxt) {
             const taskStart = t.fixedStartTime || (t.startTimeMs ? formatTime24FromMs(t.startTimeMs) : '08:00');
             const taskEnd = t.fixedEndTime || '';
-            // V19.7: Clamp stale worker end time if task is finished with an earlier end time
+            // V19.8: Clamp stale worker end time if task is finished with an earlier end time
             if (taskEnd && wt.to && wt.to > taskEnd) wt.to = taskEnd;
             const joinedDiff = !!(wt.from && taskStart && wt.from !== taskStart);
             const leftDiff = !!(wt.to && (!taskEnd || wt.to !== taskEnd));
-            // Only add an auto-note for normal workers when their timing genuinely differs from the full task window (or has a reason)
-            if (joinedDiff || leftDiff || reasonStr) {
-                if (joinedDiff && !wt.to) {
+            // Only add an auto-note for normal workers when their timing genuinely differs from the full task window (or has prevSegments/reason)
+            if (prevTxt || joinedDiff || leftDiff || reasonStr) {
+                if (prevTxt) {
+                    const curRng = (wt.from || wt.to) ? `${wt.from || taskStart}–${wt.to || taskEnd || 'نهاية المهمة'}` : '';
+                    const allRng = [prevTxt, curRng].filter(Boolean).join(' ، ');
+                    txt = `${wn}: عمل في المهمة (${allRng})${reasonStr ? ' — ' + reasonStr : ''}`;
+                } else if (joinedDiff && !wt.to) {
                     txt = `انضم ${wn} إلى المهمة الساعة ${wt.from}${reasonStr ? ' — ' + reasonStr : ''}`;
                 } else {
                     const rng = `${wt.from || taskStart}–${wt.to || taskEnd || 'نهاية المهمة'}`;
@@ -13248,7 +13392,7 @@ function confirmSdlResolve(idx) {
 
 function deleteSdl(i) { pushUndo('حذف سجل انحراف'); getDayLog().sdls.splice(i, 1); saveState(); renderExportAndIssues(getSite(), getDayLog()); }
 
-/* ================= V19.7: Official Maintenance Log Module (Integrated like IR & SDL) ================= */
+/* ================= V19.8: Official Maintenance Log Module (Integrated like IR & SDL) ================= */
 const ML_WORK_TYPES = [
     'Routine Check / فحص روتيني',
     'Repair / إصلاح',
@@ -15842,7 +15986,7 @@ function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
 async function downloadCompressedBackupWithPhotos() {
     showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
     const cloneState = JSON.parse(JSON.stringify(state));
-    cloneState.schemaVersion = 'V19.7';
+    cloneState.schemaVersion = 'V19.8';
     cloneState.exportScope = 'full_with_photos';
     const compressArr = async arr => {
         if (!Array.isArray(arr) || !arr.length) return [];
@@ -18097,12 +18241,12 @@ window.addEventListener('DOMContentLoaded', async () => {
 });
 
 
-/* ================= V19.7: Streamlined Menus (Header ☰, Tasks Tools ▾, Attendance •••) ================= */
+/* ================= V19.8: Streamlined Menus (Header ☰, Tasks Tools ▾, Attendance •••) ================= */
 function openHeaderMoreMenuModal() {
     const mode = (state.company && state.company.themeMode) || 'light';
     const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
     openModal(`
-        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V19.7)</h3>
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V19.8)</h3>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
