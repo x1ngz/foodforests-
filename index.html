@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V19.8</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V19.9</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -416,7 +416,25 @@
         .task-title-edit { cursor: pointer; border-bottom: 1px dashed rgba(2,132,199,0.45); padding-bottom: 1px; }
         .task-title-edit:active { opacity: 0.7; }
         .ir-sub-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 9px; padding: 8px; margin-bottom: 8px; }
-    </style>
+    
+/* V19.9: Smart OAR Studio Styles */
+.oar-toolbar { display:flex; gap:5px; flex-wrap:wrap; align-items:center; margin-bottom:8px; padding:6px 8px; background:#f8fafc; border:1px solid var(--border); border-radius:9px; }
+.oar-lang-pills { display:inline-flex; gap:3px; background:#e2e8f0; padding:2px; border-radius:7px; }
+.oar-lang-pill { border:none; background:transparent; color:var(--muted); font-size:10.5px; font-weight:bold; padding:3px 7px; border-radius:5px; cursor:pointer; font-family:inherit; }
+.oar-lang-pill.active { background:var(--primary); color:white; }
+.oar-chips-drawer { display:none; margin-top:-4px; margin-bottom:9px; padding:7px 8px; background:#f0fdf4; border:1px dashed #86efac; border-radius:8px; }
+.oar-chips-drawer.open { display:block; }
+.oar-chip-item { display:inline-flex; align-items:center; gap:4px; background:white; border:1px solid #bbf7d0; color:#166534; font-size:11px; padding:3px 8px; border-radius:14px; cursor:pointer; margin:2px; line-height:1.35; }
+.oar-chip-item:active { background:#dcfce7; }
+.oar-chip-item.is-custom { border-color:#93c5fd; color:#1d4ed8; background:#eff6ff; }
+.oar-chip-del { border:none; background:transparent; color:#dc2626; font-weight:bold; cursor:pointer; padding:0 2px; font-size:11px; }
+body.dark-mode .oar-toolbar { background:#1e293b; border-color:#334155; }
+body.dark-mode .oar-lang-pills { background:#0f172a; }
+body.dark-mode .oar-chips-drawer { background:#052e16; border-color:#15803d; }
+body.dark-mode .oar-chip-item { background:#1e293b; border-color:#166534; color:#86efac; }
+body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4ed8; color:#93c5fd; }
+
+</style>
 </head>
 <body>
 
@@ -428,7 +446,7 @@
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
                 <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
-                <span id="savePill" class="save-pill" style="display:none;">✓ V19.8</span>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V19.9</span>
             </div>
         </div>
         <div class="header-row2">
@@ -486,7 +504,7 @@
         <!-- TAB 2: Tasks & Irrigation -->
         <div id="tab-tasks" class="tab-pane">
 
-            <!-- V19.8 Row 1: Compact Command Strip (Clock + Plan + Yesterday + Tools Menu) -->
+            <!-- V19.9 Row 1: Compact Command Strip (Clock + Plan + Yesterday + Tools Menu) -->
             <div id="liveShiftClockBar" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:white;border-radius:10px;padding:7px 9px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;box-shadow:0 2px 6px rgba(15,23,42,0.14);">
                 <div style="display:flex;align-items:center;gap:5px;">
                     <span style="font-size:14px;">🕒</span>
@@ -505,7 +523,7 @@
                 </div>
             </div>
 
-            <!-- V19.8 Row 2: Integrated Search + Quick Status Filter Bar -->
+            <!-- V19.9 Row 2: Integrated Search + Quick Status Filter Bar -->
             <div style="display:flex;gap:5px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
                 <div class="inp-wrap" style="margin:0;flex:1;min-width:155px;">
                     <input id="taskSearchInp" class="inp" style="background:white;border-color:#93c5fd;padding:6px 28px 6px 26px;font-size:12px;font-weight:bold;" placeholder="🔍 ابحث بمنطقة، وصف، عامل..." oninput="onTaskSearchInput(this.value)">
@@ -723,25 +741,61 @@
             </div>
 
             <div class="card">
-                <div class="card-head">
+                <div class="card-head" style="flex-wrap:wrap;gap:5px;">
                     <h3 class="card-title">📝 خلاصة قائد الفريق (OAR — القسم 9)</h3>
-                    <button class="btn btn-blue btn-sm" onclick="autoGenerateOAR()">🔄 توليد ذكي</button>
+                    <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                        <button class="btn btn-blue btn-sm" onclick="autoGenerateOAR()">🔄 توليد ذكي</button>
+                        <button class="btn btn-purple btn-sm" onclick="openOarSmartBuilderModal()" title="اختر بالضبط الأحداث التي تريد كتابتها مع خيار الدمج">🎛️ اختيار الأحداث</button>
+                    </div>
                 </div>
-                <label class="lbl">OBS — الملاحظة: <button class="btn btn-outline btn-sm" style="padding:1px 6px;" onclick="startDictation('oarObs', saveOarFields)">🎤</button></label>
+                <div class="oar-toolbar">
+                    <div class="oar-lang-pills" id="oarLangPills">
+                        <button type="button" class="oar-lang-pill" data-oarlang="ar" onclick="setOarLangMode('ar')">عربي</button>
+                        <button type="button" class="oar-lang-pill" data-oarlang="en" onclick="setOarLangMode('en')">EN</button>
+                        <button type="button" class="oar-lang-pill" data-oarlang="bilingual" onclick="setOarLangMode('bilingual')">AR+EN</button>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" style="padding:3px 7px;font-size:11px;background:white;" onclick="copyOarFromPrevDay()" title="نسخ خلاصة OAR من آخر يوم سابق">📋 نسخ من أمس</button>
+                    <button type="button" class="btn btn-outline btn-sm" style="padding:3px 7px;font-size:11px;background:white;color:#7c3aed;border-color:#c4b5fd;" onclick="openOarGeminiPromptModal()" title="نسخ ملخص اليوم مع أمر صياغة احترافية عبر Gemini">✨ أمر Gemini</button>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;gap:4px;">
+                    <label class="lbl" style="margin:0;">OBS — الملاحظة (ماذا حدث؟):</label>
+                    <div style="display:flex;gap:4px;">
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:1px 7px;font-size:10.5px;" onclick="toggleOarChipsDrawer('obs')">⚡ جمل سريعة</button>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:1px 6px;" onclick="startDictation('oarObs', saveOarFields)">🎤</button>
+                    </div>
+                </div>
                 <div class="inp-wrap">
-                    <textarea id="oarObs" class="inp auto-grow" rows="3" oninput="autoGrow(this)" onchange="saveOarFields()"></textarea>
+                    <textarea id="oarObs" class="inp auto-grow" rows="3" placeholder="ملخص المنجزات والمشاهدات الفعلية لليوم..." oninput="autoGrow(this)" onchange="saveOarFields()"></textarea>
                     <button class="clr-btn top-align" onclick="quickClearField('oarObs', saveOarFields)">✕</button>
                 </div>
-                <label class="lbl">ANA — التحليل: <button class="btn btn-outline btn-sm" style="padding:1px 6px;" onclick="startDictation('oarAna', saveOarFields)">🎤</button></label>
+                <div id="oarChips_obs" class="oar-chips-drawer"></div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;gap:4px;">
+                    <label class="lbl" style="margin:0;">ANA — التحليل (لماذا حدث؟):</label>
+                    <div style="display:flex;gap:4px;">
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:1px 7px;font-size:10.5px;" onclick="toggleOarChipsDrawer('ana')">⚡ جمل سريعة</button>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:1px 6px;" onclick="startDictation('oarAna', saveOarFields)">🎤</button>
+                    </div>
+                </div>
                 <div class="inp-wrap">
-                    <textarea id="oarAna" class="inp auto-grow" rows="2" oninput="autoGrow(this)" onchange="saveOarFields()"></textarea>
+                    <textarea id="oarAna" class="inp auto-grow" rows="2" placeholder="أسباب النتائج أو المعوقات وتأثيرها التشغيلي..." oninput="autoGrow(this)" onchange="saveOarFields()"></textarea>
                     <button class="clr-btn top-align" onclick="quickClearField('oarAna', saveOarFields)">✕</button>
                 </div>
-                <label class="lbl">REC — التوصية: <button class="btn btn-outline btn-sm" style="padding:1px 6px;" onclick="startDictation('oarRec', saveOarFields)">🎤</button></label>
+                <div id="oarChips_ana" class="oar-chips-drawer"></div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;gap:4px;">
+                    <label class="lbl" style="margin:0;">REC — التوصية (الإجراء المطلوب غداً):</label>
+                    <div style="display:flex;gap:4px;">
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:1px 7px;font-size:10.5px;" onclick="toggleOarChipsDrawer('rec')">⚡ جمل سريعة</button>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:1px 6px;" onclick="startDictation('oarRec', saveOarFields)">🎤</button>
+                    </div>
+                </div>
                 <div class="inp-wrap">
-                    <textarea id="oarRec" class="inp auto-grow" rows="2" oninput="autoGrow(this)" onchange="saveOarFields()"></textarea>
+                    <textarea id="oarRec" class="inp auto-grow" rows="2" placeholder="التوصيات والإجراءات المقترحة للوردية القادمة..." oninput="autoGrow(this)" onchange="saveOarFields()"></textarea>
                     <button class="clr-btn top-align" onclick="quickClearField('oarRec', saveOarFields)">✕</button>
                 </div>
+                <div id="oarChips_rec" class="oar-chips-drawer"></div>
             </div>
 
             <!-- V18.1: Clean 3-Step Day-Closing & Export Hub -->
@@ -2569,7 +2623,7 @@ function migrateInlinePhotosInState() {
     if (migrated) saveState();
 }
 
-/* ================= V19.8: Weather Auto-Fetch, Dynamic Region Switcher & Full WMO/Archive Engine ================= */
+/* ================= V19.9: Weather Auto-Fetch, Dynamic Region Switcher & Full WMO/Archive Engine ================= */
 function ensureWeatherObj(log) {
     if (!log.weather || typeof log.weather !== 'object') {
         log.weather = { cond: '', tMin: '', tMax: '', wind: '', hum: '', uv: '', press: '', precip: '', time: '', notes: '' };
@@ -4417,6 +4471,11 @@ function normalizeState() {
     if (!Array.isArray(state.company.customTasks)) state.company.customTasks = [...MASTER_TASKS];
     MASTER_TASKS.forEach(mt => { if (!state.company.customTasks.includes(mt)) state.company.customTasks.push(mt); });
     if (!Array.isArray(state.company.savedNotes)) state.company.savedNotes = [];
+    if (!state.company.savedOarPhrases || typeof state.company.savedOarPhrases !== 'object') {
+        state.company.savedOarPhrases = { obs: [], ana: [], rec: [] };
+    } else {
+        ['obs', 'ana', 'rec'].forEach(k => { if (!Array.isArray(state.company.savedOarPhrases[k])) state.company.savedOarPhrases[k] = []; });
+    }
     if (typeof state.company.showActivityBar !== 'boolean') state.company.showActivityBar = true;
     if (!Array.isArray(state.company.customTools)) state.company.customTools = DEFAULT_TOOLS.map(t => t.name);
     if (!state.company.speciesDict || typeof state.company.speciesDict !== 'object') state.company.speciesDict = {};
@@ -4600,18 +4659,18 @@ function initDB() {
 function saveState(immediate = false) {
     const pill = document.getElementById('savePill');
     if (pill) { pill.className = 'save-pill saving'; pill.textContent = '⏳ حفظ...'; }
-    // V19.8: Immediate synchronous localStorage flush prevents settings/data loss on reload/update!
+    // V19.9: Immediate synchronous localStorage flush prevents settings/data loss on reload/update!
     try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (lsErr) { if (!db) showToast(uiTr('⚠️ مساحة المتصفح ممتلئة — احفظ نسخة احتياطية ونظّف الصور القديمة!', '⚠️ Storage full — export backup & purge old photos!')); }
     const flushIdb = () => {
         if (!db) {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.8'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.9'; }
             return;
         }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(state, 'root');
-            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.8'; } };
+            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.9'; } };
         } catch {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.8'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.9'; }
         }
     };
     clearTimeout(saveTimer);
@@ -4940,7 +4999,7 @@ function isTaskCappedByShiftEnd(t, nowMs = Date.now(), dateStr = state.activeDat
     if (!t || !t.status || !t.status.includes('Progress') || t.pausedAtMs || t.fixedEndTime || t.stoppedForToday || t.timerFrozen) {
         return false;
     }
-    // V19.8: Automatically cap open tasks at official shift end unless OT is explicitly enabled!
+    // V19.9: Automatically cap open tasks at official shift end unless OT is explicitly enabled!
     if (t.allowOvertime || (parseFloat(t.manualOt) > 0)) {
         return false;
     }
@@ -5069,7 +5128,7 @@ function subtractIntervalRange(parts, cutStart, cutEnd) {
 
 function isTaskOpenDuration(t) {
     if (!t) return true;
-    // V19.8: Live timer runs freely by default so "1:00 hr" never locks real task duration!
+    // V19.9: Live timer runs freely by default so "1:00 hr" never locks real task duration!
     if (t.durMode === 'timed_strict') return false;
     return true;
 }
@@ -5183,7 +5242,7 @@ function getTaskActiveIntervals(t, nowMs = Date.now(), dateStr = state.activeDat
             const eodMax = hhmmToDateMs('23:59', dateStr);
             if (dateStr === todayStr) {
                 eMs = eodMax ? Math.min(nowMs, eodMax) : nowMs;
-                // V19.8: Automatically cap open tasks at shift end unless OT is enabled
+                // V19.9: Automatically cap open tasks at shift end unless OT is enabled
                 if (!t.allowOvertime && !(parseFloat(t.manualOt) > 0) && capMs && eMs > capMs) {
                     eMs = capMs;
                 }
@@ -5214,7 +5273,7 @@ function getTaskActiveIntervals(t, nowMs = Date.now(), dateStr = state.activeDat
         parts = deductPausedMsFromIntervals(parts, t.pausedTotalMs);
     }
 
-    // V19.8: Apply quick net-duration adjustment (+/- mins) without altering start time!
+    // V19.9: Apply quick net-duration adjustment (+/- mins) without altering start time!
     const netAdjMins = parseInt(t.netAdjustMins, 10) || 0;
     if (netAdjMins < 0 && parts.length > 0) {
         const totalBefore = parts.reduce((sum, [a, b]) => sum + (b - a), 0);
@@ -6041,7 +6100,7 @@ function clampIntervalsToAttendanceWindow(parts, shortName, extraTaskOtHrs = 0, 
     const manualTaskOt = parseFloat(extraTaskOtHrs) || 0;
     const eodMs = hhmmToDateMs('23:59', state.activeDate);
 
-    // V19.8: For Team tasks, each worker stops strictly at their own attendance tOut (+ personal OT)!
+    // V19.9: For Team tasks, each worker stops strictly at their own attendance tOut (+ personal OT)!
     if (isTeamTask) {
         if (wOtHrs > 0) {
             attOutMs += Math.round(wOtHrs * 3600000);
@@ -10190,7 +10249,7 @@ function quickToggleSingleWorkerOnTask(tIdx, shortName) {
         t.workers = resolveAssignedWorkerShortNames(t, log);
     }
     const exists = t.workers.includes(shortName);
-    // V19.8: Block double-assigning a worker who is currently active on another In-Progress task!
+    // V19.9: Block double-assigning a worker who is currently active on another In-Progress task!
     if (!exists) {
         const conflict = findWorkerOtherRunningTask(log, shortName, tIdx);
         const targetIsRunning = !!(t.status && t.status.includes('Progress') && !t.stoppedForToday && !t.fixedEndTime);
@@ -10272,7 +10331,7 @@ function confirmAutoTransferWorker(fromIdx, toIdx, shortName) {
     }
     if (!dstTask.workers.includes(shortName)) dstTask.workers.push(shortName);
     if (!dstTask.workerTimings) dstTask.workerTimings = {};
-    // V19.8: Preserve any earlier stint this worker already had on dstTask (e.g. morning 08:25-09:18 before returning!)
+    // V19.9: Preserve any earlier stint this worker already had on dstTask (e.g. morning 08:25-09:18 before returning!)
     const dstIsNotSt = !!(dstTask.status && (dstTask.status.includes('Not Started') || dstTask.status.includes('Carried Over')));
     const preservedDstSegs = collectPreservedWorkerSegments(dstTask.workerTimings[shortName], srcTask.id, dstIsNotSt ? '' : nowStr);
     dstTask.workerTimings[shortName] = {
@@ -10371,7 +10430,7 @@ function savePickedZones(tIdx) {
         const t = getDayLog().tasks[tIdx];
         const oldZones = t.zones;
         t.zones = val;
-        // V19.8: Automatically delete zone-specific notes for any removed zone!
+        // V19.9: Automatically delete zone-specific notes for any removed zone!
         if (t.zoneNotes && typeof t.zoneNotes === 'object') {
             const keptSet = new Set(val.split(',').map(s => s.trim()).filter(Boolean));
             Object.keys(t.zoneNotes).forEach(zk => {
@@ -10458,7 +10517,7 @@ function setTaskStatus(idx, st) {
     const t = log.tasks[idx];
     if (!t) return;
     const oldSt = t.status || '';
-    // V19.8: If marking a "Not Started" task directly as Completed, open quick time popup instead of inventing 08:00!
+    // V19.9: If marking a "Not Started" task directly as Completed, open quick time popup instead of inventing 08:00!
     if (st.includes('Completed') && (oldSt.includes('Not Started') || oldSt.includes('Carried Over')) && !t._skipQuickCompletePrompt) {
         openQuickCompleteTimeModal(idx);
         return;
@@ -10474,7 +10533,7 @@ function setTaskStatus(idx, st) {
     const nowMins = nowDate.getHours() * 60 + nowDate.getMinutes();
 
     if (st.includes('Progress') && !oldSt.includes('Progress')) {
-        // V19.8: Check if resuming from Blocked — automatically deduct breakdown gap & add editable auto-note!
+        // V19.9: Check if resuming from Blocked — automatically deduct breakdown gap & add editable auto-note!
         let breakdownNoteAdded = '';
         if (oldSt.includes('Blocked')) {
             const blkStartMs = t.blockedAtMs || t.endTimeMs || (t.fixedEndTime ? hhmmToDateMs(t.fixedEndTime, state.activeDate) : null);
@@ -10527,7 +10586,7 @@ function setTaskStatus(idx, st) {
         }
         let overShiftMins = 0;
         if (oldSt.includes('Progress')) {
-            // V19.8 CRITICAL FIX: Evaluate live elapsed intervals with oldSt ('In Progress') so it uses real clock time, NOT fallback t.dur (1:00 hr)!
+            // V19.9 CRITICAL FIX: Evaluate live elapsed intervals with oldSt ('In Progress') so it uses real clock time, NOT fallback t.dur (1:00 hr)!
             const parts = getTaskActiveIntervals({ ...t, status: oldSt }, now);
             const netMs = Math.max(0, parts.reduce((sum, [a, b]) => sum + (b - a), 0));
             if (netMs > 0) t.dur = formatMsAsHrMin(netMs, true);
@@ -10583,7 +10642,7 @@ function setTaskStatus(idx, st) {
         if (t.pausedAtMs) finalizeOpenTaskPause(t, now);
         t.blockedAtMs = now;
         if (oldSt.includes('Progress')) {
-            // V19.8 CRITICAL FIX: Evaluate live elapsed intervals with oldSt ('In Progress') before status becomes Blocked!
+            // V19.9 CRITICAL FIX: Evaluate live elapsed intervals with oldSt ('In Progress') before status becomes Blocked!
             const blkParts = getTaskActiveIntervals({ ...t, status: oldSt }, now);
             const netMs = Math.max(0, blkParts.reduce((sum, [a, b]) => sum + (b - a), 0));
             if (netMs > 0) t.dur = formatMsAsHrMin(netMs, true);
@@ -11342,7 +11401,7 @@ function stampWorkersOnTaskLifecycle(t, log = getDayLog(), mode = 'sync', prevFr
                 t.workerTimings[wn] = { from: taskStart, to: taskEnd, mode: 'normal', note: '' };
             } else {
                 if (!cur.from) cur.from = taskStart;
-                // V19.8: Always sync & clamp worker end time so it never exceeds or contradicts actual taskEnd!
+                // V19.9: Always sync & clamp worker end time so it never exceeds or contradicts actual taskEnd!
                 if (cur.mode !== 'moved') {
                     if (!cur.to || cur.to > taskEnd || (prevFrozenEnd && cur.to === prevFrozenEnd)) {
                         cur.to = taskEnd;
@@ -11405,7 +11464,7 @@ function syncWorkerTimingNotesOnTask(t, forceRestore = false) {
         } else if (wt.from || wt.to || prevTxt) {
             const taskStart = t.fixedStartTime || (t.startTimeMs ? formatTime24FromMs(t.startTimeMs) : '08:00');
             const taskEnd = t.fixedEndTime || '';
-            // V19.8: Clamp stale worker end time if task is finished with an earlier end time
+            // V19.9: Clamp stale worker end time if task is finished with an earlier end time
             if (taskEnd && wt.to && wt.to > taskEnd) wt.to = taskEnd;
             const joinedDiff = !!(wt.from && taskStart && wt.from !== taskStart);
             const leftDiff = !!(wt.to && (!taskEnd || wt.to !== taskEnd));
@@ -12775,6 +12834,7 @@ function renderExportAndIssues(site, log) {
     document.getElementById('oarObs').value = log.oar.obs || '';
     document.getElementById('oarAna').value = log.oar.ana || '';
     document.getElementById('oarRec').value = log.oar.rec || '';
+    renderOarStudioControls();
 }
 
 function openIssueModal() {
@@ -13392,7 +13452,7 @@ function confirmSdlResolve(idx) {
 
 function deleteSdl(i) { pushUndo('حذف سجل انحراف'); getDayLog().sdls.splice(i, 1); saveState(); renderExportAndIssues(getSite(), getDayLog()); }
 
-/* ================= V19.8: Official Maintenance Log Module (Integrated like IR & SDL) ================= */
+/* ================= V19.9: Official Maintenance Log Module (Integrated like IR & SDL) ================= */
 const ML_WORK_TYPES = [
     'Routine Check / فحص روتيني',
     'Repair / إصلاح',
@@ -13768,76 +13828,731 @@ async function exportSingleMaintenanceExcel(idx) {
 }
 
 
+/* ================= V19.9: Smart OAR Studio (Causal Engine, Event Checklist, Quick Phrases & Gemini Formatter) ================= */
+const DEFAULT_OAR_PHRASES = {
+    obs: {
+        ar: [
+            'تم تنفيذ جميع المهام الزراعية وأعمال الري وفق الخطة اليومية المعتمدة.',
+            'تم إنجاز أعمال التقليم والتنظيف ودعم النباتات في المناطق المستهدفة بالكامل.',
+            'التزام كامل من الكادر بساعات الدوام وتوزيع المهام الميدانية دون معوقات.',
+            'تم ترحيل الجزء المتبقي من العمل إلى اليوم التالي لانتهاء ساعات الدوام الرسمية.',
+            'تم فحص شبكة الري ومقاييس الضغط وكانت القراءات ضمن المعدل الطبيعي.'
+        ],
+        en: [
+            'All scheduled agricultural and irrigation activities were executed according to the daily plan.',
+            'Pruning, cleaning, and plant support tasks were completed across the targeted zones.',
+            'Full crew compliance with shift schedules and field task assignments with no constraints.',
+            'Remaining work was cleanly carried over to the next shift due to end of working hours.',
+            'Irrigation network and pressure gauges were inspected and operated within normal parameters.'
+        ]
+    },
+    ana: {
+        ar: [
+            'انتظام توزيع الكادر والمتابعة الميدانية المباشرة أسهما في إنجاز المهام ضمن الوقت المحدد.',
+            'استقرار ضغوط التشغيل في الشبكة الرئيسية مكّن من تنفيذ جدول الري بكفاءة.',
+            'توزيع العمال وإعادة إسنادهم بين المناطق ساعد في تغطية الأولويات اليومية.',
+            'تأخر الإنجاز الجزئي يعود إلى كثافة العمل المطلوب في المنطقة مقارنة بساعات الدوام المتاحة.',
+            'المتابعة المبكرة للأعطال حدّت من تأثيرها على بقية المناطق الزراعية.'
+        ],
+        en: [
+            'Structured crew allocation and active field supervision enabled on-time completion of targets.',
+            'Stable main-line operating pressure supported efficient execution of the irrigation schedule.',
+            'Flexible crew reallocation between zones ensured key operational priorities were covered.',
+            'Partial carryover was due to task workload density relative to available shift hours.',
+            'Early technical follow-up minimized operational impact on surrounding agricultural zones.'
+        ]
+    },
+    rec: {
+        ar: [
+            'الاستمرار في تنفيذ خطة الري والصيانة الدورية مع مراقبة رطوبة التربة والضغط.',
+            'إعطاء الأولوية لاستكمال المهام المرحّلة في بداية وردية الغد.',
+            'متابعة صيانة المعدات والخطوط المتضررة بشكل عاجل لمنع تكرار التوقف.',
+            'الاستمرار بمتابعة صحة النباتات المصابة وتطبيق العلاج الوقائي في المناطق المرصودة.',
+            'توفير المواد والمستلزمات اللازمة مسبقاً لضمان انسيابية العمل في الأيام القادمة.'
+        ],
+        en: [
+            'Continue executing the approved irrigation and maintenance plan with routine moisture and pressure checks.',
+            'Prioritize completing carried-over tasks at the start of tomorrow\'s shift.',
+            'Expedite technical servicing on affected equipment/lines to prevent recurring downtime.',
+            'Continue monitoring stressed plants and apply targeted treatment in flagged zones.',
+            'Pre-stage required field materials and tools ahead of the next shift to maintain workflow continuity.'
+        ]
+    }
+};
+
+function getOarLangMode() {
+    if (state.company && state.company.oarLangMode) return state.company.oarLangMode;
+    const dfl = (state.company && state.company.dflLangMode) || 'bilingual';
+    return dfl === 'en' ? 'en' : 'ar';
+}
+
+function setOarLangMode(mode) {
+    if (!['ar', 'en', 'bilingual'].includes(mode)) return;
+    state.company.oarLangMode = mode;
+    saveState();
+    renderOarStudioControls();
+    showToast(mode === 'en' ? '🇬🇧 لغة OAR: English' : (mode === 'bilingual' ? '🌐 لغة OAR: عربي + إنجليزي' : '🇮🇶 لغة OAR: عربي رسمي'));
+}
+
+function ensureSavedOarPhrases() {
+    if (!state.company.savedOarPhrases || typeof state.company.savedOarPhrases !== 'object') {
+        state.company.savedOarPhrases = { obs: [], ana: [], rec: [] };
+    }
+    ['obs', 'ana', 'rec'].forEach(k => {
+        if (!Array.isArray(state.company.savedOarPhrases[k])) state.company.savedOarPhrases[k] = [];
+    });
+    return state.company.savedOarPhrases;
+}
+
+function renderOarStudioControls() {
+    const mode = getOarLangMode();
+    document.querySelectorAll('#oarLangPills .oar-lang-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.oarlang === mode);
+    });
+    ['obs', 'ana', 'rec'].forEach(sec => {
+        const drawer = document.getElementById(`oarChips_${sec}`);
+        if (drawer && drawer.classList.contains('open')) {
+            renderOarChipsDrawer(sec);
+        }
+    });
+}
+
+function toggleOarChipsDrawer(sec) {
+    const drawer = document.getElementById(`oarChips_${sec}`);
+    if (!drawer) return;
+    const willOpen = !drawer.classList.contains('open');
+    drawer.classList.toggle('open', willOpen);
+    if (willOpen) renderOarChipsDrawer(sec);
+}
+
+function renderOarChipsDrawer(sec) {
+    const drawer = document.getElementById(`oarChips_${sec}`);
+    if (!drawer) return;
+    const mode = getOarLangMode();
+    const langKey = mode === 'en' ? 'en' : 'ar';
+    const builtIn = (DEFAULT_OAR_PHRASES[sec] && DEFAULT_OAR_PHRASES[sec][langKey]) || [];
+    const customList = ensureSavedOarPhrases()[sec] || [];
+    const inputId = `oarCustomPhrase_${sec}`;
+
+    drawer.innerHTML = `
+        <div style="font-size:10.5px;font-weight:bold;color:#166534;margin-bottom:4px;">⚡ اضغط على أي جملة لإضافتها مباشرة (بدون مسح كلامك):</div>
+        <div style="margin-bottom:6px;">
+            ${customList.map((txt, idx) => `
+                <span class="oar-chip-item is-custom" onclick="appendOarPhrase('${sec}', decodeURIComponent('${encodeURIComponent(txt)}'))">
+                    <span>⭐ ${esc(txt)}</span>
+                    <button type="button" class="oar-chip-del" onclick="event.stopPropagation();deleteCustomOarPhrase('${sec}', ${idx})" title="حذف">✕</button>
+                </span>
+            `).join('')}
+            ${builtIn.map(txt => `
+                <span class="oar-chip-item" onclick="appendOarPhrase('${sec}', decodeURIComponent('${encodeURIComponent(txt)}'))">+ ${esc(txt)}</span>
+            `).join('')}
+        </div>
+        <div style="display:flex;gap:4px;">
+            <input id="${inputId}" class="inp" style="margin:0;padding:4px 7px;font-size:11px;flex:1;background:white;" placeholder="احفظ جملة متكررة خاصة بك هنا...">
+            <button type="button" class="btn btn-green btn-sm" style="padding:3px 8px;font-size:11px;" onclick="saveCustomOarPhrase('${sec}')">+ حفظ</button>
+        </div>
+    `;
+}
+
+function appendOarPhrase(sec, text) {
+    const mapId = { obs: 'oarObs', ana: 'oarAna', rec: 'oarRec' };
+    const el = document.getElementById(mapId[sec]);
+    if (!el || !text) return;
+    const cur = (el.value || '').trim();
+    const clean = text.trim();
+    if (cur.includes(clean)) {
+        showToast('ℹ️ هذه الجملة موجودة مسبقاً في الخانة');
+        return;
+    }
+    el.value = cur ? `${cur}\n• ${clean}` : `• ${clean}`;
+    autoGrow(el);
+    saveOarFields();
+    showToast('✓ تمت إضافة الجملة');
+}
+
+function saveCustomOarPhrase(sec) {
+    const inp = document.getElementById(`oarCustomPhrase_${sec}`);
+    const val = (inp?.value || '').trim();
+    if (!val) { showToast('⚠️ اكتب الجملة أولاً'); return; }
+    const store = ensureSavedOarPhrases();
+    if (!store[sec].includes(val)) {
+        store[sec].unshift(val);
+        saveState();
+    }
+    if (inp) inp.value = '';
+    renderOarChipsDrawer(sec);
+    showToast('⭐ تم حفظ الجملة في مكتبتك السريعة');
+}
+
+function deleteCustomOarPhrase(sec, idx) {
+    const store = ensureSavedOarPhrases();
+    store[sec].splice(idx, 1);
+    saveState();
+    renderOarChipsDrawer(sec);
+}
+
 function saveOarFields() {
     const log = getDayLog();
+    if (!log.oar || typeof log.oar !== 'object') log.oar = { obs: '', ana: '', rec: '' };
     log.oar.obs = applySpellAndDictationGuard(document.getElementById('oarObs').value).text;
     log.oar.ana = applySpellAndDictationGuard(document.getElementById('oarAna').value).text;
     log.oar.rec = applySpellAndDictationGuard(document.getElementById('oarRec').value).text;
     saveState();
 }
 
-function autoGenerateOAR() {
-    pushUndo('توليد OAR ذكي');
-    const site = getSite(); const log = getDayLog();
-    const dflLang = (state.company && state.company.dflLangMode) || 'bilingual';
-    const blocked = log.tasks.filter(t => t.status.includes('Blocked')).map(t => `${t.zones}: ${t.note || t.desc}`);
-    const faultyMeters = log.meters.filter(m => m.status === 'faulty').map(m => `${m.name} (${m.note || 'عاطل'})`);
-    const lowGauges = log.gauges.filter(g => g.val !== '' && parseFloat(g.val) < g.normal).map(g => `${g.name} (${g.val} bar)`);
-    const openIssues = site.issues.filter(i => i.status === 'Open').map(i => `${i.code} [${i.zone}]: ${i.desc}`);
-    const totalTanker = log.tasks.reduce((s, t) => s + getTaskTotalTankerLiters(t), 0);
-    const totalTkTrips = log.tasks.reduce((s, t) => s + (getTaskTotalTankerLiters(t) > 0 ? (t.tankerTrips || 1) : 0), 0);
-    const hasBlockedIrr = log.tasks.some(t => t.status.includes('Blocked') && (t.task || '').includes('Irrigation'));
+function copyOarFromPrevDay() {
+    const site = getSite();
+    const log = getDayLog();
+    const prevDates = Object.keys(site.logs || {}).filter(d => d < state.activeDate).sort().reverse();
+    let srcDate = null;
+    for (const d of prevDates) {
+        const pl = site.logs[d];
+        if (pl && pl.oar && (String(pl.oar.obs || '').trim() || String(pl.oar.ana || '').trim() || String(pl.oar.rec || '').trim())) {
+            srcDate = d;
+            break;
+        }
+    }
+    if (!srcDate) {
+        showToast('⚠️ لا توجد خلاصة OAR محفوظة في الأيام السابقة');
+        return;
+    }
+    const prevOar = site.logs[srcDate].oar;
+    pushUndo('نسخ OAR من يوم سابق');
+    log.oar = { obs: prevOar.obs || '', ana: prevOar.ana || '', rec: prevOar.rec || '' };
+    saveState();
+    renderExportAndIssues(site, log);
+    triggerAllAutoGrows();
+    showToast(`📋 تم نسخ خلاصة OAR من يوم ${srcDate}`);
+}
 
+function collectTodayOarEventItems(site, log, dateStr = state.activeDate) {
+    const items = [];
+    const tasks = Array.isArray(log.tasks) ? log.tasks : [];
+    const att = Array.isArray(log.attendance) ? log.attendance : [];
+    const meters = Array.isArray(log.meters) ? log.meters : [];
+    const gauges = Array.isArray(log.gauges) ? log.gauges : [];
+    const tools = Array.isArray(log.tools) ? log.tools : [];
+    const incidents = Array.isArray(log.incidents) ? log.incidents : [];
+    const sdls = Array.isArray(log.sdls) ? log.sdls : [];
+    const maints = Array.isArray(log.maintenances) ? log.maintenances : [];
+    const openIssues = (site.issues || []).filter(i => i.status === 'Open');
+
+    // 1. Attendance & Crew Summary
+    if (att.length > 0) {
+        const present = att.filter(w => !String(w.status || '').includes('Absent'));
+        const absent = att.filter(w => String(w.status || '').includes('Absent'));
+        const late = att.filter(w => String(w.status || '').includes('Late'));
+        const otWorkers = att.filter(w => parseFloat(w.ot) > 0 || String(w.status || '').includes('Overtime'));
+        const absNamesAr = absent.map(w => (w.name.split('/')[1] || w.name).trim());
+        const absNamesEn = absent.map(w => (w.name.split('/')[0] || w.name).trim());
+
+        items.push({
+            id: 'att_summary',
+            icon: '👷',
+            defaultChecked: true,
+            titleAr: `الكادر والحضور (${present.length}/${att.length}${absent.length ? ` — غياب ${absent.length}` : ''}${otWorkers.length ? ` — OT ${otWorkers.length}` : ''})`,
+            obsAr: absent.length > 0
+                ? `حضور الكادر: ${present.length} من أصل ${att.length} (غياب: ${absNamesAr.join('، ')})${late.length ? ` مع تأخر ${late.length}` : ''}${otWorkers.length ? ` وعمل إضافي (OT) لـ ${otWorkers.length}` : ''}.`
+                : `التزام كامل للكادر بالحضور (${present.length}/${att.length})${late.length ? ` مع تسجيل تأخر (${late.length})` : ''}${otWorkers.length ? ` وتنفيذ ساعات عمل إضافي (OT) لـ ${otWorkers.length}` : ''}.`,
+            obsEn: absent.length > 0
+                ? `Crew attendance: ${present.length}/${att.length} present (Absent: ${absNamesEn.join(', ')})${late.length ? `, ${late.length} late` : ''}${otWorkers.length ? `, ${otWorkers.length} on OT` : ''}.`
+                : `Full crew attendance recorded (${present.length}/${att.length})${late.length ? ` with ${late.length} late arrival(s)` : ''}${otWorkers.length ? ` and overtime logged for ${otWorkers.length} worker(s)` : ''}.`,
+            anaAr: absent.length > 0
+                ? `تمت إعادة توزيع الكادر المتاح لتغطية الأولويات الميدانية وتقليل تأثير غياب (${absent.length}) على سير العمل.`
+                : (otWorkers.length > 0 ? 'تطلّب استكمال الأعمال الميدانية تمديد ساعات العمل الإضافي (OT) لضمان إنجاز الأهداف اليومية.' : ''),
+            anaEn: absent.length > 0
+                ? `Available crew members were reallocated across priority zones to minimize the impact of ${absent.length} absence(s).`
+                : (otWorkers.length > 0 ? 'Extended overtime hours were utilized to ensure key field targets were completed on schedule.' : ''),
+            recAr: absent.length > 0 ? 'متابعة حضور الكادر وتأمين بدائل أو إعادة توزيع المهام مبكراً عند حدوث غياب.' : '',
+            recEn: absent.length > 0 ? 'Monitor crew attendance closely and arrange early task reallocation whenever absences occur.' : ''
+        });
+    }
+
+    // 2. Completed Tasks Grouped by Task Type + Zones
+    const doneTasks = tasks.filter(t => String(t.status || '').includes('Completed'));
+    if (doneTasks.length > 0) {
+        const byTypeAr = {};
+        const byTypeEn = {};
+        doneTasks.forEach(t => {
+            const arName = (t.task.split('/')[1] || t.task).trim();
+            const enName = (t.task.split('/')[0] || t.task).trim();
+            const z = (t.zones || '').trim();
+            if (!byTypeAr[arName]) byTypeAr[arName] = new Set();
+            if (!byTypeEn[enName]) byTypeEn[enName] = new Set();
+            if (z) { byTypeAr[arName].add(z); byTypeEn[enName].add(z); }
+        });
+        const grpAr = Object.entries(byTypeAr).map(([k, s]) => `${k}${s.size ? ` (${Array.from(s).join('، ')})` : ''}`).join('؛ ');
+        const grpEn = Object.entries(byTypeEn).map(([k, s]) => `${k}${s.size ? ` (${Array.from(s).join(', ')})` : ''}`).join('; ');
+
+        items.push({
+            id: 'tasks_done',
+            icon: '✅',
+            defaultChecked: true,
+            titleAr: `المهام المكتملة (${doneTasks.length}/${tasks.length}): ${grpAr.slice(0, 65)}`,
+            obsAr: `تم إنجاز ${doneTasks.length} من أصل ${tasks.length} مهام بنجاح، وشملت: ${grpAr}.`,
+            obsEn: `Successfully completed ${doneTasks.length}/${tasks.length} field tasks, including: ${grpEn}.`,
+            anaAr: doneTasks.length === tasks.length
+                ? 'التوزيع المنظم للعمال والمتابعة المباشرة مكنّا من إتمام جميع المهام المخططة خلال ساعات الدوام.'
+                : '',
+            anaEn: doneTasks.length === tasks.length
+                ? 'Disciplined crew scheduling and direct field supervision enabled 100% completion of planned tasks.'
+                : '',
+            recAr: '',
+            recEn: ''
+        });
+    }
+
+    // 3. Carried Over / Unfinished In-Progress Tasks
+    const pendingTasks = tasks.filter(t => String(t.status || '').includes('Carried Over') || String(t.status || '').includes('Progress'));
+    if (pendingTasks.length > 0) {
+        const pAr = pendingTasks.map(t => `${(t.task.split('/')[1] || t.task).trim()} [${t.zones}]`).join('، ');
+        const pEn = pendingTasks.map(t => `${(t.task.split('/')[0] || t.task).trim()} [${t.zones}]`).join(', ');
+        items.push({
+            id: 'tasks_pending',
+            icon: '⏭️',
+            defaultChecked: true,
+            titleAr: `مهام قيد الاستكمال / مرحّلة (${pendingTasks.length}): ${pAr.slice(0, 60)}`,
+            obsAr: `مهام قيد الاستكمال أو مرحّلة لليوم التالي (${pendingTasks.length}): ${pAr}.`,
+            obsEn: `Tasks in progress or carried over to the next shift (${pendingTasks.length}): ${pEn}.`,
+            anaAr: 'تبقّى جزء من هذه الأعمال للاستكمال نظراً لحجم العمل المطلوب مقارنة بساعات الدوام المتاحة.',
+            anaEn: 'Partial work remains pending due to workload volume relative to available shift hours.',
+            recAr: `إعطاء الأولوية لاستكمال (${pAr}) في بداية وردية الغد.`,
+            recEn: `Prioritize completing (${pEn}) at the start of tomorrow's shift.`
+        });
+    }
+
+    // 4. Blocked Tasks
+    const blocked = tasks.filter(t => String(t.status || '').includes('Blocked'));
+    if (blocked.length > 0) {
+        const bAr = blocked.map(t => `${(t.task.split('/')[1] || t.task).trim()} [${t.zones}]${t.note ? ` (${t.note.split('\n')[0].slice(0, 60)})` : ''}`).join('؛ ');
+        const bEn = blocked.map(t => `${(t.task.split('/')[0] || t.task).trim()} [${t.zones}]${t.note ? ` (${t.note.split('\n')[0].slice(0, 60)})` : ''}`).join('; ');
+        items.push({
+            id: 'tasks_blocked',
+            icon: '🛑',
+            defaultChecked: true,
+            titleAr: `مهام متوقفة (${blocked.length}): ${blocked.map(t => t.zones).join('، ')}`,
+            obsAr: `توقفت الأعمال في (${blocked.length}) مهمة: ${bAr}.`,
+            obsEn: `Operations were blocked on ${blocked.length} task(s): ${bEn}.`,
+            anaAr: 'يعزى التوقف إلى المعوقات الفنية أو الميدانية الموثّقة في المناطق المتأثرة.',
+            anaEn: 'Task stoppages resulted from the documented field/technical constraints in the affected zones.',
+            recAr: `معالجة أسباب التوقف في (${blocked.map(t => t.zones).join('، ')}) قبل استئناف العمل.`,
+            recEn: `Resolve the root blockers in (${blocked.map(t => t.zones).join(', ')}) before resuming work.`
+        });
+    }
+
+    // 5. Temporary Pauses (with actual reasons)
     const pauseSummaries = [];
-    (log.tasks || []).forEach(t => {
+    tasks.forEach(t => {
         getTaskPauseDisplayList(t).forEach(p => {
             if (p.reason) pauseSummaries.push(`${t.zones} (${p.from}${p.to ? '–' + p.to : ''}: ${p.reason})`);
         });
     });
-    const otTasks = (log.tasks || []).filter(t => (parseFloat(t.manualOt) > 0) || (t.afterHoursMins || 0) > 0)
-        .map(t => `${t.zones} (${t.fixedEndTime || ''})`);
+    if (pauseSummaries.length > 0) {
+        items.push({
+            id: 'task_pauses',
+            icon: '⏸️',
+            defaultChecked: true,
+            titleAr: `توقفات مؤقتة (${pauseSummaries.length})`,
+            obsAr: `سُجّلت توقفات مؤقتة خلال العمل في: ${pauseSummaries.join('؛ ')}.`,
+            obsEn: `Temporary operational pauses recorded in: ${pauseSummaries.join('; ')}.`,
+            anaAr: 'أثّرت التوقفات المؤقتة على وتيرة التنفيذ وتم استئناف العمل فور زوال السبب.',
+            anaEn: 'Temporary interruptions briefly slowed execution; operations resumed immediately once cleared.',
+            recAr: 'اتخاذ الإجراءات الوقائية اللازمة لتقليل تكرار أسباب التوقف المؤقت مستقبلاً.',
+            recEn: 'Implement preventive follow-up to minimize recurring causes of mid-shift pauses.'
+        });
+    }
+
+    // 6. Water Meters Consumption & Faulty Meters
+    const workingUsage = [];
+    let totalMeterM3 = 0;
+    const faultyMeters = [];
+    meters.forEach(m => {
+        if (m.status === 'faulty') {
+            faultyMeters.push(`${m.name}${m.note ? ` (${m.note})` : ''}`);
+        } else if (m.curr !== '' && m.curr != null && !isNaN(parseFloat(m.curr))) {
+            const diff = parseFloat(m.curr) - (parseFloat(m.prev) || 0);
+            if (diff >= 0) {
+                totalMeterM3 += diff;
+                workingUsage.push(`${m.name}: ${diff.toFixed(1)} m³`);
+            }
+        }
+    });
+    if (workingUsage.length > 0) {
+        items.push({
+            id: 'water_usage',
+            icon: '💧',
+            defaultChecked: totalMeterM3 > 0,
+            titleAr: `استهلاك عدادات المياه (${totalMeterM3.toFixed(1)} m³)`,
+            obsAr: `بلغ إجمالي استهلاك المياه المرصود عبر العدادات ${totalMeterM3.toFixed(1)} م³ (${workingUsage.join('، ')})${log.perf && log.perf.zonesIrrigated ? ` — المناطق المروية: ${log.perf.zonesIrrigated}` : ''}.`,
+            obsEn: `Recorded water meter consumption totaled ${totalMeterM3.toFixed(1)} m³ (${workingUsage.join(', ')})${log.perf && log.perf.zonesIrrigated ? ` — Irrigated zones: ${log.perf.zonesIrrigated}` : ''}.`,
+            anaAr: '',
+            anaEn: '',
+            recAr: '',
+            recEn: ''
+        });
+    }
+    if (faultyMeters.length > 0) {
+        items.push({
+            id: 'faulty_meters',
+            icon: '⚠️',
+            defaultChecked: true,
+            titleAr: `عدادات مياه عاطلة (${faultyMeters.length})`,
+            obsAr: `رُصد عطل في عدادات المياه: ${faultyMeters.join('، ')}.`,
+            obsEn: `Faulty water meter(s) reported: ${faultyMeters.join(', ')}.`,
+            anaAr: 'عطل العداد يمنع القياس الدقيق لكميات المياه المصروفة في الشبكة.',
+            anaEn: 'Meter malfunction prevents accurate tracking of daily water consumption.',
+            recAr: `صيانة أو استبدال العداد المتضرر (${faultyMeters.join('، ')}) لضمان دقة قراءات الاستهلاك.`,
+            recEn: `Repair or replace the faulty water meter(s) (${faultyMeters.join(', ')}) to restore accurate tracking.`
+        });
+    }
+
+    // 7. Tanker Irrigation
+    const totalTanker = tasks.reduce((s, t) => s + getTaskTotalTankerLiters(t), 0);
+    const totalTkTrips = tasks.reduce((s, t) => s + (getTaskTotalTankerLiters(t) > 0 ? (t.tankerTrips || 1) : 0), 0);
+    if (totalTanker > 0) {
+        items.push({
+            id: 'tanker_runs',
+            icon: '🚚',
+            defaultChecked: true,
+            titleAr: `ري التنكر (${totalTanker.toLocaleString()} L — ${totalTkTrips} نقلة)`,
+            obsAr: `تم تنفيذ الري بالحوضية (التنكر) بكمية إجمالية ${totalTanker.toLocaleString()} لتر (${(totalTanker / 1000).toFixed(1)} م³ عبر ${totalTkTrips} نقلة).`,
+            obsEn: `Tanker irrigation executed with a total volume of ${totalTanker.toLocaleString()} L (${(totalTanker / 1000).toFixed(1)} m³ across ${totalTkTrips} trip(s)).`,
+            anaAr: 'استُخدمت الحوضية لضمان تلبية الاحتياج المائي للمناطق المستهدفة دون إجهاد مائي.',
+            anaEn: 'Tanker runs ensured adequate crop hydration in targeted zones without moisture stress.',
+            recAr: 'استمرار التنسيق لتأمين الحوضية للمناطق التي تحتاج دعماً إضافياً بالري.',
+            recEn: 'Continue scheduling tanker support for zones requiring supplementary irrigation.'
+        });
+    }
+
+    // 8. Low Pressure Gauges
+    const lowGauges = gauges.filter(g => g.val !== '' && !isNaN(parseFloat(g.val)) && parseFloat(g.val) < g.normal);
+    if (lowGauges.length > 0) {
+        const gStr = lowGauges.map(g => `${g.name} (${g.val} bar / الطبيعي ${g.normal})`).join('، ');
+        const gStrEn = lowGauges.map(g => `${g.name} (${g.val} bar vs ${g.normal})`).join(', ');
+        items.push({
+            id: 'low_pressure',
+            icon: '🎛️',
+            defaultChecked: true,
+            titleAr: `انخفاض ضغط الشبكة (${lowGauges.length} مقياس)`,
+            obsAr: `لوحظ انخفاض في مقاييس الضغط: ${gStr}.`,
+            obsEn: `Below-normal pressure recorded at: ${gStrEn}.`,
+            anaAr: 'يشير انخفاض الضغط إلى احتمال وجود تسرب، انسداد في الفلاتر، أو ضعف في الضخ الرئيسي.',
+            anaEn: 'Reduced line pressure indicates potential line leakage, clogged filters, or pump output drop.',
+            recAr: `فحص الفلاتر والخطوط المغذية لمقاييس (${lowGauges.map(g => g.name).join('، ')}) ومعالجة سبب الانخفاض.`,
+            recEn: `Inspect filters, valves, and main lines feeding (${lowGauges.map(g => g.name).join(', ')}) to restore normal pressure.`
+        });
+    }
+
+    // 9. Maintenance Log (ML)
+    if (maints.length > 0) {
+        const mlAr = maints.map(m => `${m.code} — ${m.itemName}${m.condAfter ? ` (${m.condAfter})` : ''}`).join('؛ ');
+        const mlEn = maints.map(m => `${m.code} — ${m.itemName}${m.condAfter ? ` (${m.condAfter})` : ''}`).join('; ');
+        const needsFollowUp = maints.some(m => String(m.condAfter || '').match(/Out|Degraded|Needs|عاطل|يحتاج|متدني/i) || String(m.escalation || '').includes('Yes'));
+        items.push({
+            id: 'maint_log',
+            icon: '🔧',
+            defaultChecked: true,
+            titleAr: `سجل الصيانة (${maints.length}): ${maints.map(m => m.itemName).join('، ').slice(0, 50)}`,
+            obsAr: `تم توثيق (${maints.length}) عملية صيانة في سجل الصيانة (ML): ${mlAr}.`,
+            obsEn: `Logged ${maints.length} maintenance event(s) in the Maintenance Log (ML): ${mlEn}.`,
+            anaAr: needsFollowUp
+                ? 'تم تنفيذ الإجراءات الميدانية اللازمة مع استمرار الحاجة لمتابعة فنية أو قطع غيار لإعادة الجاهزية الكاملة.'
+                : 'ساهمت الصيانة الموثّقة في الحفاظ على جاهزية المعدات والحد من التوقف المفاجئ.',
+            anaEn: needsFollowUp
+                ? 'Initial field servicing was completed, though further technical follow-up or spare parts remain required.'
+                : 'Documented servicing preserved equipment readiness and prevented unplanned downtime.',
+            recAr: needsFollowUp
+                ? 'متابعة التصعيد الفني وتوفير القطع المطلوبة لإغلاق ملاحظات الصيانة المفتوحة.'
+                : 'الاستمرار في الالتزام بجدول الصيانة الوقائية الدورية للمعدات.',
+            recEn: needsFollowUp
+                ? 'Follow up on escalated maintenance items and procure required parts to restore full operational status.'
+                : 'Maintain adherence to the preventive maintenance schedule for all site machinery.'
+        });
+    }
+
+    // 10. Equipment Marked Needs Maintenance / Out of Service (Sec 4)
+    const badTools = tools.filter(tl => String(tl.cond || '').match(/Maintenance|Out of Service|صيانة|خارج الخدمة|عاطل/i));
+    if (badTools.length > 0) {
+        const btAr = badTools.map(tl => `${(tl.name.split('/')[1] || tl.name).trim()} (${(tl.cond.split('/')[1] || tl.cond).trim()})`).join('، ');
+        const btEn = badTools.map(tl => `${(tl.name.split('/')[0] || tl.name).trim()} (${(tl.cond.split('/')[0] || tl.cond).trim()})`).join(', ');
+        items.push({
+            id: 'bad_tools',
+            icon: '🧰',
+            defaultChecked: true,
+            titleAr: `معدات تحتاج صيانة بالقسم 4 (${badTools.length})`,
+            obsAr: `معدات/أدوات مرصودة بحاجة لصيانة أو خارج الخدمة: ${btAr}.`,
+            obsEn: `Equipment/tools flagged for maintenance or out of service: ${btEn}.`,
+            anaAr: 'استخدام المعدات بشكل متكرر يستلزم صيانة فورية لتفادي تعطّل المهام اليومية.',
+            anaEn: 'Continuous field usage requires timely servicing to avoid task delays.',
+            recAr: `إدراج (${badTools.map(tl => (tl.name.split('/')[1] || tl.name).trim()).join('، ')}) ضمن جدول الصيانة وتوثيقها في سجل ML.`,
+            recEn: `Schedule servicing for (${badTools.map(tl => (tl.name.split('/')[0] || tl.name).trim()).join(', ')}) and log in the Maintenance Log.`
+        });
+    }
+
+    // 11. Incidents (IR) & Site Deviations (SDL)
+    if (incidents.length > 0 || sdls.length > 0) {
+        const listAr = [
+            ...incidents.map(ir => `${ir.code} [${ir.zone}]: ${ir.type || 'حادث'}`),
+            ...sdls.map(sd => `${sd.code} [${sd.zone}]: ${sd.subject || sd.type || 'انحراف'}`)
+        ];
+        const firstAna = (incidents[0]?.ana || sdls[0]?.ana || '').trim();
+        const firstRec = (incidents[0]?.rec || sdls[0]?.rec || '').trim();
+        items.push({
+            id: 'ir_sdl',
+            icon: '🚨',
+            defaultChecked: true,
+            titleAr: `تقارير رسمية (IR: ${incidents.length} / SDL: ${sdls.length})`,
+            obsAr: `تم رفع تقارير رسمية اليوم: ${listAr.join('؛ ')}.`,
+            obsEn: `Official report(s) filed today: ${listAr.join('; ')}.`,
+            anaAr: firstAna || 'جرى توثيق تفاصيل وأسباب الحادث/الانحراف بالكامل في النموذج الرسمي المرفق.',
+            anaEn: firstAna || 'Full root-cause details have been documented in the attached official IR/SDL sheet.',
+            recAr: firstRec || 'تنفيذ الإجراءات التصحيحية والوقائية المعتمدة في التقرير الرسمي ومتابعة إغلاقها.',
+            recEn: firstRec || 'Execute the corrective and preventive actions documented in the attached official sheet.'
+        });
+    }
+
+    // 12. Plant Health Logged Today
     const sickToday = [];
     (site.inventory || []).forEach(z => (z.plants || []).forEach(p => {
-        const aff = (p.entries || []).filter(e => e.date === state.activeDate && e.condId !== 'c1');
+        const aff = (p.entries || []).filter(e => e.date === dateStr && e.condId !== 'c1');
         if (aff.length > 0) sickToday.push(`${p.name} [${z.name}] (${aff.length})`);
     }));
-
-    const obsParts = [];
-    if (blocked.length) obsParts.push(dflLang === 'en' ? `Blocked operations in: ${blocked.join('; ')}.` : `توقف العمل في: ${blocked.join('؛ ')}.`);
-    if (pauseSummaries.length) obsParts.push(dflLang === 'en' ? `Temporary operational pauses: ${pauseSummaries.join('; ')}.` : `توقفات مؤقتة مسجّلة: ${pauseSummaries.join('؛ ')}.`);
-    if (faultyMeters.length) obsParts.push(dflLang === 'en' ? `Faulty water meters: ${faultyMeters.join(', ')}.` : `عدادات مياه عاطلة: ${faultyMeters.join('، ')}.`);
-    if (totalTanker > 0) {
-        obsParts.push(dflLang === 'en'
-            ? `Tanker irrigation executed: ${totalTanker.toLocaleString()} L total (${totalTkTrips} trips).`
-            : (hasBlockedIrr
-                ? `تم تعويض الري بالحوضيات (التنكر) بكمية إجمالية ${totalTanker.toLocaleString()} لتر (${totalTkTrips} نقلة).`
-                : `تم تنفيذ أعمال الري بالحوضيات (التنكر) بكمية إجمالية ${totalTanker.toLocaleString()} لتر (${totalTkTrips} نقلة).`));
+    if (sickToday.length > 0) {
+        items.push({
+            id: 'plant_health',
+            icon: '🌿',
+            defaultChecked: true,
+            titleAr: `ملاحظات صحة النبات (${sickToday.length})`,
+            obsAr: `رُصدت حالات صحية في جرد النباتات اليوم: ${sickToday.join('، ')}.`,
+            obsEn: `Plant health issues logged during today's inspection: ${sickToday.join(', ')}.`,
+            anaAr: 'تستوجب الحالات المرصودة متابعة أسباب الإجهاد أو الإصابة مبكراً لمنع انتشارها.',
+            anaEn: 'Flagged plants require early assessment of stress or pest factors to prevent spread.',
+            recAr: `متابعة علاج ومراقبة النباتات المرصودة (${sickToday.slice(0, 4).join('، ')}) خلال الأيام القادمة.`,
+            recEn: `Follow up with targeted treatment and close monitoring of flagged plants (${sickToday.slice(0, 4).join(', ')}).`
+        });
     }
-    if (lowGauges.length) obsParts.push(dflLang === 'en' ? `Low pressure readings: ${lowGauges.join(', ')}.` : `انخفاض ضغط في المقاييس: ${lowGauges.join('، ')}.`);
-    if (sickToday.length) obsParts.push(dflLang === 'en' ? `Plant health observations logged today: ${sickToday.join(', ')}.` : `ملاحظات صحة النبات المجرودة اليوم: ${sickToday.join('، ')}.`);
-    if (otTasks.length) obsParts.push(dflLang === 'en' ? `After-hours work extended in: ${otTasks.join(', ')}.` : `استمرار العمل الإضافي بعد الدوام في: ${otTasks.join('، ')}.`);
-    if (openIssues.length) obsParts.push(dflLang === 'en' ? `Open field issues: ${openIssues.join('; ')}.` : `مشاكل ميدانية مفتوحة: ${openIssues.join('؛ ')}.`);
 
-    const hasIssues = Boolean(blocked.length || openIssues.length || faultyMeters.length || pauseSummaries.length);
-    if (dflLang === 'en') {
-        log.oar.obs = obsParts.join('\n') || 'All scheduled irrigation and field maintenance operations were executed smoothly per daily plan with no major constraints.';
-        log.oar.ana = hasIssues
-            ? 'Partial delays or pauses were caused by line/equipment technical constraints or utility interruptions; crew allocation and tanker runs were adjusted to maintain crop hydration.'
-            : 'Stable main-line operating pressures and disciplined crew scheduling enabled full completion of daily targets.';
-        log.oar.rec = hasIssues
-            ? 'Complete technical repairs on affected lines/meters and maintain supplementary tanker runs until full automated pressure is restored.'
-            : 'Continue executing the approved irrigation schedule with routine pressure gauge and plant health monitoring.';
+    // 13. Open Continuous Issues
+    if (openIssues.length > 0) {
+        const issAr = openIssues.slice(0, 4).map(i => `${i.code} [${i.zone}]: ${i.desc}`).join('؛ ');
+        items.push({
+            id: 'open_issues',
+            icon: '📌',
+            defaultChecked: true,
+            titleAr: `مشاكل مفتوحة قيد المتابعة (${openIssues.length})`,
+            obsAr: `مشاكل ميدانية مفتوحة قيد المتابعة (${openIssues.length}): ${issAr}.`,
+            obsEn: `Open site issues under follow-up (${openIssues.length}): ${issAr}.`,
+            anaAr: '',
+            anaEn: '',
+            recAr: 'استمرار المتابعة مع الجهات المعنية لإغلاق المشاكل الميدانية المفتوحة.',
+            recEn: 'Continue coordinating with relevant teams to close remaining open site issues.'
+        });
+    }
+
+    // 14. Weather Conditions (checked automatically if notable, available optionally otherwise)
+    const wx = ensureWeatherObj(log);
+    if (wx.cond || wx.tMax !== '') {
+        const tMaxNum = parseFloat(wx.tMax);
+        const tMinNum = parseFloat(wx.tMin);
+        const windNum = parseFloat(wx.wind);
+        const precipNum = parseFloat(wx.precip);
+        const isNotable = (Number.isFinite(tMaxNum) && tMaxNum >= 40)
+            || (Number.isFinite(tMinNum) && tMinNum <= 5)
+            || (Number.isFinite(windNum) && windNum >= 30)
+            || (Number.isFinite(precipNum) && precipNum > 0);
+        const condAr = (wx.cond.split('/')[1] || wx.cond || 'مستقر').trim();
+        const condEn = (wx.cond.split('/')[0] || wx.cond || 'Stable').trim();
+        const rangeTxt = (wx.tMin !== '' && wx.tMax !== '') ? `${wx.tMin}–${wx.tMax}°C` : '';
+        items.push({
+            id: 'weather_note',
+            icon: '🌤️',
+            defaultChecked: isNotable,
+            titleAr: `الأحوال الجوية: ${condAr}${rangeTxt ? ` (${rangeTxt})` : ''}`,
+            obsAr: `الحالة الجوية اليوم: ${condAr}${rangeTxt ? ` (${rangeTxt})` : ''}${Number.isFinite(windNum) && windNum >= 25 ? ` مع رياح ${windNum} km/h` : ''}${Number.isFinite(precipNum) && precipNum > 0 ? ` وأمطار ${precipNum} mm` : ''}.`,
+            obsEn: `Weather conditions: ${condEn}${rangeTxt ? ` (${rangeTxt})` : ''}${Number.isFinite(windNum) && windNum >= 25 ? `, wind ${windNum} km/h` : ''}${Number.isFinite(precipNum) && precipNum > 0 ? `, rain ${precipNum} mm` : ''}.`,
+            anaAr: isNotable ? 'تطلّبت الظروف الجوية مراعاة توقيت الري وحماية النباتات والكادر الميداني.' : '',
+            anaEn: isNotable ? 'Weather conditions required careful timing of irrigation and crew/crop protection.' : '',
+            recAr: isNotable ? 'تكييف جدول الري وساعات العمل وفق توقعات الطقس لليوم التالي.' : '',
+            recEn: isNotable ? 'Adjust tomorrow\'s irrigation schedule and field timing according to weather forecasts.' : ''
+        });
+    }
+
+    return items;
+}
+
+function buildOarDraftFromSelectedItems(items, langMode = getOarLangMode()) {
+    const uniq = arr => {
+        const out = [];
+        arr.forEach(s => {
+            const clean = String(s || '').trim();
+            if (clean && !out.includes(clean)) out.push(clean);
+        });
+        return out;
+    };
+
+    const obsAr = uniq(items.map(x => x.obsAr));
+    const anaAr = uniq(items.map(x => x.anaAr));
+    const recAr = uniq(items.map(x => x.recAr));
+    const obsEn = uniq(items.map(x => x.obsEn));
+    const anaEn = uniq(items.map(x => x.anaEn));
+    const recEn = uniq(items.map(x => x.recEn));
+
+    const finalObsAr = obsAr.length
+        ? obsAr.map(s => `• ${s}`).join('\n')
+        : '• تم تنفيذ جميع الأعمال الزراعية وأعمال الري والصيانة الميدانية وفق الخطة اليومية المعتمدة دون معوقات.';
+    const finalAnaAr = anaAr.length
+        ? anaAr.map(s => `• ${s}`).join('\n')
+        : '• سارت العمليات الميدانية بانسيابية عالية بفضل انتظام توزيع الكادر واستقرار تشغيل شبكة الري.';
+    const finalRecAr = recAr.length
+        ? recAr.map(s => `• ${s}`).join('\n')
+        : '• الاستمرار بالعمل وفق جدول الري والصيانة المعتمد مع المتابعة الدورية لضغوط الشبكة وصحة النباتات.';
+
+    const finalObsEn = obsEn.length
+        ? obsEn.map(s => `• ${s}`).join('\n')
+        : '• All scheduled agricultural, irrigation, and field maintenance operations were executed per daily plan with no major constraints.';
+    const finalAnaEn = anaEn.length
+        ? anaEn.map(s => `• ${s}`).join('\n')
+        : '• Field operations progressed smoothly supported by organized crew allocation and stable irrigation network operation.';
+    const finalRecEn = recEn.length
+        ? recEn.map(s => `• ${s}`).join('\n')
+        : '• Continue executing the approved irrigation and maintenance schedule with routine pressure and plant health checks.';
+
+    if (langMode === 'en') {
+        return { obs: finalObsEn, ana: finalAnaEn, rec: finalRecEn };
+    }
+    if (langMode === 'bilingual') {
+        return {
+            obs: `${finalObsAr}\n${finalObsEn}`,
+            ana: `${finalAnaAr}\n${finalAnaEn}`,
+            rec: `${finalRecAr}\n${finalRecEn}`
+        };
+    }
+    return { obs: finalObsAr, ana: finalAnaAr, rec: finalRecAr };
+}
+
+function autoGenerateOAR(opts = {}) {
+    pushUndo('توليد OAR ذكي');
+    const site = getSite();
+    const log = getDayLog();
+    const langMode = opts.lang || getOarLangMode();
+    const writeMode = opts.mode || 'replace';
+    const allItems = collectTodayOarEventItems(site, log, state.activeDate);
+    const chosenItems = Array.isArray(opts.selectedIds)
+        ? allItems.filter(it => opts.selectedIds.includes(it.id))
+        : allItems.filter(it => it.defaultChecked);
+
+    const draft = buildOarDraftFromSelectedItems(chosenItems, langMode);
+    if (!log.oar || typeof log.oar !== 'object') log.oar = { obs: '', ana: '', rec: '' };
+
+    if (writeMode === 'append') {
+        ['obs', 'ana', 'rec'].forEach(k => {
+            const existing = String(log.oar[k] || '').trim();
+            log.oar[k] = existing ? `${existing}\n${draft[k]}` : draft[k];
+        });
     } else {
-        log.oar.obs = obsParts.join('\n') || 'تم تنفيذ جميع أعمال الري والصيانة الميدانية وفق الخطة اليومية المعتمدة دون تسجيل معوقات.';
-        log.oar.ana = hasIssues
-            ? 'يعزى التوقف الجزئي أو التوقفات المؤقتة إلى الأعطال الفنية في خطوط التغذية أو العدادات أو انقطاع التيار، وقد تم تعويض الري بالحوضيات وإعادة توزيع الكادر لضمان استمرارية العمل.'
-            : 'انتظام ضغوط التشغيل في الشبكة الرئيسية والالتزام الكامل بتوزيع المهام والتوقيتات المحددة للكادر.';
-        log.oar.rec = hasIssues
-            ? 'استكمال أعمال الصيانة الفنية للخطوط والعدادات المتضررة، والاستمرار بتأمين حوضيات المياه للمناطق المتأثرة لحين استعادة التشغيل الطبيعي.'
-            : 'الاستمرار بالعمل وفق جدول الري المعتمد مع المتابعة الدورية لضغوط الشبكة وحالة النباتات.';
+        log.oar.obs = draft.obs;
+        log.oar.ana = draft.ana;
+        log.oar.rec = draft.rec;
     }
 
-    saveState(); renderExportAndIssues(site, log); triggerAllAutoGrows(); showToast(uiTr('🔄 تم توليد خلاصة OAR الذكية بنجاح', '🔄 Smart OAR draft generated'));
+    saveState();
+    renderExportAndIssues(site, log);
+    triggerAllAutoGrows();
+    showToast(writeMode === 'append'
+        ? uiTr('✅ تمت إضافة ملخص الأحداث على نص الـ OAR الحالي', '✅ Events appended to current OAR')
+        : uiTr('🔄 تم توليد خلاصة OAR الذكية بدقة من أحداث اليوم', '🔄 Smart causal OAR generated from today\'s events'));
+}
+
+function openOarSmartBuilderModal() {
+    const site = getSite();
+    const log = getDayLog();
+    const items = collectTodayOarEventItems(site, log, state.activeDate);
+    const curLang = getOarLangMode();
+    const hasExisting = Boolean(log.oar && (String(log.oar.obs || '').trim() || String(log.oar.ana || '').trim() || String(log.oar.rec || '').trim()));
+
+    openModal(`
+        <h3 class="card-title">🎛️ معالج صياغة الـ OAR الذكي</h3>
+        <p style="font-size:11.5px;color:var(--muted);margin-top:0;">حدد بالضبط الأحداث اللي تريد تدخل في خلاصة اليوم (يُولّد الملاحظة والتحليل والتوصية لكل حدث فعلي فقط):</p>
+        <div style="max-height:245px;overflow-y:auto;margin-bottom:9px;border:1px solid var(--border);border-radius:9px;padding:6px;background:#f8fafc;">
+            ${items.length === 0
+                ? `<div style="font-size:12px;color:var(--muted);text-align:center;padding:14px;">لم تُسجّل أحداث بعد — سيتم توليد صياغة افتراضية نظيفة للوردية.</div>`
+                : items.map(it => `
+                    <label style="display:flex;align-items:flex-start;gap:7px;padding:6px 7px;background:white;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:5px;cursor:pointer;font-size:12px;">
+                        <input type="checkbox" class="oar-ev-chk" value="${esc(it.id)}" ${it.defaultChecked ? 'checked' : ''} style="margin-top:3px;">
+                        <span style="flex:1;"><b>${it.icon} ${esc(it.titleAr)}</b></span>
+                    </label>
+                `).join('')}
+        </div>
+        <div class="grid-2" style="margin-bottom:9px;">
+            <div>
+                <label class="lbl">🌐 لغة الصياغة:</label>
+                <select id="oarBldLang" class="inp" style="margin:0;padding:6px;font-size:12px;font-weight:bold;">
+                    <option value="ar" ${curLang === 'ar' ? 'selected' : ''}>🇮🇶 عربي رسمي</option>
+                    <option value="en" ${curLang === 'en' ? 'selected' : ''}>🇬🇧 English Official</option>
+                    <option value="bilingual" ${curLang === 'bilingual' ? 'selected' : ''}>🌐 ثنائي اللغة (AR + EN)</option>
+                </select>
+            </div>
+            <div>
+                <label class="lbl">✍️ طريقة الإدراج:</label>
+                <select id="oarBldMode" class="inp" style="margin:0;padding:6px;font-size:12px;font-weight:bold;">
+                    <option value="replace">🔄 استبدال النص الحالي</option>
+                    <option value="append" ${hasExisting ? 'selected' : ''}>➕ إضافة على كلامي الحالي</option>
+                </select>
+            </div>
+        </div>
+        <div class="grid-2">
+            <button class="btn btn-green" onclick="applyOarSmartBuilder()">✨ توليد الآن</button>
+            <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+        </div>
+    `);
+}
+
+function applyOarSmartBuilder() {
+    const selectedIds = Array.from(document.querySelectorAll('.oar-ev-chk:checked')).map(c => c.value);
+    const lang = document.getElementById('oarBldLang')?.value || getOarLangMode();
+    const mode = document.getElementById('oarBldMode')?.value || 'replace';
+    state.company.oarLangMode = lang;
+    closeModal();
+    autoGenerateOAR({ selectedIds, lang, mode });
+}
+
+function openOarGeminiPromptModal() {
+    const site = getSite();
+    const log = getDayLog();
+    const items = collectTodayOarEventItems(site, log, state.activeDate);
+    const lang = getOarLangMode();
+    const langReq = lang === 'en'
+        ? 'Write the output in concise, formal English suitable for agricultural operations management.'
+        : (lang === 'bilingual'
+            ? 'اكتب المخرجات بصيغة ثنائية اللغة (عربي رسمي وتحته English رسمي) مناسبة لتقرير إدارة العمليات الزراعية.'
+            : 'اكتب المخرجات باللغة العربية الفصحى الرسمية والمختصرة المناسبة لتقرير إدارة العمليات الزراعية.');
+
+    const rawFacts = items.length
+        ? items.map(it => `- ${it.obsAr}`).join('\n')
+        : '- تم تنفيذ الأعمال اليومية الاعتيادية في الموقع دون معوقات.';
+    const manualNotes = (log.oar && (log.oar.obs || log.oar.ana || log.oar.rec))
+        ? `\nملاحظات قائد الفريق الحالية:\nOBS: ${log.oar.obs || '-'}\nANA: ${log.oar.ana || '-'}\nREC: ${log.oar.rec || '-'}`
+        : '';
+
+    const promptText = `أنت مستشار عمليات زراعية محترف. صُغ لي خلاصة قائد الفريق (OAR — القسم 9) لتقرير اليوم (DFL-${log.dflNum} بتاريخ ${state.activeDate} — موقع ${site.name}) بناءً على الوقائع التالية فقط دون اختلاق أي معلومات غير مذكورة:\n\nوقائع اليوم:\n${rawFacts}${manualNotes}\n\nالمطلوب:\n${langReq}\nقسّم الرد بوضوح إلى 3 فقرات قصيرة وجاهزة للنسخ واللصق:\n1) OBS (الملاحظة)\n2) ANA (التحليل)\n3) REC (التوصية)`;
+
+    openModal(`
+        <h3 class="card-title">✨ صياغة OAR احترافية عبر Gemini</h3>
+        <p style="font-size:11.5px;color:var(--muted);margin-top:0;">اضغط «نسخ الأمر» والصقه مباشرة في Gemini للحصول على صياغة إدارية متقنة جاهزة لليوم:</p>
+        <textarea id="oarGeminiPromptBox" class="inp" rows="9" style="font-size:11.5px;line-height:1.5;background:#f8fafc;">${esc(promptText)}</textarea>
+        <div class="grid-2">
+            <button class="btn btn-purple" onclick="copyOarGeminiPrompt()">📋 نسخ الأمر الآن</button>
+            <button class="btn btn-outline" onclick="closeModal()">إغلاق</button>
+        </div>
+    `);
+}
+
+function copyOarGeminiPrompt() {
+    const box = document.getElementById('oarGeminiPromptBox');
+    if (!box) return;
+    navigator.clipboard.writeText(box.value)
+        .then(() => { closeModal(); showToast('✨ تم نسخ أمر صياغة الـ OAR — الصقه الآن في Gemini!'); })
+        .catch(() => { box.select(); showToast('⚠️ حدد النص وانسخه يدوياً'); });
 }
 
 function openDayClosingWizardModal() {
@@ -15986,7 +16701,7 @@ function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
 async function downloadCompressedBackupWithPhotos() {
     showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
     const cloneState = JSON.parse(JSON.stringify(state));
-    cloneState.schemaVersion = 'V19.8';
+    cloneState.schemaVersion = 'V19.9';
     cloneState.exportScope = 'full_with_photos';
     const compressArr = async arr => {
         if (!Array.isArray(arr) || !arr.length) return [];
@@ -18100,14 +18815,8 @@ function autoFillMissingOarsInSite() {
         if (!dl || !dl.tasks || !dl.tasks.length) return;
         if (dl.oar && String(dl.oar.obs || '').trim()) return;
         state.activeDate = dStr;
-        const done = dl.tasks.filter(t => t.status.includes('Completed')).length;
-        const blocked = dl.tasks.filter(t => t.status.includes('Blocked'));
-        const pres = (dl.attendance || []).filter(w => !w.status.includes('Absent')).length;
-        dl.oar = {
-            obs: `Attendance: ${pres}/${(dl.attendance || []).length} workers. Completed ${done}/${dl.tasks.length} tasks. ${dl.perf && dl.perf.zonesIrrigated ? 'Irrigated zones: ' + dl.perf.zonesIrrigated + '.' : ''}`.trim(),
-            ana: blocked.length ? `${blocked.length} task(s) blocked: ${blocked.map(b => `${b.zones} (${b.note || 'needs review'})`).join('; ')}.` : 'Field operations proceeded smoothly with no major interruptions.',
-            rec: blocked.length ? 'Prioritize resolving blocked zones and follow up in the next shift.' : 'Maintain regular irrigation schedule and routine field monitoring.'
-        };
+        const evItems = collectTodayOarEventItems(site, dl, dStr).filter(x => x.defaultChecked);
+        dl.oar = buildOarDraftFromSelectedItems(evItems, getOarLangMode());
         filled++;
     });
     state.activeDate = prevDate;
@@ -18229,7 +18938,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             navigator.serviceWorker.register('./sw.js').then(reg => {
                 reg.update().catch(() => {});
                 const pill = document.getElementById('savePill');
-                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V18.1 أوفلاين';
+                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V19.9 أوفلاين';
             }).catch(() => {});
         }
     } catch (e) {}
@@ -18241,12 +18950,12 @@ window.addEventListener('DOMContentLoaded', async () => {
 });
 
 
-/* ================= V19.8: Streamlined Menus (Header ☰, Tasks Tools ▾, Attendance •••) ================= */
+/* ================= V19.9: Streamlined Menus (Header ☰, Tasks Tools ▾, Attendance •••) ================= */
 function openHeaderMoreMenuModal() {
     const mode = (state.company && state.company.themeMode) || 'light';
     const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
     openModal(`
-        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V19.8)</h3>
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V19.9)</h3>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
