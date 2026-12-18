@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V19.9</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V20.0</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -446,7 +446,7 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
                 <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
-                <span id="savePill" class="save-pill" style="display:none;">✓ V19.9</span>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V20.0</span>
             </div>
         </div>
         <div class="header-row2">
@@ -3237,12 +3237,8 @@ function toggleTaskSyncWithPrev(idx) {
 function computeLogExportSignature(log, site = getSite(), dateStr = state.activeDate) {
     if (!log) return '';
     try {
-        const sickSig = (site.inventory || []).map(z =>
-            (z.plants || []).map(p => {
-                const te = (p.entries || []).filter(e => e.date === dateStr && e.condId !== 'c1');
-                return te.length ? `${z.name}:${p.name}:${te.length}:${p.note || ''}` : '';
-            }).filter(Boolean).join(',')
-        ).filter(Boolean).join('|');
+        // V20.0: Inventory is decoupled from DFL so inventory edits never affect DFL export status
+        const sickSig = '';
         const issSig = (site.issues || []).filter(i => i.status === 'Open' || i.date === dateStr)
             .map(i => `${i.code}:${i.status}:${i.desc}`).join('|');
         return JSON.stringify({
@@ -4663,14 +4659,14 @@ function saveState(immediate = false) {
     try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (lsErr) { if (!db) showToast(uiTr('⚠️ مساحة المتصفح ممتلئة — احفظ نسخة احتياطية ونظّف الصور القديمة!', '⚠️ Storage full — export backup & purge old photos!')); }
     const flushIdb = () => {
         if (!db) {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.9'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.0'; }
             return;
         }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(state, 'root');
-            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.9'; } };
+            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.0'; } };
         } catch {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V19.9'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.0'; }
         }
     };
     clearTimeout(saveTimer);
@@ -12473,6 +12469,7 @@ function renderInventory(site) {
                                 ${lastUsedHeight ? `<button class="chip" style="color:var(--purple);border-color:var(--purple);" onclick="setPlantEntryHeight(${pIdx},'${activeEntryPrompt.entryId}',${lastUsedHeight})">تكرار ${lastUsedHeight}</button>` : ''}
                                 ${chips.map(v => `<button class="chip" onclick="setPlantEntryHeight(${pIdx},'${activeEntryPrompt.entryId}',${v})">${v}</button>`).join('')}
                             </div>
+                            <input class="inp" style="margin-top:6px;margin-bottom:0;font-size:11.5px;padding:5px 8px;" value="${esc(((p.entries || []).find(x => x.id === activeEntryPrompt.entryId)?.note) || '')}" placeholder="ملاحظة خاصة لهذا القيد #${activeEntryPrompt.seq} (اختياري)..." onchange="setPlantEntryNote(${pIdx},'${activeEntryPrompt.entryId}',this.value)">
                         </div>` : ''}`;
                     }).join('')}
                 </div>
@@ -12567,6 +12564,7 @@ function openPlantSeqLogModal(pIdx) {
                         <div><b>#${i + 1} — ${cObj ? cObj.name : ''}</b><div style="font-size:11px;color:var(--muted);">${esc(e.date)} ${e.height ? `| ${e.height} ${state.company.heightUnit}` : ''}</div></div>
                         <button class="btn btn-outline btn-sm" onclick="openPhotoSourceChoice('plant', {pIdx:${pIdx}, entryId:'${e.id}'})">📸 +صورة (${ePhotos.length})</button>
                     </div>
+                    <input class="inp" style="margin-top:6px;margin-bottom:0;font-size:11.5px;padding:5px 8px;" value="${esc(e.note || '')}" placeholder="ملاحظة القيد #${i + 1} (تظهر في الشيت التفصيلي)..." onchange="setPlantEntryNote(${pIdx},'${e.id}',this.value)">
                     ${ePhotos.length > 0 ? `<div class="photo-strip">${ePhotos.map((u, pI) => `<div class="photo-item-wrap"><img src="${getPhotoUrl(u)}" class="photo-thumb" onclick="previewSinglePhoto('${u}')"><button class="photo-del-badge" onclick="removePhotoFromItem('plant', {pIdx:${pIdx}, entryId:'${e.id}'}, ${pI})">✕</button></div>`).join('')}</div>` : ''}
                 </div>`;
             }).join('')}
@@ -12663,73 +12661,339 @@ function setPlantEntryHeight(pIdx, entryId, val) {
     saveState(); renderInventory(site);
 }
 
-/* ================= Standalone Inventory Excel Export ================= */
+function setPlantEntryNote(pIdx, entryId, val) {
+    const site = getSite();
+    const z = (site.inventory || []).find(x => x.id === activeInvZoneId);
+    const p = z ? (z.plants || [])[pIdx] : null;
+    const ent = p ? (p.entries || []).find(e => e.id === entryId) : null;
+    if (!ent) return;
+    ent.note = String(val || '').trim();
+    saveState();
+}
+
+/* ================= V20.0: Standalone 2-Layer Inventory Excel Export (Counts-Only + Full Details & Photos) ================= */
 async function exportInventoryStandaloneExcel() {
     if (typeof ExcelJS === 'undefined') { showToast('⚠️ مكتبة ExcelJS غير محملة'); return; }
-    showToast('⏳ جاري بناء إكسيل الجرد بالصور...');
     const site = getSite();
-    const wb = new ExcelJS.Workbook();
-    
-    const sumWs = wb.addWorksheet('ملخص الجرد', { views: [{ rightToLeft: true }] });
-    const sumHeaders = ['المنطقة', 'النبات', 'الإجمالي', ...HEALTH_CONDITIONS.map(c => c.name), 'متوسط الطول', 'ملاحظات', 'علامة التوقف'];
-    sumWs.addRow(sumHeaders).font = { bold: true };
-    sumWs.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
-    
-    let gTot = 0;
-    site.inventory.forEach(z => {
-        z.plants.forEach(p => {
-            const tot = Object.values(p.counts).reduce((a, b) => a + (b || 0), 0);
-            if (tot === 0) return;
-            gTot += tot;
-            const hArr = (p.entries || []).map(e => parseFloat(e.height)).filter(n => !isNaN(n) && n > 0);
-            const avgH = hArr.length ? (hArr.reduce((a, b) => a + b, 0) / hArr.length).toFixed(2) : '';
-            const row = [z.name, p.name, tot];
-            HEALTH_CONDITIONS.forEach(c => row.push(p.counts[c.id] || 0));
-            row.push(avgH, p.note || '', site.stopMarker || '');
-            sumWs.addRow(row);
+    const invZones = Array.isArray(site.inventory) ? site.inventory : [];
+    const hasAnyData = invZones.some(z => (z.plants || []).some(p => {
+        const tot = Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0);
+        return tot > 0 || (p.entries && p.entries.length > 0) || (p.note && p.note.trim());
+    }));
+    if (!hasAnyData) {
+        showToast('⚠️ لا توجد بيانات جرد للتصدير حالياً');
+        return;
+    }
+
+    showToast('⏳ جاري بناء إكسيل الجرد المستقل (شيت الأعداد + شيت التفاصيل والصور)...');
+    try {
+        const wb = new ExcelJS.Workbook();
+        wb.creator = state.company.teamLead || 'TFF Operations Suite';
+        wb.created = new Date();
+        const unit = state.company.heightUnit || 'م';
+        const thinBorder = {
+            top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        };
+        const applyRowBorders = (row, colCount) => {
+            for (let c = 1; c <= colCount; c++) {
+                row.getCell(c).border = thinBorder;
+            }
+        };
+        const detectImgExt = (dataUrl) => {
+            if (typeof dataUrl === 'string' && /^data:image\/png/i.test(dataUrl)) return 'png';
+            return 'jpeg';
+        };
+
+        // =====================================================================
+        // LAYER 1: Counts-Only Sheet (ملخص الأعداد) — Clean numbers, no photos/notes
+        // =====================================================================
+        const sumColsCount = 3 + HEALTH_CONDITIONS.length;
+        const sumWs = wb.addWorksheet('ملخص الأعداد', {
+            views: [{ rightToLeft: true, state: 'frozen', ySplit: 2 }]
         });
-    });
-    sumWs.addRow(['الإجمالي الكلي', '', gTot]);
-    sumWs.columns.forEach(c => c.width = 15);
+        const sumTitleRow = sumWs.addRow([`جرد النباتات — ملخص الأعداد فقط | ${site.name} | ${state.activeDate}`]);
+        sumWs.mergeCells(1, 1, 1, sumColsCount);
+        sumTitleRow.height = 28;
+        sumTitleRow.getCell(1).font = { bold: true, size: 13, color: { argb: 'FFFFFFFF' } };
+        sumTitleRow.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF14532D' } };
+        sumTitleRow.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
 
-    let maxEntryPhotos = 1;
-    site.inventory.forEach(z => z.plants.forEach(p => (p.entries || []).forEach(e => {
-        const cnt = ensurePhotosArr(e).filter(pid => !!getPhotoUrl(pid)).length;
-        if (cnt > maxEntryPhotos) maxEntryPhotos = cnt;
-    })));
-    const entWs = wb.addWorksheet('سجل الترتيب والصور', { views: [{ rightToLeft: true }] });
-    const photoCols = Array.from({ length: maxEntryPhotos }, (_, k) => maxEntryPhotos === 1 ? 'الصورة' : `صورة ${k + 1}`);
-    entWs.addRow(['المنطقة', 'النبات', 'التسلسل', 'التاريخ', 'الحالة الصحية', 'الطول المقاس', ...photoCols]).font = { bold: true };
-    entWs.columns.forEach((c, i) => { c.width = i >= 6 ? 22 : 15; });
-    entWs.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0FDF4' } };
+        const sumHeaders = ['المنطقة', 'النبات / الصنف', 'الإجمالي', ...HEALTH_CONDITIONS.map(c => c.name)];
+        const sumHdrRow = sumWs.addRow(sumHeaders);
+        sumHdrRow.height = 24;
+        sumHdrRow.font = { bold: true, size: 11, color: { argb: 'FF0F172A' } };
+        for (let c = 1; c <= sumColsCount; c++) {
+            const cell = sumHdrRow.getCell(c);
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            cell.border = thinBorder;
+        }
 
-    let rIdx = 2;
-    site.inventory.forEach(z => {
-        z.plants.forEach(p => {
-            (p.entries || []).forEach((e, i) => {
-                const cObj = HEALTH_CONDITIONS.find(c => c.id === e.condId);
-                const emptyImgCells = Array.from({ length: maxEntryPhotos }, () => '');
-                const rowObj = entWs.addRow([z.name, p.name, `#${i+1}`, e.date, cObj ? cObj.name : '', e.height || '', ...emptyImgCells]);
-                const validUrls = ensurePhotosArr(e).map(pid => getPhotoUrl(pid)).filter(Boolean);
-                rowObj.height = validUrls.length > 0 ? 70 : 22;
-                validUrls.forEach((dataUrl, pK) => {
-                    try {
-                        const imgId = wb.addImage({ base64: dataUrl, extension: 'jpeg' });
-                        entWs.addImage(imgId, { tl: { col: 6 + pK + 0.1, row: rIdx - 0.9 }, ext: { width: 120, height: 80 } });
-                    } catch {}
+        let gTot = 0;
+        const gConds = {};
+        HEALTH_CONDITIONS.forEach(c => { gConds[c.id] = 0; });
+        let zonesExported = 0;
+        let speciesRowsCount = 0;
+
+        invZones.forEach(z => {
+            const activePlants = (z.plants || []).filter(p => Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0) > 0);
+            if (activePlants.length === 0) return;
+            zonesExported++;
+            let zTot = 0;
+            const zConds = {};
+            HEALTH_CONDITIONS.forEach(c => { zConds[c.id] = 0; });
+
+            activePlants.forEach((p, idx) => {
+                const tot = Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0);
+                zTot += tot;
+                gTot += tot;
+                speciesRowsCount++;
+                const rowVals = [z.name, p.name, tot];
+                HEALTH_CONDITIONS.forEach(c => {
+                    const v = p.counts[c.id] || 0;
+                    zConds[c.id] += v;
+                    gConds[c.id] += v;
+                    rowVals.push(v);
                 });
-                rIdx++;
+                const rObj = sumWs.addRow(rowVals);
+                rObj.height = 21;
+                const zebraBg = idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF';
+                for (let c = 1; c <= sumColsCount; c++) {
+                    const cell = rObj.getCell(c);
+                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: c === 3 ? 'FFF0FDF4' : zebraBg } };
+                    cell.alignment = { horizontal: c <= 2 ? 'right' : 'center', vertical: 'middle' };
+                    if (c === 3) cell.font = { bold: true, color: { argb: 'FF166534' } };
+                }
+                applyRowBorders(rObj, sumColsCount);
+            });
+
+            // Zone Subtotal Row
+            const subVals = [`مجموع منطقة: ${z.name}`, `${activePlants.length} صنف`, zTot, ...HEALTH_CONDITIONS.map(c => zConds[c.id])];
+            const subRow = sumWs.addRow(subVals);
+            subRow.height = 22;
+            subRow.font = { bold: true, color: { argb: 'FF1E3A8A' } };
+            for (let c = 1; c <= sumColsCount; c++) {
+                const cell = subRow.getCell(c);
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
+                cell.alignment = { horizontal: c <= 2 ? 'right' : 'center', vertical: 'middle' };
+            }
+            applyRowBorders(subRow, sumColsCount);
+        });
+
+        // Grand Total Row
+        const grandVals = ['الإجمالي الكلي للموقع', `${zonesExported} منطقة | ${speciesRowsCount} صنف`, gTot, ...HEALTH_CONDITIONS.map(c => gConds[c.id])];
+        const grandRow = sumWs.addRow(grandVals);
+        grandRow.height = 26;
+        grandRow.font = { bold: true, size: 12, color: { argb: 'FFFFFFFF' } };
+        for (let c = 1; c <= sumColsCount; c++) {
+            const cell = grandRow.getCell(c);
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF166534' } };
+            cell.alignment = { horizontal: c <= 2 ? 'right' : 'center', vertical: 'middle' };
+            cell.border = thinBorder;
+        }
+
+        sumWs.columns.forEach((col, i) => {
+            col.width = i === 0 ? 20 : i === 1 ? 26 : i === 2 ? 14 : 15;
+        });
+        sumWs.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2, column: sumColsCount } };
+
+        // =====================================================================
+        // LAYER 2: Full Details, Notes & Embedded Photos (التفاصيل الكاملة والصور)
+        // =====================================================================
+        let maxEntryPhotos = 1;
+        invZones.forEach(z => (z.plants || []).forEach(p => (p.entries || []).forEach(e => {
+            const cnt = ensurePhotosArr(e).filter(pid => !!getPhotoUrl(pid)).length;
+            if (cnt > maxEntryPhotos) maxEntryPhotos = cnt;
+        })));
+
+        const baseDetCols = 10;
+        const detColsCount = baseDetCols + maxEntryPhotos;
+        const entWs = wb.addWorksheet('التفاصيل الكاملة والصور', {
+            views: [{ rightToLeft: true, state: 'frozen', ySplit: 2 }]
+        });
+        const stopInfo = site.stopMarker ? ` | علامة التوقف: ${site.stopMarker}` : '';
+        const detTitleRow = entWs.addRow([`سجل الجرد التفصيلي والصور والملاحظات | ${site.name} | ${state.activeDate}${stopInfo}`]);
+        entWs.mergeCells(1, 1, 1, detColsCount);
+        detTitleRow.height = 28;
+        detTitleRow.getCell(1).font = { bold: true, size: 13, color: { argb: 'FFFFFFFF' } };
+        detTitleRow.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F766E' } };
+        detTitleRow.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+
+        const photoCols = Array.from({ length: maxEntryPhotos }, (_, k) => maxEntryPhotos === 1 ? 'الصورة' : `صورة ${k + 1}`);
+        const detHeaders = [
+            'المنطقة', 'النبات / الصنف', 'الاسم العلمي', 'التسلسل', 'التاريخ',
+            'الحالة الصحية', `الطول (${unit})`, 'ملاحظة القيد', 'ملاحظة الصنف', 'علامة التوقف',
+            ...photoCols
+        ];
+        const detHdrRow = entWs.addRow(detHeaders);
+        detHdrRow.height = 24;
+        detHdrRow.font = { bold: true, size: 11, color: { argb: 'FF0F172A' } };
+        for (let c = 1; c <= detColsCount; c++) {
+            const cell = detHdrRow.getCell(c);
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFCCFBF1' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            cell.border = thinBorder;
+        }
+
+        const detWidths = [16, 22, 22, 11, 13, 17, 13, 26, 26, 16];
+        entWs.columns.forEach((col, i) => {
+            col.width = i < detWidths.length ? detWidths[i] : 22;
+        });
+
+        let rIdx = 3;
+        let entriesExported = 0;
+        let photosEmbedded = 0;
+
+        invZones.forEach(z => {
+            (z.plants || []).forEach(p => {
+                const sciName = (state.company.speciesDict && state.company.speciesDict[p.name]) || '';
+                const entries = Array.isArray(p.entries) ? p.entries : [];
+                const tot = Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0);
+
+                if (entries.length > 0) {
+                    entries.forEach((e, i) => {
+                        entriesExported++;
+                        const cObj = HEALTH_CONDITIONS.find(c => c.id === e.condId);
+                        const emptyImgCells = Array.from({ length: maxEntryPhotos }, () => '');
+                        const hVal = (e.height !== null && e.height !== undefined && e.height !== '') ? `${e.height} ${unit}` : '';
+                        const rowObj = entWs.addRow([
+                            z.name, p.name, sciName, `#${i + 1}`, e.date || '',
+                            cObj ? cObj.name : '', hVal, e.note || '', p.note || '', site.stopMarker || '',
+                            ...emptyImgCells
+                        ]);
+                        const validUrls = ensurePhotosArr(e).map(pid => getPhotoUrl(pid)).filter(Boolean);
+                        const longestNote = Math.max(String(e.note || '').length, String(p.note || '').length);
+                        const textH = longestNote > 40 ? Math.min(84, 24 + Math.ceil(longestNote / 24) * 14) : 24;
+                        rowObj.height = validUrls.length > 0 ? Math.max(92, textH) : textH;
+
+                        for (let c = 1; c <= detColsCount; c++) {
+                            const cell = rowObj.getCell(c);
+                            cell.alignment = {
+                                horizontal: (c === 4 || c === 5 || c === 6 || c === 7 || c > baseDetCols) ? 'center' : 'right',
+                                vertical: 'middle',
+                                wrapText: true
+                            };
+                            if (c === 6 && cObj && cObj.color) {
+                                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + cObj.color.replace('#', '').toUpperCase() } };
+                                cell.font = { bold: true };
+                            }
+                        }
+                        applyRowBorders(rowObj, detColsCount);
+
+                        validUrls.forEach((dataUrl, pK) => {
+                            try {
+                                const imgId = wb.addImage({ base64: dataUrl, extension: detectImgExt(dataUrl) });
+                                entWs.addImage(imgId, {
+                                    tl: { col: baseDetCols + pK + 0.08, row: rIdx - 1 + 0.08 },
+                                    ext: { width: 125, height: 85 }
+                                });
+                                photosEmbedded++;
+                            } catch (imgErr) {
+                                console.warn('Skipped invalid inventory photo:', imgErr);
+                            }
+                        });
+                        rIdx++;
+                    });
+                } else if (tot > 0 || (p.note && p.note.trim())) {
+                    // Fallback row for legacy counted plants or plant notes that have no individual entries
+                    entriesExported++;
+                    const condSummary = HEALTH_CONDITIONS
+                        .filter(c => (p.counts && p.counts[c.id]) > 0)
+                        .map(c => `${c.name}: ${p.counts[c.id]}`).join(' | ');
+                    const emptyImgCells = Array.from({ length: maxEntryPhotos }, () => '');
+                    const rowObj = entWs.addRow([
+                        z.name, p.name, sciName, `ملخص (${tot})`, state.activeDate,
+                        condSummary || '—', '', '', p.note || '', site.stopMarker || '',
+                        ...emptyImgCells
+                    ]);
+                    rowObj.height = 26;
+                    for (let c = 1; c <= detColsCount; c++) {
+                        const cell = rowObj.getCell(c);
+                        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFBEB' } };
+                        cell.alignment = { horizontal: (c === 4 || c === 5) ? 'center' : 'right', vertical: 'middle', wrapText: true };
+                    }
+                    applyRowBorders(rowObj, detColsCount);
+                    rIdx++;
+                }
             });
         });
-    });
 
-    const outBuffer = await wb.xlsx.writeBuffer();
-    const blob = new Blob([outBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        entWs.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2, column: baseDetCols } };
+
+        const outBuffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([outBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const fileName = `TFF_Inventory_${site.id}_${state.activeDate}.xlsx`;
+        window._lastExportedInvExcel = {
+            blob,
+            fileName,
+            stats: { zonesExported, speciesRowsCount, gTot, entriesExported, photosEmbedded }
+        };
+
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = fileName;
+        a.click();
+        setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch {} }, 8000);
+
+        showToast(`✅ تم تجهيز إكسيل الجرد المستقل (شيتان — ${gTot} نبات و${photosEmbedded} صورة)!`);
+        openInvExportReceiptModal();
+    } catch (err) {
+        console.error(err);
+        showToast('⚠️ تعذر تصدير إكسيل الجرد: ' + err.message);
+    }
+}
+
+function openInvExportReceiptModal() {
+    const res = window._lastExportedInvExcel;
+    if (!res) return;
+    const st = res.stats;
+    openModal(`
+        <h3 class="card-title">🌿 تم تجهيز إكسيل الجرد المستقل</h3>
+        <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px;line-height:1.6;">
+            <div style="font-weight:bold;color:#166534;direction:ltr;text-align:center;margin-bottom:6px;background:white;padding:5px;border-radius:6px;border:1px solid #bbf7d0;">📄 ${esc(res.fileName)}</div>
+            <div style="font-size:11.5px;color:#0f766e;margin-bottom:6px;text-align:center;">يحتوي على ورقتين مستقلتين عن الـ DFL: <b>ملخص الأعداد</b> + <b>التفاصيل الكاملة والصور</b></div>
+            <div class="grid-2" style="gap:4px;font-size:11.5px;">
+                <div>📍 المناطق: <b>${st.zonesExported}</b></div>
+                <div>🌱 الأصناف: <b>${st.speciesRowsCount}</b></div>
+                <div>🔢 إجمالي العدد: <b>${st.gTot}</b></div>
+                <div>📜 القيود التفصيلية: <b>${st.entriesExported}</b></div>
+                <div>📸 الصور المدمجة: <b>${st.photosEmbedded}</b></div>
+            </div>
+        </div>
+        <button class="btn btn-green btn-full" style="padding:12px;margin-bottom:7px;" onclick="shareLastExportedInvExcel()">📤 مشاركة / حفظ بالملفات (iPhone / واتساب)</button>
+        <button class="btn btn-blue btn-full" style="padding:10px;margin-bottom:7px;" onclick="redownloadLastExportedInvExcel()">📥 إعادة تنزيل الملف (Android / PC)</button>
+        <button class="btn btn-outline btn-full" style="margin-bottom:0;" onclick="closeModal()">إغلاق</button>
+    `);
+}
+
+function redownloadLastExportedInvExcel() {
+    const res = window._lastExportedInvExcel;
+    if (!res) return;
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `TFF_Inventory_${site.id}_${state.activeDate}.xlsx`;
+    a.href = URL.createObjectURL(res.blob);
+    a.download = res.fileName;
     a.click();
-    showToast(`✅ تم تنزيل إكسيل الجرد بالصور!`);
+    setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch {} }, 8000);
+    showToast('📥 جاري إعادة تنزيل إكسيل الجرد...');
+}
+
+async function shareLastExportedInvExcel() {
+    const res = window._lastExportedInvExcel;
+    if (!res) return;
+    try {
+        const fileObj = new File([res.blob], res.fileName, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        if (navigator.canShare && navigator.share && navigator.canShare({ files: [fileObj] })) {
+            await navigator.share({ files: [fileObj], title: res.fileName, text: `إكسيل جرد النباتات المستقل (${state.activeDate})` });
+            showToast('✅ تمت المشاركة / الحفظ بنجاح!');
+            return;
+        }
+    } catch (err) {
+        if (err && err.name === 'AbortError') return;
+    }
+    redownloadLastExportedInvExcel();
 }
 
 /* ================= TAB 5: Issues, IR, SDL, OAR & Precision Gemini Export ================= */
@@ -15017,34 +15281,8 @@ function collectTodayPhotos(targetDate = state.activeDate) {
         meterPhotoLinks.push(r.linksArr);
     });
 
+    // V20.0: Plant inventory is exported via its own standalone 2-sheet Excel and never injected into DFL
     const sickPlants = [];
-    site.inventory.forEach(z => z.plants.forEach(p => {
-        const todayEntries = (p.entries || []).filter(e => e.date === targetDate);
-        const aff = todayEntries.filter(e => e.condId !== 'c1');
-        if (aff.length > 0) {
-            const condCounts = {};
-            let worstDfl = 'متوسط';
-            aff.forEach(e => {
-                const cObj = HEALTH_CONDITIONS.find(c => c.id === e.condId);
-                const cLbl = cObj ? cObj.name : 'متضرر';
-                condCounts[cLbl] = (condCounts[cLbl] || 0) + 1;
-                if (cObj && cObj.dfl === 'سيء') worstDfl = 'سيء';
-            });
-            const signsSummary = Object.entries(condCounts).map(([k, v]) => `${k} (${v})`).join(' + ');
-            const allEntPhotos = [];
-            todayEntries.forEach(e => ensurePhotosArr(e).forEach(u => allEntPhotos.push(u)));
-            const r = regArr(allEntPhotos, 'Section 6 - Plants Health', `${p.name} (${z.name})`);
-            sickPlants.push({
-                plantName: p.name,
-                scientificName: state.company.speciesDict[p.name] || '',
-                healthStatusDFL: worstDfl,
-                visibleSigns: `${signsSummary}${p.note ? ' - ' + p.note : ''}`,
-                zone: z.name,
-                imageRef: r.refStr,
-                driveLinks: r.linksArr
-            });
-        }
-    }));
 
     const activeIssues = site.issues.filter(i => i.status === 'Open' || i.date === targetDate);
     const issuePhotoRefs = [];
@@ -16701,7 +16939,7 @@ function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
 async function downloadCompressedBackupWithPhotos() {
     showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
     const cloneState = JSON.parse(JSON.stringify(state));
-    cloneState.schemaVersion = 'V19.9';
+    cloneState.schemaVersion = 'V20.0';
     cloneState.exportScope = 'full_with_photos';
     const compressArr = async arr => {
         if (!Array.isArray(arr) || !arr.length) return [];
@@ -18938,7 +19176,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             navigator.serviceWorker.register('./sw.js').then(reg => {
                 reg.update().catch(() => {});
                 const pill = document.getElementById('savePill');
-                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V19.9 أوفلاين';
+                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V20.0 أوفلاين';
             }).catch(() => {});
         }
     } catch (e) {}
@@ -18955,7 +19193,7 @@ function openHeaderMoreMenuModal() {
     const mode = (state.company && state.company.themeMode) || 'light';
     const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
     openModal(`
-        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V19.9)</h3>
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V20.0)</h3>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
