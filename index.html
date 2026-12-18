@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V20.1</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V20.3</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,7 +21,6 @@
         }
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif; }
         body { background: var(--bg); margin: 0; padding: 0 0 88px 0; color: var(--text); overflow-x: hidden; }
-        body.alpha-pad { padding-left: 30px; }
 
         /* Header */
         .app-header { background: linear-gradient(135deg, #15803d, #166534); color: white; padding: 10px 12px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 3px 10px rgba(0,0,0,0.16); }
@@ -202,7 +201,7 @@
         .live-timer-pill.is-paused { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
         .live-progress-wrap { width: 100%; height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 5px 0; }
         .live-progress-bar { height: 100%; background: #16a34a; transition: width 0.6s linear, background-color 0.3s; }
-        .mini-timer-bar { background: linear-gradient(135deg, #0369a1, #0284c7); color: white; padding: 6px 12px; font-size: 11.5px; font-weight: bold; display: none; justify-content: space-between; align-items: center; gap: 6px; position: sticky; top: 76px; z-index: 945; box-shadow: 0 3px 8px rgba(2,132,199,0.28); }
+        .mini-timer-bar { background: linear-gradient(135deg, #0369a1, #0284c7); color: white; padding: 6px 12px; font-size: 11.5px; font-weight: bold; display: none; justify-content: space-between; align-items: center; gap: 6px; position: sticky; top: var(--hdr-only-h, 76px); z-index: 945; box-shadow: 0 3px 8px rgba(2,132,199,0.28); }
         .mini-timer-bar.show { display: flex; }
 
         .radar-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 9px; margin-bottom: 10px; }
@@ -268,8 +267,9 @@
         .gauge-box.low { background: #fef2f2; border-color: #ef4444; }
         .irrigated-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 9px; padding: 9px; margin-bottom: 8px; }
 
-        /* Inventory (V20.1 Upgraded Ergonomic UI) */
-        .inv-filter-bar { display: flex; gap: 4px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 4px; }
+        /* Inventory (V20.2 Full-Width Edge Scrubber, Health Bar & Zone Overview) */
+        .inv-filter-bar { display: flex; gap: 5px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 4px; align-items: center; -webkit-overflow-scrolling: touch; }
+        .inv-filter-bar .chip { white-space: nowrap; flex-shrink: 0; margin: 0; padding: 6px 11px; font-size: 12px; }
         .inv-sticky-bar {
             position: sticky; top: var(--header-h, 84px); z-index: 90;
             background: rgba(240, 244, 248, 0.96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
@@ -284,18 +284,23 @@
             font-weight: bold; font-size: 13px;
         }
         .alpha-bar {
-            position: fixed; left: 3px; top: 56%; transform: translateY(-50%); z-index: 950;
-            background: rgba(255,255,255,0.94); border: 1px solid var(--border); border-radius: 14px;
-            padding: 5px 2px; display: flex; flex-direction: column; align-items: center; gap: 1px;
+            position: fixed; left: 1px; top: 56%; transform: translateY(-50%); z-index: 950;
+            background: transparent; border: 1px solid transparent; border-radius: 14px;
+            padding: 4px 1px; display: flex; flex-direction: column; align-items: center; gap: 0px;
             touch-action: none; user-select: none; -webkit-user-select: none;
-            max-height: 64vh; overflow: hidden; box-shadow: 0 3px 10px rgba(15,23,42,0.12);
+            max-height: 64vh; overflow: hidden; transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+        }
+        .alpha-bar.is-scrubbing {
+            background: rgba(255,255,255,0.92); border-color: var(--border);
+            box-shadow: 0 3px 12px rgba(15,23,42,0.16);
         }
         .alpha-ch {
-            width: 24px; min-height: 20px; font-size: 11px; font-weight: 800; color: #1d4ed8;
+            width: 20px; min-height: 18px; font-size: 10.5px; font-weight: 800; color: rgba(29, 78, 216, 0.85);
             display: flex; align-items: center; justify-content: center; cursor: pointer;
             border-radius: 8px; transition: background 0.1s, transform 0.1s;
+            text-shadow: 0 0 3px rgba(255,255,255,0.95);
         }
-        .alpha-ch.scrub-active { background: var(--blue); color: #ffffff !important; transform: scale(1.18); }
+        .alpha-ch.scrub-active { background: var(--blue); color: #ffffff !important; transform: scale(1.2); text-shadow: none; }
         .alpha-bubble {
             position: fixed; left: 50%; top: 44%; transform: translate(-50%, -50%) scale(0.85);
             width: 68px; height: 68px; border-radius: 50%; background: rgba(15, 23, 42, 0.9);
@@ -305,8 +310,14 @@
             box-shadow: 0 8px 24px rgba(15,23,42,0.35); border: 2px solid #38bdf8;
         }
         .alpha-bubble.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-        body.alpha-pad { padding-left: 34px; }
-        body.alpha-pad .scroll-top-fab { left: 36px; }
+        body.alpha-pad #invPlantsListHost { padding-left: 16px; }
+        body.alpha-pad .scroll-top-fab { left: 24px; }
+        .inv-health-bar { display: flex; height: 7px; border-radius: 99px; overflow: hidden; background: #e2e8f0; margin-top: 6px; width: 100%; }
+        .inv-hb-ok { background: #22c55e; transition: width 0.25s; }
+        .inv-hb-warn { background: #f59e0b; transition: width 0.25s; }
+        .inv-hb-dead { background: #64748b; transition: width 0.25s; }
+        .inv-health-stats { display: flex; gap: 8px; flex-wrap: wrap; font-size: 10.5px; font-weight: bold; margin-top: 4px; color: var(--muted); }
+        .inv-zone-overview { background: white; border: 1px solid var(--border); border-right: 4px solid #0f766e; border-radius: 11px; padding: 9px 10px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(15,23,42,0.04); }
         .plant-box { background: white; border: 1px solid var(--border); border-radius: 11px; padding: 10px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(15,23,42,0.04); }
         .plant-box.is-stop-marked { border-color: #f87171; border-right: 4px solid var(--red); }
         .plant-box.is-compact { padding: 8px 10px; cursor: pointer; }
@@ -330,6 +341,32 @@
         .inv-mini-badges { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
         .inv-mini-badge { font-size: 10px; font-weight: bold; padding: 1px 6px; border-radius: 99px; color: #0f172a; border: 1px solid rgba(0,0,0,0.1); }
         .stop-btn-active { background: #fee2e2 !important; color: #dc2626 !important; border-color: #fca5a5 !important; }
+
+        /* V20.3: Site Survey Studio (Engineering Measurements & AutoCAD Prep) */
+        .inv-mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: #e2e8f0; padding: 3px; border-radius: 10px; margin-bottom: 10px; }
+        .inv-mode-tab { border: none; background: transparent; color: #475569; font-weight: 800; font-size: 12.5px; padding: 7px 6px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: all 0.15s; }
+        .inv-mode-tab.active { background: white; color: var(--primary-dark); box-shadow: 0 2px 6px rgba(15,23,42,0.1); }
+        .inv-mode-tab.active.is-survey { color: #0f766e; }
+        .sv-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 11px; margin-bottom: 10px; box-shadow: 0 1px 5px rgba(15,23,42,0.05); }
+        .sv-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+        .sv-kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px 5px; text-align: center; }
+        .sv-kpi b { display: block; font-size: 14px; color: #0f766e; direction: ltr; }
+        .sv-kpi span { font-size: 10px; color: var(--muted); font-weight: bold; }
+        .sv-sec-card { background: white; border: 1px solid var(--border); border-right: 4px solid #0284c7; border-radius: 11px; padding: 10px; margin-bottom: 10px; }
+        .sv-sec-card.is-nonsoft { border-right-color: #d97706; background: #fffdf7; }
+        .sv-el-row { background: #f8fafc; border: 1px solid #e2e8f0; border-right: 3px solid #7c3aed; border-radius: 8px; padding: 8px; margin-top: 7px; }
+        .sv-el-row.is-drain { border-right-color: #2563eb; }
+        .sv-el-row.is-struct { border-right-color: #0891b2; }
+        .sv-el-row.is-irr { border-right-color: #16a34a; }
+        .sv-el-row.is-util { border-right-color: #d97706; }
+        .sv-ch-pill { display: inline-block; background: #0f172a; color: #fde047; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; direction: ltr; font-family: monospace; }
+        .sv-layer-pill { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 6px; direction: ltr; font-family: monospace; }
+        .sv-warn-box { background: #fffbeb; border: 1px solid #fcd34d; border-right: 4px solid #d97706; border-radius: 9px; padding: 8px 10px; margin-bottom: 10px; font-size: 11.5px; color: #92400e; }
+        .sv-ok-box { background: #f0fdf4; border: 1px solid #86efac; border-right: 4px solid #16a34a; border-radius: 9px; padding: 7px 10px; margin-bottom: 10px; font-size: 11.5px; color: #166534; font-weight: bold; }
+        .sv-unit-toggle { display: inline-flex; background: #e2e8f0; padding: 2px; border-radius: 7px; gap: 2px; }
+        .sv-unit-btn { border: none; background: transparent; padding: 3px 9px; border-radius: 5px; font-size: 11px; font-weight: 800; color: #475569; cursor: pointer; }
+        .sv-unit-btn.active { background: #0f766e; color: white; }
+        .sv-compass-dial { display: inline-flex; align-items: center; gap: 6px; background: #0f172a; color: #38bdf8; padding: 5px 10px; border-radius: 99px; font-size: 12px; font-weight: 800; direction: ltr; }
 
         /* Floating Scroll-to-Top Button */
         .scroll-top-fab {
@@ -425,14 +462,27 @@
         body.dark-mode .att-pill.st-absent { background: #450a0a; color: #fca5a5; border-color: #dc2626; }
         body.dark-mode .inv-sticky-bar { background: rgba(17,24,39,0.95); border-color: #334155; }
         body.dark-mode .inv-zone-select { background: #0f172a; color: #f1f5f9; border-color: #38bdf8; }
-        body.dark-mode .alpha-bar { background: rgba(17,24,39,0.95); border-color: #334155; }
-        body.dark-mode .alpha-ch { color: #38bdf8; }
+        body.dark-mode .alpha-bar { background: transparent; border-color: transparent; }
+        body.dark-mode .alpha-bar.is-scrubbing { background: rgba(17,24,39,0.94); border-color: #334155; }
+        body.dark-mode .alpha-ch { color: #38bdf8; text-shadow: 0 0 3px rgba(9,14,26,0.95); }
+        body.dark-mode .inv-zone-overview { background: #111827 !important; border-color: #263248 !important; border-right-color: #14b8a6 !important; }
+        body.dark-mode .inv-health-bar { background: #1e293b; }
         body.dark-mode .cond-box { background: #172033; border-color: #2d3c56; color: #f1f5f9; }
         body.dark-mode .cond-box.is-active-cond { background: #0c2238; border-color: #38bdf8; }
         body.dark-mode .cnt-row { background: #0f172a; border-color: #334155; }
         body.dark-mode .cnt-btn { background: #1e293b; color: #f1f5f9; }
         body.dark-mode .cnt-btn.plus-btn { background: #064e3b; color: #86efac; }
         body.dark-mode .quick-entry-bar { background: #0c2238 !important; border-color: #0284c7 !important; }
+        body.dark-mode .inv-mode-tabs { background: #1e293b; }
+        body.dark-mode .inv-mode-tab { color: #94a3b8; }
+        body.dark-mode .inv-mode-tab.active { background: #0f172a; color: #4ade80; }
+        body.dark-mode .inv-mode-tab.active.is-survey { color: #2dd4bf; }
+        body.dark-mode .sv-card, body.dark-mode .sv-sec-card { background: #111827 !important; border-color: #263248 !important; color: #f1f5f9 !important; }
+        body.dark-mode .sv-kpi, body.dark-mode .sv-el-row { background: #172033 !important; border-color: #2d3c56 !important; color: #e2e8f0 !important; }
+        body.dark-mode .sv-kpi b { color: #2dd4bf; }
+        body.dark-mode .sv-layer-pill { background: #0c2238; color: #7dd3fc; }
+        body.dark-mode .sv-unit-toggle { background: #0f172a; }
+        body.dark-mode .sv-unit-btn { color: #94a3b8; }
         body.dark-mode [style*="background:white"], body.dark-mode [style*="background:#fff"],
         body.dark-mode [style*="background:#f8fafc"], body.dark-mode [style*="background:#f1f5f9"] {
             background: #172033 !important; color: #e2e8f0 !important; border-color: #334155 !important;
@@ -504,7 +554,7 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
                 <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
-                <span id="savePill" class="save-pill" style="display:none;">✓ V20.1</span>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V20.3</span>
             </div>
         </div>
         <div class="header-row2">
@@ -976,6 +1026,7 @@ let tempModalPhotos = [];
 let invFilterState = 'all';
 let invSearchQuery = '';
 let invCompactMode = false;
+let invZoneSubView = 'plants'; // 'plants' | 'survey'
 let _expandedInvPlants = new Set();
 let _navTabStack = [];
 let _lastBackPressTs = 0;
@@ -2677,7 +2728,7 @@ function migrateInlinePhotosInState() {
             }
         };
         (s.issues || []).forEach(iss => remapEverywhere(iss.photos));
-        (s.inventory || []).forEach(z => (z.plants || []).forEach(p => (p.entries || []).forEach(e => remapEverywhere(e.photos))));
+        (s.inventory || []).forEach(z => { remapEverywhere(z.photos); (z.plants || []).forEach(p => (p.entries || []).forEach(e => remapEverywhere(e.photos))); if (z.survey) { (z.survey.sections || []).forEach(sec => { remapEverywhere(sec.photos); (sec.elements || []).forEach(el => remapEverywhere(el.photos)); }); } });
         allLogs.forEach(dl => {
             const lMap = dl.photoLinks || null;
             (dl.tasks || []).forEach(t => convArr(t.photos, lMap));
@@ -4598,6 +4649,10 @@ function normalizeState() {
         if (!Array.isArray(s.gauges)) s.gauges = [];
         if (!s.plan || typeof s.plan !== 'object') s.plan = {};
         if (!Array.isArray(s.inventory)) s.inventory = [];
+        if (!s.cadDefaults || typeof s.cadDefaults !== 'object') {
+            s.cadDefaults = { curbWidthM: 0.15, sidewalkWidthM: 1.10, wallThickM: 0.22 };
+        }
+        if (!Array.isArray(s.customSurveyElements)) s.customSurveyElements = [];
         if (!Array.isArray(s.issues)) s.issues = [];
         if (!Array.isArray(s.workerPayments)) s.workerPayments = [];
         if (!s.logs || typeof s.logs !== 'object') s.logs = {};
@@ -4608,6 +4663,18 @@ function normalizeState() {
         // V18.1: Backwards-compatibility normalizer for logs imported from older versions (V8..V17.2)
         s.issues.forEach(iss => ensurePhotosArr(iss));
         s.inventory.forEach(z => {
+            if (typeof z.note !== 'string') z.note = '';
+            ensurePhotosArr(z);
+            if (z.survey && typeof z.survey === 'object') {
+                if (!Array.isArray(z.survey.sections)) z.survey.sections = [];
+                if (!Array.isArray(z.survey.polygonSides)) z.survey.polygonSides = [];
+                if (!Array.isArray(z.survey.polygonDiagonals)) z.survey.polygonDiagonals = [];
+                z.survey.sections.forEach(sec => {
+                    ensurePhotosArr(sec);
+                    if (!Array.isArray(sec.elements)) sec.elements = [];
+                    sec.elements.forEach(el => ensurePhotosArr(el));
+                });
+            }
             if (!Array.isArray(z.plants)) z.plants = [];
             z.plants.forEach(p => {
                 if (!p.counts || typeof p.counts !== 'object') p.counts = { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0 };
@@ -4726,14 +4793,14 @@ function saveState(immediate = false) {
     try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (lsErr) { if (!db) showToast(uiTr('⚠️ مساحة المتصفح ممتلئة — احفظ نسخة احتياطية ونظّف الصور القديمة!', '⚠️ Storage full — export backup & purge old photos!')); }
     const flushIdb = () => {
         if (!db) {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.1'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.3'; }
             return;
         }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(state, 'root');
-            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.1'; } };
+            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.3'; } };
         } catch {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.1'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.3'; }
         }
     };
     clearTimeout(saveTimer);
@@ -6021,6 +6088,7 @@ function updateStickyMiniTimerBar(log, now = Date.now()) {
     if (!bar) return;
     if (state.activeTab === 'tasks') {
         bar.classList.remove('show');
+        syncHeaderHeightVar();
         return;
     }
     const running = (log.tasks || [])
@@ -6028,6 +6096,7 @@ function updateStickyMiniTimerBar(log, now = Date.now()) {
         .filter(x => x.t.status && x.t.status.includes('Progress') && !x.t.stoppedForToday && !x.t.fixedEndTime);
     if (!running.length) {
         bar.classList.remove('show');
+        syncHeaderHeightVar();
         return;
     }
     const safePos = _miniTimerFocusOffset % running.length;
@@ -6057,6 +6126,7 @@ function updateStickyMiniTimerBar(log, now = Date.now()) {
         </div>
     `;
     bar.classList.add('show');
+    syncHeaderHeightVar();
 }
 
 function updateLiveTimersDomOnly() {
@@ -12449,9 +12519,15 @@ function setInvFilter(val) {
 
 function syncHeaderHeightVar() {
     const hdr = document.querySelector('.app-header');
-    if (hdr) {
-        document.documentElement.style.setProperty('--header-h', (hdr.offsetHeight + 4) + 'px');
-    }
+    if (!hdr) return;
+    const hdrH = hdr.offsetHeight || 76;
+    document.documentElement.style.setProperty('--hdr-only-h', hdrH + 'px');
+    let totalTop = hdrH;
+    const mini = document.getElementById('stickyMiniTimerBar');
+    if (mini && mini.classList.contains('show') && mini.offsetHeight > 0) totalTop += mini.offsetHeight;
+    const alrt = document.getElementById('timerAlertBar');
+    if (alrt && alrt.classList.contains('show') && alrt.offsetHeight > 0) totalTop += alrt.offsetHeight;
+    document.documentElement.style.setProperty('--header-h', (totalTop + 4) + 'px');
 }
 
 function normalizeArabicAlpha(name) {
@@ -12624,6 +12700,48 @@ function buildInvPlantCardsHtml(site, zone) {
     }).join('');
 }
 
+function computeZoneHealthStats(z) {
+    let total = 0, healthy = 0, stressed = 0, dead = 0;
+    (z && z.plants || []).forEach(p => {
+        const c = p.counts || {};
+        const h = c.c1 || 0;
+        const d = c.c3 || 0;
+        const st = (c.c2 || 0) + (c.c4 || 0) + (c.c5 || 0) + (c.c6 || 0);
+        healthy += h;
+        dead += d;
+        stressed += st;
+        total += (h + d + st);
+    });
+    if (total === 0) return { total: 0, healthy: 0, stressed: 0, dead: 0, okPct: 0, warnPct: 0, deadPct: 0 };
+    const okPct = Math.round((healthy / total) * 100);
+    const deadPct = Math.round((dead / total) * 100);
+    const warnPct = Math.max(0, 100 - okPct - deadPct);
+    return { total, healthy, stressed, dead, okPct, warnPct, deadPct };
+}
+
+function buildZoneHealthBarHtml(z) {
+    const hs = computeZoneHealthStats(z);
+    if (hs.total === 0) return '';
+    return `
+        <div class="inv-health-bar" title="نسبة السلامة والهلاك">
+            ${hs.healthy > 0 ? `<div class="inv-hb-ok" style="width:${hs.okPct}%"></div>` : ''}
+            ${hs.stressed > 0 ? `<div class="inv-hb-warn" style="width:${hs.warnPct}%"></div>` : ''}
+            ${hs.dead > 0 ? `<div class="inv-hb-dead" style="width:${hs.deadPct}%"></div>` : ''}
+        </div>
+        <div class="inv-health-stats">
+            <span style="color:#16a34a;">🟢 سليم ${hs.okPct}% (${hs.healthy})</span>
+            ${hs.stressed > 0 ? `<span style="color:#d97706;">🟡 متضرر ${hs.warnPct}% (${hs.stressed})</span>` : ''}
+            ${hs.dead > 0 ? `<span style="color:#475569;">⚫ هالك ${hs.deadPct}% (${hs.dead})</span>` : ''}
+        </div>`;
+}
+
+function updateInvZoneNote(zoneId, val) {
+    const z = (getSite().inventory || []).find(x => x.id === zoneId);
+    if (!z) return;
+    z.note = String(val || '').trim();
+    saveState();
+}
+
 function renderInventoryPlantsOnly() {
     const site = getSite();
     const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
@@ -12633,6 +12751,8 @@ function renderInventoryPlantsOnly() {
         return;
     }
     listHost.innerHTML = buildInvPlantCardsHtml(site, zone);
+    const zhHost = document.getElementById('zoneOverviewHealthHost');
+    if (zhHost) zhHost.innerHTML = buildZoneHealthBarHtml(zone);
 }
 
 function renderInventory(site) {
@@ -12658,10 +12778,26 @@ function renderInventory(site) {
                 site.inventory.map(z => {
                     const tot = z.plants.reduce((s, p) => s + Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0), 0);
                     const hasStop = site.stopMarkerRef && site.stopMarkerRef.zoneId === z.id;
+                    const zPhotosCnt = ensurePhotosArr(z).length;
+                    const svM = z.survey ? computeZoneSurveyMetrics(z) : null;
+                    const svBadge = svM && svM.grossAreaM2 > 0
+                        ? `<div style="font-size:11px;color:#0f766e;font-weight:bold;margin-top:2px;">📐 مسح هندسي: صافي ${svM.netAreaM2.toFixed(1)} م²${svM.totalLengthM > 0 ? ` | طول ${svM.totalLengthM.toFixed(1)} م` : ''}${svM.warnings.length ? ` | ⚠️ ${svM.warnings.length}` : ''}</div>`
+                        : '';
                     return `
-                    <div class="card" style="display:flex;justify-content:space-between;align-items:center;border-right:5px solid ${hasStop ? 'var(--red)' : 'var(--blue)'};cursor:pointer;" onclick="enterInvZone('${z.id}')">
-                        <div><b style="font-size:16px;">${hasStop ? '🎀 ' : '📍 '}${esc(z.name)}</b><div style="font-size:12px;color:var(--muted);">الأصناف: ${z.plants.length} | الإجمالي: ${tot}</div></div>
-                        <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="event.stopPropagation();deleteInvZone('${z.id}')">حذف</button>
+                    <div class="card" style="border-right:5px solid ${hasStop ? 'var(--red)' : 'var(--blue)'};cursor:pointer;padding:11px 12px;" onclick="enterInvZone('${z.id}')">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                            <div style="flex:1;min-width:0;">
+                                <b style="font-size:15.5px;">${hasStop ? '🎀 ' : '📍 '}${esc(z.name)}</b>
+                                <div style="font-size:12px;color:var(--muted);">الأصناف: ${z.plants.length} | الإجمالي: ${tot}${zPhotosCnt ? ` | 🖼️ ${zPhotosCnt}` : ''}</div>
+                                ${svBadge}
+                                ${z.note ? `<div style="font-size:11px;color:#0f766e;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📝 ${esc(z.note)}</div>` : ''}
+                            </div>
+                            <div style="display:flex;gap:4px;flex-shrink:0;">
+                                <button class="btn btn-outline btn-sm" style="color:#0f766e;border-color:#99f6e4;" title="استوديو المسح الهندسي والـ CAD" onclick="event.stopPropagation();enterInvZoneSurvey('${z.id}')">📐 CAD</button>
+                                <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="event.stopPropagation();deleteInvZone('${z.id}')">حذف</button>
+                            </div>
+                        </div>
+                        ${buildZoneHealthBarHtml(z)}
                     </div>`;
                 }).join('')}
             </div>`;
@@ -12670,6 +12806,40 @@ function renderInventory(site) {
 
     const zone = site.inventory.find(z => z.id === activeInvZoneId);
     if (!zone) { activeInvZoneId = null; renderInventory(site); return; }
+
+    const isSurveyMode = invZoneSubView === 'survey';
+    const svSecCount = zone.survey && Array.isArray(zone.survey.sections) ? zone.survey.sections.length : 0;
+
+    if (isSurveyMode) {
+        if (alphaBox) alphaBox.innerHTML = '';
+        document.body.classList.remove('alpha-pad');
+    }
+
+    const modeTabsHtml = `
+        <div class="inv-mode-tabs">
+            <button type="button" class="inv-mode-tab ${!isSurveyMode ? 'active' : ''}" onclick="setInvZoneSubView('plants')">🌿 جرد النباتات (${zone.plants.length})</button>
+            <button type="button" class="inv-mode-tab is-survey ${isSurveyMode ? 'active' : ''}" onclick="setInvZoneSubView('survey')">📐 المسح الهندسي / CAD ${svSecCount ? `(${svSecCount})` : ''}</button>
+        </div>`;
+
+    if (isSurveyMode) {
+        invBox.innerHTML = `
+            <div class="inv-sticky-bar">
+                <div class="inv-sticky-row">
+                    <button class="btn btn-blue btn-sm" style="white-space:nowrap;" onclick="exitInvZone()">← المناطق</button>
+                    <select class="inv-zone-select" onchange="switchInvZoneDirect(this.value)" title="تبديل سريع بين المناطق">
+                        ${site.inventory.map(z => {
+                            const zTot = z.plants.reduce((s, p) => s + Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0), 0);
+                            return `<option value="${esc(z.id)}" ${z.id === zone.id ? 'selected' : ''}>📍 ${esc(z.name)} (${z.plants.length} صنف | ${zTot})</option>`;
+                        }).join('')}
+                    </select>
+                    <button class="btn btn-outline btn-sm" style="white-space:nowrap;" onclick="openSiteCadDefaultsModal()" title="إعدادات البردورة والجدار الافتراضية للموقع">⚙️ افتراضيات</button>
+                </div>
+            </div>
+            ${modeTabsHtml}
+            <div id="invSurveyStudioHost">${buildZoneSurveyStudioHtml(site, zone)}</div>
+        `;
+        return;
+    }
 
     invBox.innerHTML = `
         <div class="inv-sticky-bar">
@@ -12692,6 +12862,16 @@ function renderInventory(site) {
                 <button class="btn btn-outline btn-sm" onclick="copySpeciesFromZone()" title="نسخ أصناف من منطقة أخرى">📋</button>
                 <button class="btn btn-outline btn-sm" onclick="sortZonePlants()" title="ترتيب أبجدي">🔤</button>
             </div>
+        </div>
+        ${modeTabsHtml}
+        <div class="inv-zone-overview">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                <b style="font-size:12.5px;color:#0f766e;">🖼️ نظرة عامة وصور المنطقة (${ensurePhotosArr(zone).length})</b>
+                <button class="btn btn-blue btn-sm" onclick="openPhotoSourceChoice('inv_zone', '${zone.id}')">📸 +صورة للمنطقة</button>
+            </div>
+            <input class="inp" style="margin:0;padding:6px 8px;font-size:12px;" value="${esc(zone.note || '')}" placeholder="ملاحظة عامة عن منطقة ${esc(zone.name)} (تظهر بأعلى الشيت التفصيلي)..." onchange="updateInvZoneNote('${zone.id}', this.value)">
+            ${ensurePhotosArr(zone).length > 0 ? `<div class="photo-strip" style="margin-top:6px;">${ensurePhotosArr(zone).map((u, pI) => `<div class="photo-item-wrap"><img src="${getPhotoUrl(u)}" class="photo-thumb" onclick="previewSinglePhoto('${u}')"><button class="photo-del-badge" onclick="removePhotoFromItem('inv_zone', '${zone.id}', ${pI})">✕</button></div>`).join('')}</div>` : ''}
+            <div id="zoneOverviewHealthHost">${buildZoneHealthBarHtml(zone)}</div>
         </div>
         <div id="invPlantsListHost">${buildInvPlantCardsHtml(site, zone)}</div>
         <button class="btn btn-blue btn-full" style="margin-top:4px;" onclick="openAddInvPlantModal()">+ إضافة نوع نبات جديد</button>
@@ -12762,6 +12942,7 @@ function bindAlphaScrubberEvents() {
     const endScrub = () => {
         _alphaScrubActive = false;
         lastJumpedCh = null;
+        bar.classList.remove('is-scrubbing');
         bar.querySelectorAll('.alpha-ch').forEach(x => x.classList.remove('scrub-active'));
         hideAlphaBubble();
     };
@@ -12770,6 +12951,7 @@ function bindAlphaScrubberEvents() {
         if (!ev.touches || !ev.touches.length) return;
         ev.preventDefault();
         _alphaScrubActive = true;
+        bar.classList.add('is-scrubbing');
         pickAtClientY(ev.touches[0].clientY, true);
     }, { passive: false });
 
@@ -12785,6 +12967,7 @@ function bindAlphaScrubberEvents() {
     bar.addEventListener('mousedown', ev => {
         ev.preventDefault();
         _alphaScrubActive = true;
+        bar.classList.add('is-scrubbing');
         pickAtClientY(ev.clientY, true);
         const onMove = mv => pickAtClientY(mv.clientY, true);
         const onUp = () => {
@@ -12923,9 +13106,10 @@ function jumpToStopMarker() {
 
 function scrollPlantCardIntoView(el, instant = false) {
     if (!el) return;
-    const hdrH = document.querySelector('.app-header')?.offsetHeight || 84;
+    syncHeaderHeightVar();
+    const topOff = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) || 84;
     const stkH = document.querySelector('.inv-sticky-bar')?.offsetHeight || 82;
-    const targetY = el.getBoundingClientRect().top + window.scrollY - hdrH - stkH - 12;
+    const targetY = el.getBoundingClientRect().top + window.scrollY - topOff - stkH - 10;
     window.scrollTo({ top: Math.max(0, targetY), behavior: instant ? 'auto' : 'smooth' });
 }
 
@@ -13212,8 +13396,10 @@ function confirmAddInvZone() {
     closeModal(); saveState(); renderAll();
 }
 function deleteInvZone(id) { if (confirm('حذف المنطقة؟')) { pushUndo('حذف منطقة جرد'); getSite().inventory = getSite().inventory.filter(z => z.id !== id); saveState(); renderInventory(getSite()); } }
-function enterInvZone(id) { activeInvZoneId = id; activeEntryPrompt = null; invSearchQuery = ''; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
-function exitInvZone() { activeInvZoneId = null; activeEntryPrompt = null; invSearchQuery = ''; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+function enterInvZone(id) { activeInvZoneId = id; invZoneSubView = 'plants'; activeEntryPrompt = null; invSearchQuery = ''; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+function enterInvZoneSurvey(id) { activeInvZoneId = id; invZoneSubView = 'survey'; activeEntryPrompt = null; invSearchQuery = ''; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+function setInvZoneSubView(mode) { invZoneSubView = (mode === 'survey') ? 'survey' : 'plants'; activeEntryPrompt = null; renderInventory(getSite()); window.scrollTo({ top: 0, behavior: 'auto' }); }
+function exitInvZone() { activeInvZoneId = null; invZoneSubView = 'plants'; activeEntryPrompt = null; invSearchQuery = ''; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
 function sortZonePlants() { const z = getSite().inventory.find(x => x.id === activeInvZoneId); if (z) { z.plants.sort((a, b) => a.name.localeCompare(b.name, 'ar')); saveState(); renderInventory(getSite()); showToast('🔤 تم الترتيب الأبجدي'); } }
 function jumpAlpha(ch, instant = false) {
     showAlphaBubble(ch);
@@ -13328,21 +13514,1554 @@ function setPlantEntryNote(pIdx, entryId, val) {
     saveState();
 }
 
-/* ================= V20.0: Standalone 2-Layer Inventory Excel Export (Counts-Only + Full Details & Photos) ================= */
-async function exportInventoryStandaloneExcel() {
-    if (typeof ExcelJS === 'undefined') { showToast('⚠️ مكتبة ExcelJS غير محملة'); return; }
+/* ==========================================================================
+   V20.3: SITE SURVEY STUDIO — PHASE 1 (Engineering Measurements & CAD Prep)
+   - Official Bilingual Engineering Nomenclature & AutoCAD DXF Layer Mapping
+   - Metric Canonical Storage (m) with Instant cm->m Input Converter
+   - Real-Time Chainage, Gross/Net Plantable Area & Geometry Validator
+   - Compass / Orientation Capture (Sensor + 8-Way Manual Fallback)
+   - Illustrated A4 PDF Survey Notebook + Precision AI CAD Brief Export
+   ========================================================================== */
+
+const SURVEY_SHAPE_TYPES = [
+    { id: 'strip',   ar: 'شريط مقسّم إلى سكتشنات (مثل C1 / C2)', en: 'Segmented Strip', icon: '📏' },
+    { id: 'island',  ar: 'جزيرة مفتوحة (محاطة ببردورة)',         en: 'Open Island',     icon: '🏝️' },
+    { id: 'l_shape', ar: 'منطقة بزاوية انعطاف (L / U)',          en: 'L / U-Shape',     icon: '📐' },
+    { id: 'polygon', ar: 'مضلع غير منتظم (أضلاع + أقطار تثليث)', en: 'Irregular Polygon', icon: '⬡' },
+    { id: 'circle',  ar: 'منطقة دائرية / دوار',                  en: 'Circular / Roundabout', icon: '⭕' }
+];
+
+const SURVEY_SECTION_KINDS = [
+    { id: 'softscape',  ar: 'حوض زراعة / مسطح أخضر',     en: 'Planting Bed / Softscape',    layer: 'TFF_SOFTSCAPE',     deduct: false },
+    { id: 'designated', ar: 'منطقة مخصصة / استراحة',      en: 'Designated Area / Rest Zone', layer: 'TFF_ZONES_SPECIAL', deduct: true  },
+    { id: 'landmark',   ar: 'لوحة تعريفية / معلم بارز',   en: 'Signboard / Landmark',        layer: 'TFF_LANDMARKS',     deduct: true  },
+    { id: 'structure',  ar: 'منطقة إنشائية / بلاطة كاملة', en: 'Structural / Hardscape Pad',  layer: 'TFF_STRUCTURES',    deduct: true  }
+];
+
+const SURVEY_ELEMENT_CATALOG = [
+    // Drainage & Utilities
+    { id: 'manhole_sub',    group: 'المرافق والتصريف',        ar: 'منهول تصريف فرعي / غرفة تفتيش', en: 'Sub Manhole / Inspection Chamber', layer: 'TFF_DRAINAGE',      prefix: 'MH',    css: 'is-drain',  defL: 0.48, defW: 0.48, deduct: true,  hasSubType: true },
+    { id: 'manhole_main',   group: 'المرافق والتصريف',        ar: 'منهول تصريف رئيسي',              en: 'Main Manhole / Chamber',           layer: 'TFF_DRAINAGE',      prefix: 'MH',    css: 'is-drain',  defL: 0.95, defW: 0.85, deduct: true,  hasSubType: true },
+    { id: 'storm_drain',    group: 'المرافق والتصريف',        ar: 'بالوعة تصريف أمطار',             en: 'Storm Drain / Catch Basin',        layer: 'TFF_DRAINAGE',      prefix: 'SD',    css: 'is-drain',  defL: 0.40, defW: 0.40, deduct: true,  hasSubType: false },
+    { id: 'light_pole',     group: 'المرافق والتصريف',        ar: 'عمود إنارة',                     en: 'Light Pole',                       layer: 'TFF_UTILITIES',     prefix: 'LP',    css: 'is-util',   defL: 0.35, defW: 0.35, deduct: true,  hasSubType: false },
+    { id: 'elec_panel',     group: 'المرافق والتصريف',        ar: 'لوحة / غرفة كهرباء',             en: 'Electrical Panel / Room',          layer: 'TFF_UTILITIES',     prefix: 'ELP',   css: 'is-util',   defL: 1.00, defW: 0.80, deduct: true,  hasSubType: false },
+    { id: 'water_tank',     group: 'المرافق والتصريف',        ar: 'خزان مياه',                      en: 'Water Tank',                       layer: 'TFF_UTILITIES',     prefix: 'WT',    css: 'is-util',   defL: 2.00, defW: 2.00, deduct: true,  hasSubType: false },
+    { id: 'pump_room',      group: 'المرافق والتصريف',        ar: 'غرفة مضخة',                      en: 'Pump Room',                        layer: 'TFF_UTILITIES',     prefix: 'PMP',   css: 'is-util',   defL: 2.50, defW: 2.00, deduct: true,  hasSubType: false },
+    // Structural & Hardscape
+    { id: 'concrete_slab',  group: 'العناصر الإنشائية والمعمارية', ar: 'بلاطة خرسانية',              en: 'Concrete Slab / Pad',              layer: 'TFF_STRUCTURES',    prefix: 'SLAB',  css: 'is-struct', defL: 4.00, defW: 2.00, deduct: true,  hasSubType: false },
+    { id: 'bridge_footing', group: 'العناصر الإنشائية والمعمارية', ar: 'ركيزة / قاعدة جسر أو مظلة',  en: 'Bridge Pier / Footing',            layer: 'TFF_STRUCTURES',    prefix: 'FTG',   css: 'is-struct', defL: 3.00, defW: 3.20, deduct: true,  hasSubType: false },
+    { id: 'signboard',      group: 'العناصر الإنشائية والمعمارية', ar: 'لوحة تعريفية / معلم بارز',   en: 'Signboard / Landmark',             layer: 'TFF_LANDMARKS',     prefix: 'SIGN',  css: 'is-struct', defL: 4.00, defW: 0.50, deduct: true,  hasSubType: false },
+    { id: 'designated_area',group: 'العناصر الإنشائية والمعمارية', ar: 'منطقة مخصصة / استراحة',      en: 'Designated Area / Smoking Zone',   layer: 'TFF_ZONES_SPECIAL', prefix: 'DES',   css: 'is-struct', defL: 5.00, defW: 3.50, deduct: true,  hasSubType: false },
+    { id: 'walkway',        group: 'العناصر الإنشائية والمعمارية', ar: 'ممر مشاة قاطع',              en: 'Cross Walkway',                    layer: 'TFF_HARDSCAPE',     prefix: 'WLK',   css: 'is-struct', defL: 1.50, defW: 3.50, deduct: true,  hasSubType: false },
+    { id: 'divider_wall',   group: 'العناصر الإنشائية والمعمارية', ar: 'جدار فاصل داخلي',            en: 'Internal Divider Wall',            layer: 'TFF_WALLS',         prefix: 'WAL',   css: 'is-struct', defL: 3.00, defW: 0.22, deduct: true,  hasSubType: false },
+    { id: 'bench',          group: 'العناصر الإنشائية والمعمارية', ar: 'مقعد / أثاث حدائق',          en: 'Garden Bench / Furniture',         layer: 'TFF_HARDSCAPE',     prefix: 'BNC',   css: 'is-struct', defL: 1.80, defW: 0.60, deduct: true,  hasSubType: false },
+    { id: 'ramp_steps',     group: 'العناصر الإنشائية والمعمارية', ar: 'منحدر / درجات',              en: 'Ramp / Steps',                     layer: 'TFF_HARDSCAPE',     prefix: 'RMP',   css: 'is-struct', defL: 2.00, defW: 1.50, deduct: true,  hasSubType: false },
+    // Irrigation Infrastructure
+    { id: 'valve_box',      group: 'شبكات الري',             ar: 'صندوق محابس',                    en: 'Valve Box',                        layer: 'TFF_IRRIGATION',    prefix: 'VB',    css: 'is-irr',    defL: 0.50, defW: 0.35, deduct: true,  hasSubType: false },
+    { id: 'main_valve',     group: 'شبكات الري',             ar: 'محبس رئيسي',                     en: 'Main Valve',                       layer: 'TFF_IRRIGATION',    prefix: 'MV',    css: 'is-irr',    defL: 0.30, defW: 0.30, deduct: false, hasSubType: false },
+    { id: 'water_meter',    group: 'شبكات الري',             ar: 'عداد مياه',                      en: 'Water Meter',                      layer: 'TFF_IRRIGATION',    prefix: 'WM',    css: 'is-irr',    defL: 0.40, defW: 0.30, deduct: false, hasSubType: false },
+    { id: 'drip_manifold',  group: 'شبكات الري',             ar: 'نقطة تغذية / مجمع تنقيط',        en: 'Irrigation Manifold / Header',     layer: 'TFF_IRRIGATION',    prefix: 'MNF',   css: 'is-irr',    defL: 0.60, defW: 0.40, deduct: false, hasSubType: false },
+    { id: 'mainline',       group: 'شبكات الري',             ar: 'خط ري رئيسي قاطع',               en: 'Mainline Crossing',                layer: 'TFF_IRRIGATION',    prefix: 'MLN',   css: 'is-irr',    defL: 0.20, defW: 3.50, deduct: false, hasSubType: false },
+    // Custom
+    { id: 'custom',         group: 'عنصر مخصص',              ar: 'عنصر ميداني مخصص',               en: 'Custom Field Element',             layer: 'TFF_CUSTOM',        prefix: 'CST',   css: '',          defL: 1.00, defW: 1.00, deduct: true,  hasSubType: false }
+];
+
+const SURVEY_REF_OPTIONS = [
+    { id: 'sec_start',   ar: 'من بداية السكشن الحالي',      en: 'From Section Start' },
+    { id: 'prev_el_end', ar: 'من نهاية العنصر السابق',       en: 'From Previous Element End' },
+    { id: 'zone_start',  ar: 'من بداية المنطقة الكلية (CH 0)', en: 'From Zone Start (CH 0)' }
+];
+
+const SURVEY_TRANS_OPTIONS = [
+    { id: 'curb_encroach', ar: 'تداخل من بردورة الرصيف داخل الحوض', en: 'Encroachment from Curbstone', needsOffset: true,  offsetLbl: 'مقدار التداخل داخل الحوض' },
+    { id: 'curb_flush',    ar: 'ملاصق للبردورة الأمامية (داخل الحوض)', en: 'Flush to Front Curbstone',  needsOffset: false, offsetLbl: '' },
+    { id: 'wall_flush',    ar: 'ملاصق للجدار الخلفي (داخل الحوض)',   en: 'Flush to Back Wall',          needsOffset: false, offsetLbl: '' },
+    { id: 'from_wall',     ar: 'بمسافة محددة من الجدار الخلفي',      en: 'Offset from Back Wall',       needsOffset: true,  offsetLbl: 'المسافة من الجدار إلى العنصر' },
+    { id: 'from_curb',     ar: 'بمسافة محددة من البردورة الأمامية',  en: 'Offset from Front Curbstone', needsOffset: true,  offsetLbl: 'المسافة من البردورة إلى العنصر' },
+    { id: 'center',        ar: 'في منتصف عرض الحوض',                 en: 'Centered in Planting Bed',    needsOffset: false, offsetLbl: '' }
+];
+
+const SURVEY_COMPASS_DIRS = [
+    { id: 'N',  deg: 0,   ar: 'شمال (N)' },
+    { id: 'NE', deg: 45,  ar: 'شمال شرق (NE)' },
+    { id: 'E',  deg: 90,  ar: 'شرق (E)' },
+    { id: 'SE', deg: 135, ar: 'جنوب شرق (SE)' },
+    { id: 'S',  deg: 180, ar: 'جنوب (S)' },
+    { id: 'SW', deg: 225, ar: 'جنوب غرب (SW)' },
+    { id: 'W',  deg: 270, ar: 'غرب (W)' },
+    { id: 'NW', deg: 315, ar: 'شمال غرب (NW)' }
+];
+
+function getSiteCadDefaults(site) {
+    if (!site.cadDefaults || typeof site.cadDefaults !== 'object') {
+        site.cadDefaults = { curbWidthM: 0.15, sidewalkWidthM: 1.10, wallThickM: 0.22 };
+    }
+    return site.cadDefaults;
+}
+
+function ensureZoneSurvey(zone, site = getSite()) {
+    if (!zone) return null;
+    if (!zone.survey || typeof zone.survey !== 'object') {
+        const defs = getSiteCadDefaults(site);
+        zone.survey = {
+            version: 1,
+            shapeType: 'strip',
+            cadRef: '',
+            surveyDate: state.activeDate,
+            updatedAt: Date.now(),
+            compass: { azimuthDeg: null, cardinal: '', source: '' },
+            edges: {
+                frontType: 'sidewalk_curb',
+                sidewalkWidthM: defs.sidewalkWidthM,
+                curbWidthM: defs.curbWidthM,
+                backType: 'wall',
+                wallThickM: defs.wallThickM,
+                adjacentZoneId: '',
+                adjacentZoneName: '',
+                endCurve: false,
+                endCurveRadiusM: null
+            },
+            sections: [],
+            polygonSides: [],
+            polygonDiagonals: [],
+            circle: { outerDiamM: null, innerDiamM: 0 },
+            freeNotes: ''
+        };
+    }
+    if (!zone.survey.compass || typeof zone.survey.compass !== 'object') zone.survey.compass = { azimuthDeg: null, cardinal: '', source: '' };
+    if (!zone.survey.edges || typeof zone.survey.edges !== 'object') {
+        const defs = getSiteCadDefaults(site);
+        zone.survey.edges = { frontType: 'sidewalk_curb', sidewalkWidthM: defs.sidewalkWidthM, curbWidthM: defs.curbWidthM, backType: 'wall', wallThickM: defs.wallThickM, adjacentZoneId: '', adjacentZoneName: '', endCurve: false, endCurveRadiusM: null };
+    }
+    if (!Array.isArray(zone.survey.sections)) zone.survey.sections = [];
+    if (!Array.isArray(zone.survey.polygonSides)) zone.survey.polygonSides = [];
+    if (!Array.isArray(zone.survey.polygonDiagonals)) zone.survey.polygonDiagonals = [];
+    if (!zone.survey.circle || typeof zone.survey.circle !== 'object') zone.survey.circle = { outerDiamM: null, innerDiamM: 0 };
+    return zone.survey;
+}
+
+function azimuthToCardinal(deg) {
+    if (deg == null || isNaN(deg)) return '';
+    const norm = ((Number(deg) % 360) + 360) % 360;
+    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    return dirs[Math.round(norm / 45) % 8];
+}
+
+function getSurveyElementDef(typeId) {
+    return SURVEY_ELEMENT_CATALOG.find(x => x.id === typeId) || SURVEY_ELEMENT_CATALOG[SURVEY_ELEMENT_CATALOG.length - 1];
+}
+
+function getSurveySectionKindDef(kindId) {
+    return SURVEY_SECTION_KINDS.find(x => x.id === kindId) || SURVEY_SECTION_KINDS[0];
+}
+
+function computeZoneSurveyMetrics(zone) {
+    const sv = zone && zone.survey;
+    const out = {
+        totalLengthM: 0,
+        grossAreaM2: 0,
+        deductedAreaM2: 0,
+        netAreaM2: 0,
+        donumNet: 0,
+        olkNet: 0,
+        sectionCount: 0,
+        elementCount: 0,
+        photoCount: 0,
+        sectionMeta: {},
+        elementMeta: {},
+        warnings: []
+    };
+    if (!sv) return out;
+
+    if (sv.shapeType === 'circle') {
+        const dOut = parseFloat(sv.circle && sv.circle.outerDiamM) || 0;
+        const dIn = parseFloat(sv.circle && sv.circle.innerDiamM) || 0;
+        if (dOut <= 0) {
+            out.warnings.push('يرجى إدخال القطر الخارجي للمنطقة الدائرية بالمتر.');
+        } else {
+            const rOut = dOut / 2;
+            const rIn = Math.max(0, dIn / 2);
+            if (rIn >= rOut) {
+                out.warnings.push(`القطر الداخلي (${dIn} م) أكبر من أو يساوي القطر الخارجي (${dOut} م).`);
+            } else {
+                out.totalLengthM = Math.PI * dOut; // Circumference
+                out.grossAreaM2 = Math.PI * (rOut * rOut - rIn * rIn);
+            }
+        }
+    } else if (sv.shapeType === 'polygon') {
+        const sides = (sv.polygonSides || []).map(x => parseFloat(x.lenM) || 0).filter(v => v > 0);
+        const diags = (sv.polygonDiagonals || []).map(x => parseFloat(x.lenM) || 0).filter(v => v > 0);
+        out.totalLengthM = sides.reduce((a, b) => a + b, 0);
+        if (sides.length < 3) {
+            out.warnings.push('المضلع غير المنتظم يحتاج 3 أضلاع على الأقل لحساب المساحة.');
+        } else if (sides.length === 3) {
+            const [a, b, c] = sides;
+            const s = (a + b + c) / 2;
+            const rad = s * (s - a) * (s - b) * (s - c);
+            if (rad <= 0) out.warnings.push('أطوال أضلاع المثلث غير متوافقة هندسياً (مجموع ضلعين أقل من الثالث).');
+            else out.grossAreaM2 = Math.sqrt(rad);
+        } else {
+            // Triangulate N-gon using N-3 fan diagonals from Vertex 0
+            const neededDiags = sides.length - 3;
+            if (diags.length < neededDiags) {
+                out.warnings.push(`المضلع ذو ${sides.length} أضلاع يحتاج ${neededDiags} قطر تثليث (Diagonal) من الركن الأول لحساب المساحة الدقيقة.`);
+            } else {
+                let areaSum = 0;
+                const heron = (a, b, c, idx) => {
+                    const s = (a + b + c) / 2;
+                    const rad = s * (s - a) * (s - b) * (s - c);
+                    if (rad <= 0) {
+                        out.warnings.push(`تعارض هندسي في مثلث التثليث #${idx}: الأبعاد (${a}م، ${b}م، ${c}م) لا تشكّل مثلثاً صحيحاً.`);
+                        return 0;
+                    }
+                    return Math.sqrt(rad);
+                };
+                // First triangle: side0, side1, diag0
+                areaSum += heron(sides[0], sides[1], diags[0], 1);
+                // Middle triangles: diag[k-1], side[k+1], diag[k]
+                for (let k = 1; k < neededDiags; k++) {
+                    areaSum += heron(diags[k - 1], sides[k + 1], diags[k], k + 1);
+                }
+                // Last triangle: diag[last], side[n-2], side[n-1]
+                areaSum += heron(diags[neededDiags - 1], sides[sides.length - 2], sides[sides.length - 1], neededDiags + 1);
+                out.grossAreaM2 = areaSum;
+            }
+        }
+    }
+
+    // Sequential Sections (primary for strip / island / l_shape, and optional sub-elements for polygon/circle)
+    let cumCh = 0;
+    const secs = Array.isArray(sv.sections) ? sv.sections : [];
+    out.sectionCount = secs.length;
+
+    secs.forEach((sec, sIdx) => {
+        const len = parseFloat(sec.lengthM) || 0;
+        const w1 = parseFloat(sec.widthStartM) || 0;
+        const w2 = (sec.widthEndM !== null && sec.widthEndM !== undefined && sec.widthEndM !== '') ? (parseFloat(sec.widthEndM) || 0) : w1;
+        const avgW = (w1 + w2) / 2;
+        const secArea = len * avgW;
+        const secChStart = cumCh;
+        const secChEnd = cumCh + len;
+        const kindDef = getSurveySectionKindDef(sec.kind);
+
+        out.photoCount += ensurePhotosArr(sec).filter(pid => !!getPhotoUrl(pid)).length;
+
+        if (sv.shapeType === 'strip' || sv.shapeType === 'island' || sv.shapeType === 'l_shape') {
+            if (len <= 0) out.warnings.push(`${sec.code || `SEC-${sIdx}`}: الطول غير محدد أو يساوي صفر.`);
+            if (w1 <= 0) out.warnings.push(`${sec.code || `SEC-${sIdx}`}: عرض البداية غير محدد أو يساوي صفر.`);
+            out.grossAreaM2 += secArea;
+            if (kindDef.deduct) out.deductedAreaM2 += secArea;
+            cumCh = secChEnd;
+        }
+
+        out.sectionMeta[sec.id] = {
+            chStart: secChStart,
+            chEnd: secChEnd,
+            lengthM: len,
+            widthStartM: w1,
+            widthEndM: w2,
+            avgWidthM: avgW,
+            areaM2: secArea,
+            isDeducted: kindDef.deduct
+        };
+
+        // Process Elements inside this section
+        let prevElEndCh = secChStart;
+        const elIntervals = [];
+        (sec.elements || []).forEach(el => {
+            out.elementCount++;
+            out.photoCount += ensurePhotosArr(el).filter(pid => !!getPhotoUrl(pid)).length;
+            const eLen = parseFloat(el.lengthM) || 0;
+            const eWid = parseFloat(el.widthM) || 0;
+            const dist = parseFloat(el.distM) || 0;
+            const tOff = parseFloat(el.transOffsetM) || 0;
+
+            let elChStart = secChStart + dist;
+            if (el.refFrom === 'prev_el_end') elChStart = prevElEndCh + dist;
+            else if (el.refFrom === 'zone_start') elChStart = dist;
+            const elChEnd = elChStart + eLen;
+            prevElEndCh = elChEnd;
+
+            // Interpolate section width at element center
+            let localW = avgW;
+            if (len > 0 && w1 > 0) {
+                const frac = Math.max(0, Math.min(1, ((elChStart + eLen / 2) - secChStart) / len));
+                localW = w1 + (w2 - w1) * frac;
+            }
+
+            // Compute footprint inside planting bed
+            let footprintM2 = eLen * eWid;
+            if (el.transAlign === 'curb_encroach') {
+                const enc = tOff > 0 ? Math.min(tOff, eWid || tOff) : eWid;
+                footprintM2 = eLen * enc;
+            }
+
+            // Deduct from softscape only if section itself is softscape and element deductArea is true
+            if (!kindDef.deduct && el.deductArea !== false && footprintM2 > 0) {
+                out.deductedAreaM2 += footprintM2;
+            }
+
+            // Geometry Validation Checks!
+            const elLabel = `${el.code || getSurveyElementDef(el.typeId).ar} (${sec.code || `SEC-${sIdx}`})`;
+            if (len > 0 && elChEnd > secChEnd + 0.05 && el.refFrom !== 'zone_start') {
+                out.warnings.push(`⚠️ ${elLabel}: المسافة التراكمية (${elChEnd.toFixed(2)}م) تتجاوز نهاية السكشن (${secChEnd.toFixed(2)}م) — راجع القياس.`);
+            }
+            if (localW > 0) {
+                let transSpan = eWid;
+                if (el.transAlign === 'curb_encroach') transSpan = tOff;
+                else if (el.transAlign === 'from_wall' || el.transAlign === 'from_curb') transSpan = tOff + eWid;
+                if (transSpan > localW + 0.05) {
+                    out.warnings.push(`⚠️ ${elLabel}: البُعد العرضي (${transSpan.toFixed(2)}م) يتجاوز عرض السكشن الفعلي (${localW.toFixed(2)}م) — راجع المسافة للحايط/البردورة!`);
+                }
+            }
+            if (eLen > 0) {
+                elIntervals.forEach(prev => {
+                    if (prev.align === el.transAlign && elChStart < prev.end - 0.02 && elChEnd > prev.start + 0.02) {
+                        out.warnings.push(`⚠️ تداخل طولي محتمل بين ${prev.label} و ${elLabel} بنفس الجهة (${elChStart.toFixed(2)}م).`);
+                    }
+                });
+                elIntervals.push({ start: elChStart, end: elChEnd, align: el.transAlign, label: el.code || 'عنصر' });
+            }
+
+            out.elementMeta[el.id] = {
+                chStart: elChStart,
+                chEnd: elChEnd,
+                localWidthM: localW,
+                footprintM2
+            };
+        });
+    });
+
+    if (sv.shapeType === 'strip' || sv.shapeType === 'island' || sv.shapeType === 'l_shape') {
+        out.totalLengthM = cumCh;
+    }
+
+    // Add End Curve approximate semi-ellipse/arc area if enabled on strip
+    if (sv.edges && sv.edges.endCurve && sv.shapeType === 'strip' && secs.length > 0) {
+        const lastSec = secs[secs.length - 1];
+        const lastW = parseFloat(lastSec.widthEndM || lastSec.widthStartM) || 0;
+        const rCurve = parseFloat(sv.edges.endCurveRadiusM) || (lastW / 2);
+        if (rCurve > 0 && lastW > 0) {
+            out.grossAreaM2 += (Math.PI * (lastW / 2) * rCurve) / 2;
+        }
+    }
+
+    out.netAreaM2 = Math.max(0, out.grossAreaM2 - out.deductedAreaM2);
+    out.donumNet = out.netAreaM2 / 2500;
+    out.olkNet = out.netAreaM2 / 100;
+    return out;
+}
+
+function buildZoneSurveyStudioHtml(site, zone) {
+    const sv = ensureZoneSurvey(zone, site);
+    const m = computeZoneSurveyMetrics(zone);
+    const totalPlants = (zone.plants || []).reduce((s, p) => s + Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0), 0);
+    const densityStr = (totalPlants > 0 && m.netAreaM2 > 0) ? `1 نبتة / ${(m.netAreaM2 / totalPlants).toFixed(1)} م²` : '—';
+    const shapeDef = SURVEY_SHAPE_TYPES.find(x => x.id === sv.shapeType) || SURVEY_SHAPE_TYPES[0];
+    const otherZones = (site.inventory || []).filter(z => z.id !== zone.id);
+
+    const compassTxt = sv.compass && sv.compass.azimuthDeg !== null && sv.compass.azimuthDeg !== ''
+        ? `🧭 ${Math.round(sv.compass.azimuthDeg)}° (${sv.compass.cardinal || azimuthToCardinal(sv.compass.azimuthDeg)})`
+        : '🧭 الاتجاه غير محدد';
+
+    const validatorHtml = m.warnings.length > 0
+        ? `<div class="sv-warn-box">
+                <b style="display:block;margin-bottom:4px;">⚠️ المدقّق الهندسي رصد ${m.warnings.length} ملاحظة للمراجعة الميدانية:</b>
+                ${m.warnings.map(w => `<div style="margin-bottom:2px;">• ${esc(w)}</div>`).join('')}
+           </div>`
+        : (m.grossAreaM2 > 0 ? `<div class="sv-ok-box">✅ المدقّق الهندسي: جميع القياسات والأبعاد متوافقة هندسياً بدون تعارض</div>` : '');
+
+    // Shape-specific geometry body
+    let shapeBodyHtml = '';
+    if (sv.shapeType === 'circle') {
+        shapeBodyHtml = `
+            <div class="sv-card">
+                <div class="card-head" style="margin-bottom:8px;padding-bottom:6px;">
+                    <h3 class="card-title" style="font-size:13.5px;">⭕ أبعاد المنطقة الدائرية / الدوار (بالمتر)</h3>
+                </div>
+                <div class="grid-2">
+                    <div>
+                        <label class="lbl">القطر الخارجي (m):</label>
+                        <input type="text" inputmode="decimal" class="inp" style="direction:ltr;text-align:center;font-weight:bold;" value="${sv.circle.outerDiamM != null ? esc(String(sv.circle.outerDiamM)) : ''}" placeholder="مثلاً: 12.5" onchange="updateSurveyCircleField('outerDiamM', this.value)">
+                    </div>
+                    <div>
+                        <label class="lbl">القطر الداخلي الفارغ (اختياري m):</label>
+                        <input type="text" inputmode="decimal" class="inp" style="direction:ltr;text-align:center;font-weight:bold;" value="${sv.circle.innerDiamM ? esc(String(sv.circle.innerDiamM)) : ''}" placeholder="0" onchange="updateSurveyCircleField('innerDiamM', this.value)">
+                    </div>
+                </div>
+            </div>`;
+    } else if (sv.shapeType === 'polygon') {
+        const sides = sv.polygonSides || [];
+        const diags = sv.polygonDiagonals || [];
+        const neededDiags = Math.max(0, sides.length - 3);
+        shapeBodyHtml = `
+            <div class="sv-card">
+                <div class="card-head" style="margin-bottom:8px;padding-bottom:6px;">
+                    <h3 class="card-title" style="font-size:13.5px;">⬡ أضلاع المضلع وأقطار التثليث (بالمتر)</h3>
+                    <button class="btn btn-green btn-sm" onclick="addSurveyPolygonSide()">+ ضلع</button>
+                </div>
+                <div style="font-size:11px;color:var(--muted);margin-bottom:7px;">أدخل أطوال الأضلاع بالترتيب باتجاه عقارب الساعة (متر)، ثم أدخل أقطار التثليث من الركن #1 لإقفال الشكل بدقة.</div>
+                ${sides.length === 0 ? `<div style="text-align:center;color:var(--muted);padding:10px;font-size:12px;">اضغط «+ ضلع» لإضافة أضلاع المنطقة</div>` :
+                `<div class="grid-2" style="margin-bottom:8px;">
+                    ${sides.map((sd, idx) => `
+                        <div style="display:flex;align-items:center;gap:4px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:4px 6px;">
+                            <b style="font-size:11px;white-space:nowrap;">ضلع ${idx + 1}:</b>
+                            <input type="text" inputmode="decimal" class="inp" style="margin:0;padding:4px;text-align:center;direction:ltr;font-weight:bold;" value="${sd.lenM != null ? esc(String(sd.lenM)) : ''}" placeholder="m" onchange="updateSurveyPolygonSide(${idx}, this.value)">
+                            <button class="btn btn-outline btn-sm" style="color:var(--red);padding:3px 6px;" onclick="deleteSurveyPolygonSide(${idx})">✕</button>
+                        </div>
+                    `).join('')}
+                </div>`}
+                ${neededDiags > 0 ? `
+                <div style="border-top:1px dashed var(--border);padding-top:7px;">
+                    <b style="font-size:11.5px;display:block;margin-bottom:5px;color:#0f766e;">📏 أقطار التثليث المطلوبة (${neededDiags} قطر من الركن 1):</b>
+                    <div class="grid-2">
+                        ${Array.from({ length: neededDiags }, (_, k) => {
+                            const dVal = diags[k] && diags[k].lenM != null ? String(diags[k].lenM) : '';
+                            return `
+                            <div style="display:flex;align-items:center;gap:4px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:4px 6px;">
+                                <b style="font-size:11px;white-space:nowrap;">قطر (1→${k + 3}):</b>
+                                <input type="text" inputmode="decimal" class="inp" style="margin:0;padding:4px;text-align:center;direction:ltr;font-weight:bold;" value="${esc(dVal)}" placeholder="m" onchange="updateSurveyPolygonDiag(${k}, this.value)">
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>` : ''}
+            </div>`;
+    }
+
+    // Sections List (primary for strip/island/l_shape, and also available for polygon/circle to log internal elements)
+    const sectionsTitle = (sv.shapeType === 'polygon' || sv.shapeType === 'circle')
+        ? `🏗️ قطاعات وعناصر داخلية (${sv.sections.length})`
+        : `📐 السكتشنات المتسلسلة (${sv.sections.length})`;
+
+    const sectionsHtml = `
+        <div class="sv-card">
+            <div class="card-head" style="margin-bottom:8px;padding-bottom:6px;">
+                <h3 class="card-title" style="font-size:13.5px;">${sectionsTitle}</h3>
+                <button class="btn btn-green btn-sm" onclick="openSurveySectionModal(null)">+ سكشن جديد</button>
+            </div>
+            ${sv.sections.length === 0 ? `
+                <div style="text-align:center;color:var(--muted);padding:18px 10px;font-size:12px;">
+                    ابدأ بإضافة أول سكشن للمنطقة (مثلاً: SEC-0 منطقة مخصصة أو SEC-1 حوض زراعة)، ثم أضف داخله المناهيل والبلاطات والركائز وصورها.
+                </div>` :
+            sv.sections.map((sec, sIdx) => {
+                const sm = m.sectionMeta[sec.id] || { chStart: 0, chEnd: 0, areaM2: 0, widthStartM: 0, widthEndM: 0 };
+                const kindDef = getSurveySectionKindDef(sec.kind);
+                const secPhotos = ensurePhotosArr(sec);
+                const wTxt = (sm.widthStartM !== sm.widthEndM && sm.widthEndM > 0)
+                    ? `عرض متدرّج: ${sm.widthStartM} ← ${sm.widthEndM} م`
+                    : `العرض: ${sm.widthStartM} م`;
+                return `
+                <div class="sv-sec-card ${kindDef.deduct ? 'is-nonsoft' : ''}">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:5px;">
+                        <div style="flex:1;min-width:0;">
+                            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px;">
+                                <span class="sv-ch-pill">CH ${sm.chStart.toFixed(2)} → ${sm.chEnd.toFixed(2)} m</span>
+                                <span class="sv-layer-pill">${esc(kindDef.layer)}</span>
+                                ${sec.turnAngleDeg ? `<span class="badge" style="background:#fef3c7;color:#92400e;">↪ زاوية ${sec.turnAngleDeg}°</span>` : ''}
+                            </div>
+                            <b style="font-size:14px;">${esc(sec.code || `SEC-${sIdx}`)} — ${esc(sec.title || kindDef.ar)}</b>
+                            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">
+                                الطول: <b>${sm.lengthM} م</b> | ${wTxt} | المساحة: <b>${sm.areaM2.toFixed(2)} م²</b> ${kindDef.deduct ? '<span style="color:#d97706;">(مخصومة من الزراعة)</span>' : '<span style="color:#16a34a;">(حوض زراعة)</span>'}
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:3px;flex-shrink:0;">
+                            ${sIdx > 0 ? `<button class="btn btn-outline btn-sm" style="padding:3px 6px;" title="تحريك لأعلى" onclick="moveSurveySection(${sIdx}, -1)">↑</button>` : ''}
+                            <button class="btn btn-outline btn-sm" style="padding:3px 6px;" title="تعديل السكشن" onclick="openSurveySectionModal('${sec.id}')">✏️</button>
+                            <button class="btn btn-outline btn-sm" style="padding:3px 6px;color:var(--red);" title="حذف السكشن" onclick="deleteSurveySection('${sec.id}')">✕</button>
+                        </div>
+                    </div>
+                    ${sec.note ? `<div style="font-size:11.5px;color:var(--text);background:#f8fafc;border-radius:6px;padding:5px 7px;margin-bottom:6px;">📝 ${esc(sec.note)}</div>` : ''}
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">
+                        <button class="btn btn-purple btn-sm" onclick="openSurveyElementModal('${sec.id}', null)">+ عنصر / عائق (${(sec.elements || []).length})</button>
+                        <button class="btn btn-blue btn-sm" onclick="openPhotoSourceChoice('survey_sec', {zoneId:'${zone.id}', secId:'${sec.id}'})">📸 +صورة سكشن (${secPhotos.length})</button>
+                    </div>
+                    ${secPhotos.length > 0 ? `<div class="photo-strip">${secPhotos.map((u, pI) => `<div class="photo-item-wrap"><img src="${getPhotoUrl(u)}" class="photo-thumb" onclick="previewSinglePhoto('${u}')"><button class="photo-del-badge" onclick="removePhotoFromItem('survey_sec', {zoneId:'${zone.id}', secId:'${sec.id}'}, ${pI})">✕</button></div>`).join('')}</div>` : ''}
+                    ${(sec.elements || []).map(el => {
+                        const eDef = getSurveyElementDef(el.typeId);
+                        const em = m.elementMeta[el.id] || { chStart: 0, chEnd: 0, footprintM2: 0 };
+                        const refObj = SURVEY_REF_OPTIONS.find(r => r.id === el.refFrom) || SURVEY_REF_OPTIONS[0];
+                        const trObj = SURVEY_TRANS_OPTIONS.find(t => t.id === el.transAlign) || SURVEY_TRANS_OPTIONS[0];
+                        const elPhotos = ensurePhotosArr(el);
+                        const dispName = el.customName ? el.customName : eDef.ar;
+                        return `
+                        <div class="sv-el-row ${eDef.css}">
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:5px;">
+                                <div style="flex:1;min-width:0;">
+                                    <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:2px;">
+                                        <span class="sv-ch-pill">CH ${em.chStart.toFixed(2)}m</span>
+                                        <span class="sv-layer-pill">${esc(el.layer || eDef.layer)}</span>
+                                        ${el.subType ? `<span class="badge" style="background:#f1f5f9;color:#334155;">${esc(el.subType)}</span>` : ''}
+                                    </div>
+                                    <b style="font-size:12.5px;">${esc(el.code || '')} — ${esc(dispName)}</b>
+                                    <div style="font-size:11px;color:var(--muted);line-height:1.45;margin-top:2px;">
+                                        الأبعاد: <b>${el.lengthM || 0} × ${el.widthM || 0} م</b> | المسافة: <b>${el.distM || 0} م</b> (${refObj.ar})<br>
+                                        التموضع العرضي: <b>${trObj.ar}</b>${el.transOffsetM ? ` (<b>${el.transOffsetM} م</b>)` : ''}${el.deductArea !== false && !kindDef.deduct ? ` | خصم: ${em.footprintM2.toFixed(2)} م²` : ''}
+                                    </div>
+                                    ${el.note ? `<div style="font-size:11px;color:var(--text);margin-top:3px;">📝 ${esc(el.note)}</div>` : ''}
+                                </div>
+                                <div style="display:flex;gap:3px;flex-shrink:0;">
+                                    <button class="btn btn-outline btn-sm" style="padding:3px 6px;" title="إضافة صورة للعنصر" onclick="openPhotoSourceChoice('survey_el', {zoneId:'${zone.id}', secId:'${sec.id}', elId:'${el.id}'})">📸${elPhotos.length || ''}</button>
+                                    <button class="btn btn-outline btn-sm" style="padding:3px 6px;" title="تعديل العنصر" onclick="openSurveyElementModal('${sec.id}', '${el.id}')">✏️</button>
+                                    <button class="btn btn-outline btn-sm" style="padding:3px 6px;color:var(--red);" title="حذف العنصر" onclick="deleteSurveyElement('${sec.id}', '${el.id}')">✕</button>
+                                </div>
+                            </div>
+                            ${elPhotos.length > 0 ? `<div class="photo-strip" style="margin-top:5px;">${elPhotos.map((u, pI) => `<div class="photo-item-wrap"><img src="${getPhotoUrl(u)}" class="photo-thumb" onclick="previewSinglePhoto('${u}')"><button class="photo-del-badge" onclick="removePhotoFromItem('survey_el', {zoneId:'${zone.id}', secId:'${sec.id}', elId:'${el.id}'}, ${pI})">✕</button></div>`).join('')}</div>` : ''}
+                        </div>`;
+                    }).join('')}
+                </div>`;
+            }).join('')}
+        </div>`;
+
+    return `
+        <!-- Survey KPI Summary Card -->
+        <div class="sv-card" style="border-top:4px solid #0f766e;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                <div>
+                    <b style="font-size:14.5px;color:#0f766e;">📐 استوديو المسح الهندسي — ${esc(zone.name)}</b>
+                    <div style="font-size:11px;color:var(--muted);">${shapeDef.icon} ${shapeDef.ar} • الوحدة القياسية: المتر (m)</div>
+                </div>
+                <span class="sv-compass-dial" onclick="openSurveyCompassModal()" style="cursor:pointer;" title="تحديد اتجاه الشمال / البوصلة">${compassTxt}</span>
+            </div>
+            <div class="sv-kpi-grid">
+                <div class="sv-kpi"><b>${m.totalLengthM.toFixed(2)} m</b><span>الطول / المحيط</span></div>
+                <div class="sv-kpi"><b>${m.grossAreaM2.toFixed(1)} m²</b><span>المساحة الكلية</span></div>
+                <div class="sv-kpi" style="background:#f0fdf4;border-color:#86efac;"><b style="color:#166534;">${m.netAreaM2.toFixed(1)} m²</b><span>صافي الزراعة (${m.donumNet.toFixed(3)} دونم)</span></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--muted);background:#f8fafc;border-radius:8px;padding:6px 8px;margin-bottom:8px;">
+                <span>🏗️ المخصوم (بلاطات/مناهيل): <b>${m.deductedAreaM2.toFixed(2)} م²</b></span>
+                <span>🌿 كثافة الجرد (${totalPlants} نبتة): <b>${densityStr}</b></span>
+                <span>📸 صور المسح: <b>${m.photoCount}</b></span>
+            </div>
+            <div class="grid-2" style="gap:6px;">
+                <button class="btn btn-green btn-sm" style="padding:9px;" onclick="exportZoneSurveyPdf()">📄 دفتر المسح المصوّر (PDF)</button>
+                <button class="btn btn-purple btn-sm" style="padding:9px;" onclick="openZoneSurveyAiBriefModal()">🤖 حزمة AutoCAD / AI</button>
+            </div>
+        </div>
+
+        ${validatorHtml}
+
+        <!-- Shape, Orientation & Edges Card -->
+        <div class="sv-card">
+            <div class="card-head" style="margin-bottom:8px;padding-bottom:6px;">
+                <h3 class="card-title" style="font-size:13.5px;">🧭 هندسة المنطقة، الحواف، والبوصلة</h3>
+                <button class="btn btn-outline btn-sm" onclick="openSurveyCompassModal()">🧭 البوصلة</button>
+            </div>
+            <div class="grid-2" style="margin-bottom:6px;">
+                <div>
+                    <label class="lbl">نمط شكل المنطقة:</label>
+                    <select class="inp" style="margin-bottom:0;font-size:12px;" onchange="updateSurveyMetaField('shapeType', this.value)">
+                        ${SURVEY_SHAPE_TYPES.map(t => `<option value="${t.id}" ${sv.shapeType === t.id ? 'selected' : ''}>${t.icon} ${t.ar}</option>`).join('')}
+                    </select>
+                </div>
+                <div>
+                    <label class="lbl">رمز المرجع في AutoCAD (اختياري):</label>
+                    <input class="inp" style="margin-bottom:0;font-size:12px;direction:ltr;" value="${esc(sv.cadRef || '')}" placeholder="مثلاً: BLK-C1-SOUTH" onchange="updateSurveyMetaField('cadRef', this.value)">
+                </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:6px;">
+                <div>
+                    <label class="lbl">الحافة الأمامية (جهة الشارع):</label>
+                    <select class="inp" style="margin-bottom:0;font-size:12px;" onchange="updateSurveyEdgeField('frontType', this.value)">
+                        <option value="sidewalk_curb" ${sv.edges.frontType === 'sidewalk_curb' ? 'selected' : ''}>رصيف مشاة خرساني + بردورة</option>
+                        <option value="curb_only" ${sv.edges.frontType === 'curb_only' ? 'selected' : ''}>بردورة مباشرة بدون رصيف</option>
+                        <option value="open" ${sv.edges.frontType === 'open' ? 'selected' : ''}>مفتوح بدون بردورة</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="lbl">الحافة الخلفية:</label>
+                    <select class="inp" style="margin-bottom:0;font-size:12px;" onchange="updateSurveyEdgeField('backType', this.value)">
+                        <option value="wall" ${sv.edges.backType === 'wall' ? 'selected' : ''}>جدار فاصل / سور</option>
+                        <option value="fence" ${sv.edges.backType === 'fence' ? 'selected' : ''}>سياج شبكي / حديدي</option>
+                        <option value="curb" ${sv.edges.backType === 'curb' ? 'selected' : ''}>بردورة رصيف</option>
+                        <option value="open" ${sv.edges.backType === 'open' ? 'selected' : ''}>مفتوح</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid-3" style="gap:5px;margin-bottom:6px;">
+                <div>
+                    <label class="lbl">عرض الرصيف (m):</label>
+                    <input type="text" inputmode="decimal" class="inp" style="margin-bottom:0;padding:6px;text-align:center;direction:ltr;" value="${sv.edges.frontType === 'sidewalk_curb' ? esc(String(sv.edges.sidewalkWidthM ?? '')) : '0'}" ${sv.edges.frontType !== 'sidewalk_curb' ? 'disabled' : ''} onchange="updateSurveyEdgeField('sidewalkWidthM', this.value)">
+                </div>
+                <div>
+                    <label class="lbl">عرض البردورة (m):</label>
+                    <input type="text" inputmode="decimal" class="inp" style="margin-bottom:0;padding:6px;text-align:center;direction:ltr;" value="${sv.edges.frontType !== 'open' ? esc(String(sv.edges.curbWidthM ?? '')) : '0'}" ${sv.edges.frontType === 'open' ? 'disabled' : ''} onchange="updateSurveyEdgeField('curbWidthM', this.value)">
+                </div>
+                <div>
+                    <label class="lbl">سمك الجدار (m):</label>
+                    <input type="text" inputmode="decimal" class="inp" style="margin-bottom:0;padding:6px;text-align:center;direction:ltr;" value="${sv.edges.backType === 'wall' ? esc(String(sv.edges.wallThickM ?? '')) : '0'}" ${sv.edges.backType !== 'wall' ? 'disabled' : ''} onchange="updateSurveyEdgeField('wallThickM', this.value)">
+                </div>
+            </div>
+            <div class="grid-2" style="gap:6px;align-items:end;">
+                <div>
+                    <label class="lbl">ربط منطقة مجاورة خلف الجدار (مثل C2):</label>
+                    <select class="inp" style="margin-bottom:0;font-size:12px;" onchange="updateSurveyAdjacentZone(this.value)">
+                        <option value="">— لا توجد منطقة ملاصقة —</option>
+                        ${otherZones.map(oz => `<option value="${esc(oz.id)}" ${sv.edges.adjacentZoneId === oz.id ? 'selected' : ''}>📍 ملاصق لمنطقة: ${esc(oz.name)}</option>`).join('')}
+                    </select>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:6px 8px;">
+                    <input type="checkbox" id="svEndCurveChk" ${sv.edges.endCurve ? 'checked' : ''} onchange="updateSurveyEdgeField('endCurve', this.checked)">
+                    <label for="svEndCurveChk" style="font-size:11.5px;font-weight:bold;cursor:pointer;">قوس نهاية (End Curve)</label>
+                    ${sv.edges.endCurve ? `<input type="text" inputmode="decimal" class="inp" style="width:58px;margin:0;padding:3px;text-align:center;direction:ltr;font-size:11px;" value="${sv.edges.endCurveRadiusM != null ? esc(String(sv.edges.endCurveRadiusM)) : ''}" placeholder="R(m)" title="نصف القطر بالمتر (اختياري)" onchange="updateSurveyEdgeField('endCurveRadiusM', this.value)">` : ''}
+                </div>
+            </div>
+        </div>
+
+        ${shapeBodyHtml}
+        ${sectionsHtml}
+
+        <!-- Free Engineering Notes with Dictation -->
+        <div class="sv-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <b style="font-size:12.5px;">📝 ملاحظات هندسية حرة للمنطقة (للمصمم / AutoCAD)</b>
+                <button class="btn btn-outline btn-sm" onclick="startDictation('svFreeNotesBox', () => updateSurveyMetaField('freeNotes', document.getElementById('svFreeNotesBox').value))">🎤 إملاء</button>
+            </div>
+            <textarea id="svFreeNotesBox" class="inp auto-grow" style="margin-bottom:0;font-size:12px;" placeholder="أي تفاصيل إضافية عن الميول، القنوات، التداخلات، أو الربط مع المناطق المجاورة..." onchange="updateSurveyMetaField('freeNotes', this.value)">${esc(sv.freeNotes || '')}</textarea>
+        </div>
+    `;
+}
+
+function renderSurveyStudioOnly() {
     const site = getSite();
-    const invZones = Array.isArray(site.inventory) ? site.inventory : [];
-    const hasAnyData = invZones.some(z => (z.plants || []).some(p => {
-        const tot = Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0);
-        return tot > 0 || (p.entries && p.entries.length > 0) || (p.note && p.note.trim());
-    }));
-    if (!hasAnyData) {
-        showToast('⚠️ لا توجد بيانات جرد للتصدير حالياً');
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    const host = document.getElementById('invSurveyStudioHost');
+    if (!zone || !host) { renderInventory(site); return; }
+    host.innerHTML = buildZoneSurveyStudioHtml(site, zone);
+    setTimeout(triggerAllAutoGrows, 20);
+}
+
+function updateSurveyMetaField(key, val) {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sv = ensureZoneSurvey(zone, site);
+    sv[key] = val;
+    sv.updatedAt = Date.now();
+    saveState();
+    if (key === 'shapeType') renderSurveyStudioOnly();
+}
+
+function updateSurveyEdgeField(key, val) {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sv = ensureZoneSurvey(zone, site);
+    if (key === 'endCurve') {
+        sv.edges.endCurve = !!val;
+    } else if (key === 'frontType' || key === 'backType') {
+        sv.edges[key] = val;
+    } else {
+        const num = parseFloat(parseLocalizedDecimal(val));
+        sv.edges[key] = (!isNaN(num) && num >= 0) ? num : null;
+    }
+    sv.updatedAt = Date.now();
+    saveState();
+    renderSurveyStudioOnly();
+}
+
+function updateSurveyAdjacentZone(adjId) {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sv = ensureZoneSurvey(zone, site);
+    const adj = (site.inventory || []).find(z => z.id === adjId);
+    sv.edges.adjacentZoneId = adj ? adj.id : '';
+    sv.edges.adjacentZoneName = adj ? adj.name : '';
+    sv.updatedAt = Date.now();
+    saveState();
+    renderSurveyStudioOnly();
+}
+
+function updateSurveyCircleField(key, val) {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sv = ensureZoneSurvey(zone, site);
+    const num = parseFloat(parseLocalizedDecimal(val));
+    sv.circle[key] = (!isNaN(num) && num >= 0) ? num : null;
+    sv.updatedAt = Date.now();
+    saveState();
+    renderSurveyStudioOnly();
+}
+
+function addSurveyPolygonSide() {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sv = ensureZoneSurvey(zone, site);
+    sv.polygonSides.push({ id: 'ps_' + Date.now(), lenM: '' });
+    sv.updatedAt = Date.now();
+    saveState();
+    renderSurveyStudioOnly();
+}
+
+function updateSurveyPolygonSide(idx, val) {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sv = ensureZoneSurvey(zone, site);
+    if (!sv.polygonSides[idx]) return;
+    const num = parseFloat(parseLocalizedDecimal(val));
+    sv.polygonSides[idx].lenM = (!isNaN(num) && num > 0) ? num : '';
+    sv.updatedAt = Date.now();
+    saveState();
+    renderSurveyStudioOnly();
+}
+
+function deleteSurveyPolygonSide(idx) {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sv = ensureZoneSurvey(zone, site);
+    sv.polygonSides.splice(idx, 1);
+    const maxDiags = Math.max(0, sv.polygonSides.length - 3);
+    if (sv.polygonDiagonals.length > maxDiags) sv.polygonDiagonals.length = maxDiags;
+    sv.updatedAt = Date.now();
+    saveState();
+    renderSurveyStudioOnly();
+}
+
+function updateSurveyPolygonDiag(idx, val) {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sv = ensureZoneSurvey(zone, site);
+    while (sv.polygonDiagonals.length <= idx) sv.polygonDiagonals.push({ lenM: '' });
+    const num = parseFloat(parseLocalizedDecimal(val));
+    sv.polygonDiagonals[idx].lenM = (!isNaN(num) && num > 0) ? num : '';
+    sv.updatedAt = Date.now();
+    saveState();
+    renderSurveyStudioOnly();
+}
+
+function openSiteCadDefaultsModal() {
+    const site = getSite();
+    const defs = getSiteCadDefaults(site);
+    openModal(`
+        <h3 class="card-title">⚙️ الإعدادات الإنشائية الافتراضية للموقع</h3>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">تُطبّق هذه القياسات تلقائياً عند بدء مسح هندسي لأي منطقة جديدة في موقع <b>${esc(site.name.split('/')[0].trim())}</b> (بالمتر).</div>
+        <label class="lbl">عرض بردورة الرصيف القياسي (Curbstone — m):</label>
+        <input id="cadDefCurb" type="text" inputmode="decimal" class="inp" style="direction:ltr;" value="${esc(String(defs.curbWidthM ?? 0.15))}">
+        <label class="lbl">عرض رصيف المشاة الخرساني القياسي (Sidewalk — m):</label>
+        <input id="cadDefSidewalk" type="text" inputmode="decimal" class="inp" style="direction:ltr;" value="${esc(String(defs.sidewalkWidthM ?? 1.10))}">
+        <label class="lbl">سمك الجدار الفاصل القياسي (Divider Wall — m):</label>
+        <input id="cadDefWall" type="text" inputmode="decimal" class="inp" style="direction:ltr;" value="${esc(String(defs.wallThickM ?? 0.22))}">
+        <div class="grid-2" style="margin-top:8px;">
+            <button class="btn btn-green" onclick="saveSiteCadDefaults()">💾 حفظ افتراضيات الموقع</button>
+            <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+        </div>
+    `);
+}
+
+function saveSiteCadDefaults() {
+    const site = getSite();
+    const defs = getSiteCadDefaults(site);
+    const c = parseFloat(parseLocalizedDecimal(document.getElementById('cadDefCurb')?.value || ''));
+    const sw = parseFloat(parseLocalizedDecimal(document.getElementById('cadDefSidewalk')?.value || ''));
+    const w = parseFloat(parseLocalizedDecimal(document.getElementById('cadDefWall')?.value || ''));
+    if (!isNaN(c) && c >= 0) defs.curbWidthM = c;
+    if (!isNaN(sw) && sw >= 0) defs.sidewalkWidthM = sw;
+    if (!isNaN(w) && w >= 0) defs.wallThickM = w;
+    saveState();
+    closeModal();
+    showToast('✅ تم حفظ الإعدادات الإنشائية الافتراضية للموقع');
+}
+
+// ---------------- Compass / Orientation Modal ----------------
+let _svCompassListener = null;
+function stopSurveyCompassSensor() {
+    if (_svCompassListener) {
+        window.removeEventListener('deviceorientationabsolute', _svCompassListener, true);
+        window.removeEventListener('deviceorientation', _svCompassListener, true);
+        _svCompassListener = null;
+    }
+}
+
+function openSurveyCompassModal() {
+    stopSurveyCompassSensor();
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sv = ensureZoneSurvey(zone, site);
+    const curDeg = sv.compass.azimuthDeg != null ? String(Math.round(sv.compass.azimuthDeg)) : '';
+    openModal(`
+        <h3 class="card-title">🧭 اتجاه امتداد المنطقة والشمال (Orientation)</h3>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.5;">
+            وجّه الهاتف باتجاه امتداد الحديقة من البداية (CH 0) إلى النهاية والتقط الاتجاه، أو اختره يدوياً (يفيد لرسم سهم الشمال في AutoCAD وربط عدة مناطق بدون دوران يدوي).
+        </div>
+        <div style="text-align:center;background:#0f172a;color:#38bdf8;border-radius:10px;padding:12px;margin-bottom:9px;">
+            <div id="svCompassReadout" style="font-size:26px;font-weight:900;direction:ltr;">${curDeg ? `${curDeg}° (${azimuthToCardinal(curDeg)})` : '—°'}</div>
+            <div id="svCompassStatus" style="font-size:11px;color:#94a3b8;margin-top:3px;">${sv.compass.source === 'sensor' ? 'مُلتقط من حساس البوصلة' : (curDeg ? 'إدخال يدوي' : 'اختر اتجاهاً أو شغّل الحساس')}</div>
+        </div>
+        <button class="btn btn-blue btn-full" style="margin-bottom:8px;" onclick="startSurveyCompassSensor()">📡 التقاط مباشر من بوصلة الهاتف</button>
+        <label class="lbl">أو اختر اتجاهاً سريعاً (بديل مضمون قرب الحديد والأسوار):</label>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;">
+            ${SURVEY_COMPASS_DIRS.map(d => `<button type="button" class="chip" onclick="setSurveyCompassInput(${d.deg}, 'manual')">${d.ar} (${d.deg}°)</button>`).join('')}
+        </div>
+        <label class="lbl">الزاوية الدقيقة بالدرجات (0° – 359°):</label>
+        <input id="svCompassDegInp" type="number" inputmode="numeric" min="0" max="359" class="inp" style="direction:ltr;text-align:center;font-weight:bold;" value="${esc(curDeg)}" placeholder="مثلاً: 90" oninput="previewSurveyCompassInput(this.value)">
+        <div class="grid-2" style="margin-top:6px;">
+            <button class="btn btn-green" onclick="saveSurveyCompassValue()">✓ اعتماد الاتجاه</button>
+            <button class="btn btn-outline" onclick="stopSurveyCompassSensor();closeModal()">إلغاء</button>
+        </div>
+    `);
+}
+
+function previewSurveyCompassInput(v) {
+    const n = parseFloat(v);
+    const el = document.getElementById('svCompassReadout');
+    if (el) el.textContent = (!isNaN(n) && n >= 0 && n <= 360) ? `${Math.round(n % 360)}° (${azimuthToCardinal(n)})` : '—°';
+}
+
+function setSurveyCompassInput(deg, src) {
+    stopSurveyCompassSensor();
+    const inp = document.getElementById('svCompassDegInp');
+    if (inp) { inp.value = String(Math.round(deg)); inp.dataset.src = src || 'manual'; }
+    previewSurveyCompassInput(deg);
+    const st = document.getElementById('svCompassStatus');
+    if (st) st.textContent = src === 'sensor' ? '📡 تم الالتقاط من بوصلة الهاتف' : '✍️ إدخال يدوي';
+}
+
+async function startSurveyCompassSensor() {
+    const st = document.getElementById('svCompassStatus');
+    try {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            const perm = await DeviceOrientationEvent.requestPermission();
+            if (perm !== 'granted') {
+                if (st) st.textContent = '⚠️ لم يتم منح إذن البوصلة — استخدم الأزرار اليدوية بالأسفل';
+                return;
+            }
+        }
+    } catch (err) {
+        if (st) st.textContent = '⚠️ البوصلة تتطلب HTTPS أو إذن Safari — استخدم الإدخال اليدوي';
         return;
     }
 
-    showToast('⏳ جاري بناء إكسيل الجرد المستقل (شيت الأعداد + شيت التفاصيل والصور)...');
+    stopSurveyCompassSensor();
+    if (st) st.textContent = '📡 جاري قراءة البوصلة... ثبّت الهاتف باتجاه امتداد المنطقة';
+    let gotReading = false;
+    _svCompassListener = (ev) => {
+        let heading = null;
+        if (typeof ev.webkitCompassHeading === 'number' && !isNaN(ev.webkitCompassHeading)) {
+            heading = ev.webkitCompassHeading;
+        } else if (typeof ev.alpha === 'number' && !isNaN(ev.alpha)) {
+            heading = (360 - ev.alpha) % 360;
+        }
+        if (heading !== null) {
+            gotReading = true;
+            const rounded = Math.round(((heading % 360) + 360) % 360);
+            const inp = document.getElementById('svCompassDegInp');
+            if (inp) { inp.value = String(rounded); inp.dataset.src = 'sensor'; }
+            previewSurveyCompassInput(rounded);
+            if (st) st.textContent = '📡 قراءة حية — اضغط «اعتماد الاتجاه» لتثبيتها';
+        }
+    };
+    window.addEventListener('deviceorientationabsolute', _svCompassListener, true);
+    window.addEventListener('deviceorientation', _svCompassListener, true);
+    setTimeout(() => {
+        if (!gotReading && _svCompassListener) {
+            if (st) st.textContent = '⚠️ لا يتوفر حساس بوصلة على هذا الجهاز — اختر الاتجاه يدوياً بالأسفل';
+        }
+    }, 2200);
+}
+
+function saveSurveyCompassValue() {
+    stopSurveyCompassSensor();
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sv = ensureZoneSurvey(zone, site);
+    const inp = document.getElementById('svCompassDegInp');
+    const raw = (inp ? inp.value : '').trim();
+    if (raw === '') {
+        sv.compass = { azimuthDeg: null, cardinal: '', source: '' };
+    } else {
+        const n = Math.round(((parseFloat(raw) % 360) + 360) % 360);
+        if (isNaN(n)) { showToast('⚠️ أدخل زاوية صحيحة من 0 إلى 359'); return; }
+        sv.compass = { azimuthDeg: n, cardinal: azimuthToCardinal(n), source: (inp && inp.dataset.src) || 'manual' };
+    }
+    sv.updatedAt = Date.now();
+    saveState();
+    closeModal();
+    renderSurveyStudioOnly();
+    showToast('🧭 تم حفظ اتجاه المنطقة');
+}
+
+// ---------------- Section CRUD Modal ----------------
+function openSurveySectionModal(secId = null) {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sv = ensureZoneSurvey(zone, site);
+    const existing = secId ? sv.sections.find(s => s.id === secId) : null;
+    const nextIdx = sv.sections.length;
+    const prevSec = !existing && nextIdx > 0 ? sv.sections[nextIdx - 1] : null;
+    const defW = existing ? existing.widthStartM : (prevSec ? (prevSec.widthEndM || prevSec.widthStartM || '') : '');
+
+    openModal(`
+        <h3 class="card-title">${existing ? '✏️ تعديل سكشن' : '📐 إضافة سكشن جديد'} — ${esc(zone.name)}</h3>
+        <div class="grid-2" style="margin-bottom:6px;">
+            <div>
+                <label class="lbl">رمز السكشن:</label>
+                <input id="svSecCode" class="inp" style="margin-bottom:0;direction:ltr;font-weight:bold;" value="${esc(existing ? existing.code : `SEC-${nextIdx}`)}" placeholder="SEC-1">
+            </div>
+            <div>
+                <label class="lbl">نوع السكشن (طبقة CAD):</label>
+                <select id="svSecKind" class="inp" style="margin-bottom:0;">
+                    ${SURVEY_SECTION_KINDS.map(k => `<option value="${k.id}" ${(existing ? existing.kind : 'softscape') === k.id ? 'selected' : ''}>${k.ar}</option>`).join('')}
+                </select>
+            </div>
+        </div>
+        <label class="lbl">الوصف الرسمي للسكشن:</label>
+        <div class="inp-wrap">
+            <input id="svSecTitle" class="inp" value="${esc(existing ? existing.title : '')}" placeholder="مثلاً: حوض الزراعة الرئيسي / لوحة المتحدة / منطقة الاستراحة">
+            <button class="clr-btn" onclick="quickClearField('svSecTitle')">✕</button>
+        </div>
+        <div class="grid-3" style="gap:5px;margin-bottom:6px;">
+            <div>
+                <label class="lbl">الطول (m):</label>
+                <input id="svSecLen" type="text" inputmode="decimal" class="inp" style="margin-bottom:0;direction:ltr;text-align:center;font-weight:bold;" value="${existing && existing.lengthM != null ? esc(String(existing.lengthM)) : ''}" placeholder="مثلاً: 18">
+            </div>
+            <div>
+                <label class="lbl">عرض البداية (m):</label>
+                <input id="svSecW1" type="text" inputmode="decimal" class="inp" style="margin-bottom:0;direction:ltr;text-align:center;font-weight:bold;" value="${defW !== '' && defW != null ? esc(String(defW)) : ''}" placeholder="مثلاً: 3.70">
+            </div>
+            <div>
+                <label class="lbl">عرض النهاية (تدرّج m):</label>
+                <input id="svSecW2" type="text" inputmode="decimal" class="inp" style="margin-bottom:0;direction:ltr;text-align:center;" value="${existing && existing.widthEndM != null && existing.widthEndM !== '' ? esc(String(existing.widthEndM)) : ''}" placeholder="نفس البداية">
+            </div>
+        </div>
+        ${sv.shapeType === 'l_shape' ? `
+        <label class="lbl">زاوية انعطاف هذا السكشن عن السابق (درجة — 0 مستقيم، 90 يمين، -90 يسار):</label>
+        <input id="svSecTurn" type="number" inputmode="numeric" class="inp" style="direction:ltr;text-align:center;" value="${existing && existing.turnAngleDeg ? esc(String(existing.turnAngleDeg)) : '0'}">` : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <label class="lbl" style="margin:0;">ملاحظة السكشن (اختياري):</label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="startDictation('svSecNote')">🎤 إملاء</button>
+        </div>
+        <textarea id="svSecNote" class="inp" rows="2" placeholder="أي تفاصيل إضافية لهذا السكشن...">${esc(existing ? (existing.note || '') : '')}</textarea>
+        <div class="grid-2" style="margin-top:6px;">
+            <button class="btn btn-green" onclick="saveSurveySection('${secId || ''}')">💾 حفظ السكشن</button>
+            <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+        </div>
+    `);
+}
+
+function saveSurveySection(secId) {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sv = ensureZoneSurvey(zone, site);
+
+    const code = (document.getElementById('svSecCode')?.value || '').trim() || `SEC-${sv.sections.length}`;
+    const kind = document.getElementById('svSecKind')?.value || 'softscape';
+    const title = (document.getElementById('svSecTitle')?.value || '').trim() || getSurveySectionKindDef(kind).ar;
+    const len = parseFloat(parseLocalizedDecimal(document.getElementById('svSecLen')?.value || ''));
+    const w1 = parseFloat(parseLocalizedDecimal(document.getElementById('svSecW1')?.value || ''));
+    const w2Raw = parseLocalizedDecimal(document.getElementById('svSecW2')?.value || '');
+    const w2 = w2Raw ? parseFloat(w2Raw) : null;
+    const turnEl = document.getElementById('svSecTurn');
+    const turnAngleDeg = turnEl ? (parseFloat(turnEl.value) || 0) : 0;
+    const note = (document.getElementById('svSecNote')?.value || '').trim();
+
+    if (isNaN(len) || len <= 0) { showToast('⚠️ أدخل طول السكشن بالمتر (أكبر من 0)'); return; }
+    if (isNaN(w1) || w1 <= 0) { showToast('⚠️ أدخل عرض البداية بالمتر (أكبر من 0)'); return; }
+
+    pushUndo(secId ? `تعديل سكشن ${code}` : `إضافة سكشن ${code}`);
+    if (secId) {
+        const sec = sv.sections.find(s => s.id === secId);
+        if (sec) {
+            sec.code = code; sec.kind = kind; sec.title = title;
+            sec.lengthM = len; sec.widthStartM = w1;
+            sec.widthEndM = (!isNaN(w2) && w2 > 0) ? w2 : null;
+            sec.turnAngleDeg = turnAngleDeg;
+            sec.note = note;
+        }
+    } else {
+        sv.sections.push({
+            id: 'sec_' + Date.now(),
+            code, kind, title,
+            lengthM: len, widthStartM: w1,
+            widthEndM: (!isNaN(w2) && w2 > 0) ? w2 : null,
+            turnAngleDeg, note, photos: [], elements: []
+        });
+    }
+    sv.updatedAt = Date.now();
+    saveState();
+    closeModal();
+    renderSurveyStudioOnly();
+    showToast(`✅ تم حفظ السكشن ${code}`);
+}
+
+function deleteSurveySection(secId) {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone || !zone.survey) return;
+    if (!confirm('حذف هذا السكشن وجميع العناصر بداخله؟')) return;
+    pushUndo('حذف سكشن مسح هندسي');
+    zone.survey.sections = (zone.survey.sections || []).filter(s => s.id !== secId);
+    zone.survey.updatedAt = Date.now();
+    saveState();
+    renderSurveyStudioOnly();
+    showToast('🗑️ تم حذف السكشن');
+}
+
+function moveSurveySection(idx, delta) {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone || !zone.survey) return;
+    const arr = zone.survey.sections;
+    const tgt = idx + delta;
+    if (tgt < 0 || tgt >= arr.length) return;
+    const tmp = arr[idx]; arr[idx] = arr[tgt]; arr[tgt] = tmp;
+    zone.survey.updatedAt = Date.now();
+    saveState();
+    renderSurveyStudioOnly();
+}
+
+// ---------------- Element / Obstacle CRUD Modal (with cm -> m instant toggle) ----------------
+let _svElInputUnit = 'm';
+
+function openSurveyElementModal(secId, elId = null) {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone || !zone.survey) return;
+    const sec = (zone.survey.sections || []).find(s => s.id === secId);
+    if (!sec) return;
+    const existing = elId ? (sec.elements || []).find(x => x.id === elId) : null;
+    const initType = existing ? existing.typeId : 'manhole_sub';
+    const def = getSurveyElementDef(initType);
+    _svElInputUnit = 'm';
+
+    const groups = [...new Set(SURVEY_ELEMENT_CATALOG.map(x => x.group))];
+    const customList = Array.isArray(site.customSurveyElements) ? site.customSurveyElements : [];
+    const nextNum = (sec.elements || []).length + 1;
+    const defaultCode = existing ? existing.code : `${def.prefix}-${(sec.code || 'S').replace(/^SEC-/i, 'S')}-${nextNum}`;
+    const initRef = existing ? existing.refFrom : ((sec.elements || []).length > 0 ? 'prev_el_end' : 'sec_start');
+    const initTrans = existing ? existing.transAlign : 'curb_encroach';
+    const trObj = SURVEY_TRANS_OPTIONS.find(t => t.id === initTrans) || SURVEY_TRANS_OPTIONS[0];
+
+    openModal(`
+        <h3 class="card-title">${existing ? '✏️ تعديل عنصر' : '➕ إضافة عنصر / عائق'} (${esc(sec.code)})</h3>
+        <label class="lbl">نوع العنصر (التسمية الهندسية الرسمية):</label>
+        <select id="svElType" class="inp" style="margin-bottom:6px;" onchange="onSurveyElTypeChange(this.value, '${secId}', ${existing ? 'true' : 'false'})">
+            ${groups.map(g => `<optgroup label="${esc(g)}">${SURVEY_ELEMENT_CATALOG.filter(x => x.group === g).map(x => `<option value="${x.id}" ${x.id === initType ? 'selected' : ''}>${esc(x.ar)} — ${esc(x.en)}</option>`).join('')}</optgroup>`).join('')}
+        </select>
+
+        <div id="svElCustomWrap" style="display:${initType === 'custom' ? 'block' : 'none'};margin-bottom:6px;">
+            <label class="lbl">اسم العنصر المخصص الرسمي:</label>
+            <input id="svElCustomName" list="svCustomElsDatalist" class="inp" style="margin-bottom:0;" value="${esc(existing ? (existing.customName || '') : '')}" placeholder="مثلاً: خزان وقود / غرفة حارس...">
+            <datalist id="svCustomElsDatalist">${customList.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:6px;">
+            <div>
+                <label class="lbl">الرمز الهندسي (Code):</label>
+                <input id="svElCode" class="inp" style="margin-bottom:0;direction:ltr;font-weight:bold;" value="${esc(defaultCode)}">
+            </div>
+            <div id="svElSubTypeWrap" style="display:${def.hasSubType ? 'block' : 'none'};">
+                <label class="lbl">تصنيف المنهول:</label>
+                <select id="svElSubType" class="inp" style="margin-bottom:0;">
+                    ${['تصريف / مجاري', 'كهرباء', 'ري', 'اتصالات'].map(st => `<option value="${st}" ${(existing && existing.subType === st) ? 'selected' : ''}>${st}</option>`).join('')}
+                </select>
+            </div>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:8px;margin-bottom:7px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <b style="font-size:12px;color:#0f766e;">📏 أبعاد العنصر والتموضع العرضي</b>
+                <div class="sv-unit-toggle">
+                    <button type="button" id="svUnitBtnM" class="sv-unit-btn active" onclick="setSurveyElUnit('m')">متر (m)</button>
+                    <button type="button" id="svUnitBtnCm" class="sv-unit-btn" onclick="setSurveyElUnit('cm')">سم (cm → m)</button>
+                </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:6px;">
+                <div>
+                    <label class="lbl">الطول الموازي للشارع (<span class="svUnitLbl">m</span>):</label>
+                    <input id="svElLen" type="text" inputmode="decimal" class="inp" style="margin-bottom:0;direction:ltr;text-align:center;font-weight:bold;" value="${existing && existing.lengthM != null ? esc(String(existing.lengthM)) : String(def.defL)}">
+                </div>
+                <div>
+                    <label class="lbl">العرض باتجاه الحوض (<span class="svUnitLbl">m</span>):</label>
+                    <input id="svElWid" type="text" inputmode="decimal" class="inp" style="margin-bottom:0;direction:ltr;text-align:center;font-weight:bold;" value="${existing && existing.widthM != null ? esc(String(existing.widthM)) : String(def.defW)}">
+                </div>
+            </div>
+            <label class="lbl">التموضع العرضي داخل السكشن:</label>
+            <select id="svElTrans" class="inp" style="margin-bottom:5px;" onchange="onSurveyElTransChange(this.value)">
+                ${SURVEY_TRANS_OPTIONS.map(t => `<option value="${t.id}" ${t.id === initTrans ? 'selected' : ''}>${t.ar}</option>`).join('')}
+            </select>
+            <div id="svElTransOffWrap" style="display:${trObj.needsOffset ? 'block' : 'none'};">
+                <label class="lbl"><span id="svElTransOffLbl">${esc(trObj.offsetLbl || 'المسافة العرضية')}</span> (<span class="svUnitLbl">m</span>):</label>
+                <input id="svElTransOff" type="text" inputmode="decimal" class="inp" style="margin-bottom:0;direction:ltr;text-align:center;font-weight:bold;" value="${existing && existing.transOffsetM != null ? esc(String(existing.transOffsetM)) : ''}" placeholder="مثلاً: 0.20 أو 20 بالسم">
+            </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:6px;">
+            <div>
+                <label class="lbl">مرجع قياس المسافة الطولية:</label>
+                <select id="svElRef" class="inp" style="margin-bottom:0;">
+                    ${SURVEY_REF_OPTIONS.map(r => `<option value="${r.id}" ${r.id === initRef ? 'selected' : ''}>${r.ar}</option>`).join('')}
+                </select>
+            </div>
+            <div>
+                <label class="lbl">المسافة الطولية (دائماً بالمتر m):</label>
+                <input id="svElDist" type="text" inputmode="decimal" class="inp" style="margin-bottom:0;direction:ltr;text-align:center;font-weight:bold;" value="${existing && existing.distM != null ? esc(String(existing.distM)) : ''}" placeholder="مثلاً: 4.70">
+            </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:7px;">
+            <input type="checkbox" id="svElDeduct" ${(existing ? existing.deductArea !== false : def.deduct) ? 'checked' : ''}>
+            <label for="svElDeduct" style="font-size:11.5px;font-weight:bold;cursor:pointer;">خصم مساحة هذا العنصر من «صافي مساحة الزراعة»</label>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <label class="lbl" style="margin:0;">ملاحظة ميدانية للعنصر (اختياري):</label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="startDictation('svElNote')">🎤 إملاء</button>
+        </div>
+        <input id="svElNote" class="inp" value="${esc(existing ? (existing.note || '') : '')}" placeholder="مثلاً: غطاء خرساني مكسور / ملاصق لأنبوب التنقيط...">
+
+        <div class="grid-2" style="margin-top:6px;">
+            <button class="btn btn-green" onclick="saveSurveyElement('${secId}', '${elId || ''}')">💾 حفظ العنصر</button>
+            <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+        </div>
+    `);
+}
+
+function setSurveyElUnit(unit) {
+    if (unit === _svElInputUnit) return;
+    const factor = unit === 'cm' ? 100 : 0.01;
+    ['svElLen', 'svElWid', 'svElTransOff'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || !el.value.trim()) return;
+        const n = parseFloat(parseLocalizedDecimal(el.value));
+        if (!isNaN(n) && n > 0) {
+            const conv = n * factor;
+            el.value = unit === 'cm' ? String(Math.round(conv * 10) / 10) : String(Number(conv.toFixed(3)));
+        }
+    });
+    _svElInputUnit = unit;
+    document.getElementById('svUnitBtnM')?.classList.toggle('active', unit === 'm');
+    document.getElementById('svUnitBtnCm')?.classList.toggle('active', unit === 'cm');
+    document.querySelectorAll('.svUnitLbl').forEach(sp => { sp.textContent = unit; });
+}
+
+function onSurveyElTypeChange(typeId, secId, isEdit) {
+    const def = getSurveyElementDef(typeId);
+    const cWrap = document.getElementById('svElCustomWrap');
+    const sWrap = document.getElementById('svElSubTypeWrap');
+    if (cWrap) cWrap.style.display = typeId === 'custom' ? 'block' : 'none';
+    if (sWrap) sWrap.style.display = def.hasSubType ? 'block' : 'none';
+    const dChk = document.getElementById('svElDeduct');
+    if (dChk) dChk.checked = !!def.deduct;
+    if (!isEdit) {
+        const mult = _svElInputUnit === 'cm' ? 100 : 1;
+        const lEl = document.getElementById('svElLen');
+        const wEl = document.getElementById('svElWid');
+        if (lEl) lEl.value = String(Number((def.defL * mult).toFixed(2)));
+        if (wEl) wEl.value = String(Number((def.defW * mult).toFixed(2)));
+        const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
+        const sec = zone && zone.survey ? (zone.survey.sections || []).find(s => s.id === secId) : null;
+        const cEl = document.getElementById('svElCode');
+        if (cEl && sec) {
+            const nextNum = (sec.elements || []).length + 1;
+            cEl.value = `${def.prefix}-${(sec.code || 'S').replace(/^SEC-/i, 'S')}-${nextNum}`;
+        }
+    }
+}
+
+function onSurveyElTransChange(transId) {
+    const trObj = SURVEY_TRANS_OPTIONS.find(t => t.id === transId) || SURVEY_TRANS_OPTIONS[0];
+    const wrap = document.getElementById('svElTransOffWrap');
+    const lbl = document.getElementById('svElTransOffLbl');
+    if (wrap) wrap.style.display = trObj.needsOffset ? 'block' : 'none';
+    if (lbl && trObj.offsetLbl) lbl.textContent = trObj.offsetLbl;
+}
+
+function saveSurveyElement(secId, elId) {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    const sec = zone && zone.survey ? (zone.survey.sections || []).find(s => s.id === secId) : null;
+    if (!sec) return;
+
+    const typeId = document.getElementById('svElType')?.value || 'custom';
+    const def = getSurveyElementDef(typeId);
+    const customName = typeId === 'custom' ? (document.getElementById('svElCustomName')?.value || '').trim() : '';
+    if (typeId === 'custom' && !customName) { showToast('⚠️ اكتب اسم العنصر المخصص'); return; }
+    if (customName) {
+        if (!Array.isArray(site.customSurveyElements)) site.customSurveyElements = [];
+        if (!site.customSurveyElements.includes(customName)) site.customSurveyElements.push(customName);
+    }
+
+    const scaleToM = _svElInputUnit === 'cm' ? 0.01 : 1;
+    const toM = (id) => {
+        const raw = parseLocalizedDecimal(document.getElementById(id)?.value || '');
+        const n = parseFloat(raw);
+        return (!isNaN(n) && n >= 0) ? Number((n * scaleToM).toFixed(3)) : 0;
+    };
+    const lengthM = toM('svElLen');
+    const widthM = toM('svElWid');
+    const transAlign = document.getElementById('svElTrans')?.value || 'curb_encroach';
+    const trObj = SURVEY_TRANS_OPTIONS.find(t => t.id === transAlign) || SURVEY_TRANS_OPTIONS[0];
+    const transOffsetM = trObj.needsOffset ? toM('svElTransOff') : 0;
+    const refFrom = document.getElementById('svElRef')?.value || 'sec_start';
+    const distRaw = parseFloat(parseLocalizedDecimal(document.getElementById('svElDist')?.value || ''));
+    const distM = (!isNaN(distRaw) && distRaw >= 0) ? Number(distRaw.toFixed(3)) : 0;
+    const code = (document.getElementById('svElCode')?.value || '').trim() || `${def.prefix}-${(sec.elements || []).length + 1}`;
+    const subType = def.hasSubType ? (document.getElementById('svElSubType')?.value || '') : '';
+    const deductArea = !!document.getElementById('svElDeduct')?.checked;
+    const note = (document.getElementById('svElNote')?.value || '').trim();
+
+    pushUndo(elId ? `تعديل عنصر ${code}` : `إضافة عنصر ${code}`);
+    if (!Array.isArray(sec.elements)) sec.elements = [];
+    if (elId) {
+        const el = sec.elements.find(x => x.id === elId);
+        if (el) {
+            Object.assign(el, { typeId, customName, code, subType, layer: def.layer, lengthM, widthM, transAlign, transOffsetM, refFrom, distM, deductArea, note });
+        }
+    } else {
+        sec.elements.push({
+            id: 'el_' + Date.now(),
+            typeId, customName, code, subType, layer: def.layer,
+            lengthM, widthM, transAlign, transOffsetM, refFrom, distM,
+            deductArea, note, photos: []
+        });
+    }
+    zone.survey.updatedAt = Date.now();
+    saveState();
+    closeModal();
+    renderSurveyStudioOnly();
+    showToast(`✅ تم حفظ العنصر ${code} بالمتر (${lengthM}×${widthM}m)`);
+}
+
+function deleteSurveyElement(secId, elId) {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    const sec = zone && zone.survey ? (zone.survey.sections || []).find(s => s.id === secId) : null;
+    if (!sec) return;
+    if (!confirm('حذف هذا العنصر؟')) return;
+    pushUndo('حذف عنصر مسح هندسي');
+    sec.elements = (sec.elements || []).filter(x => x.id !== elId);
+    zone.survey.updatedAt = Date.now();
+    saveState();
+    renderSurveyStudioOnly();
+    showToast('🗑️ تم حذف العنصر');
+}
+
+// ---------------- Phase 1 Export A: Illustrated A4 PDF Survey Notebook ----------------
+function exportZoneSurveyPdf() {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sv = ensureZoneSurvey(zone, site);
+    const m = computeZoneSurveyMetrics(zone);
+    const shapeDef = SURVEY_SHAPE_TYPES.find(x => x.id === sv.shapeType) || SURVEY_SHAPE_TYPES[0];
+    const totalPlants = (zone.plants || []).reduce((s, p) => s + Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0), 0);
+    const compassStr = sv.compass && sv.compass.azimuthDeg != null ? `${Math.round(sv.compass.azimuthDeg)}° (${sv.compass.cardinal || azimuthToCardinal(sv.compass.azimuthDeg)})` : 'غير محدد';
+
+    const renderPhotoGrid = (pids, capPrefix) => {
+        const urls = (pids || []).map(pid => getPhotoUrl(pid)).filter(Boolean);
+        if (!urls.length) return '';
+        return `<div class="pgrid">${urls.map((u, idx) => `<figure><img src="${u}"><figcaption>${esc(capPrefix)} — صورة ${idx + 1}</figcaption></figure>`).join('')}</div>`;
+    };
+
+    const zPanos = ensurePhotosArr(zone);
+    const frontTxt = sv.edges.frontType === 'sidewalk_curb'
+        ? `رصيف مشاة خرساني (${sv.edges.sidewalkWidthM || 0} م) + بردورة (${sv.edges.curbWidthM || 0} م)`
+        : (sv.edges.frontType === 'curb_only' ? `بردورة مباشرة (${sv.edges.curbWidthM || 0} م) بدون رصيف` : 'مفتوح بدون بردورة');
+    const backTxt = sv.edges.backType === 'wall'
+        ? `جدار فاصل / سور (سمك ${sv.edges.wallThickM || 0} م)${sv.edges.adjacentZoneName ? ` — ملاصق لمنطقة ${sv.edges.adjacentZoneName}` : ''}`
+        : (sv.edges.backType === 'fence' ? 'سياج شبكي / حديدي' : (sv.edges.backType === 'curb' ? 'بردورة رصيف' : 'مفتوح'));
+
+    const sectionsBlocks = (sv.sections || []).map((sec, sIdx) => {
+        const sm = m.sectionMeta[sec.id] || { chStart: 0, chEnd: 0, lengthM: 0, widthStartM: 0, widthEndM: 0, areaM2: 0 };
+        const kindDef = getSurveySectionKindDef(sec.kind);
+        const els = sec.elements || [];
+        return `
+        <div class="sec-box">
+            <div class="sec-hd">
+                <div><b>${esc(sec.code || `SEC-${sIdx}`)} — ${esc(sec.title || kindDef.ar)}</b> <span class="tag">${esc(kindDef.en)} | ${esc(kindDef.layer)}</span></div>
+                <div class="ch">CH ${sm.chStart.toFixed(2)} → ${sm.chEnd.toFixed(2)} m</div>
+            </div>
+            <div class="sec-meta">
+                الطول: <b>${sm.lengthM} م</b> | عرض البداية: <b>${sm.widthStartM} م</b> | عرض النهاية: <b>${sm.widthEndM} م</b> | المساحة: <b>${sm.areaM2.toFixed(2)} م²</b>
+                ${sec.turnAngleDeg ? ` | زاوية الانعطاف: <b>${sec.turnAngleDeg}°</b>` : ''}
+            </div>
+            ${sec.note ? `<div class="note-line"><b>ملاحظة السكشن:</b> ${esc(sec.note)}</div>` : ''}
+            ${renderPhotoGrid(sec.photos, sec.code || `SEC-${sIdx}`)}
+            ${els.length ? `
+            <table>
+                <thead>
+                    <tr>
+                        <th>الرمز</th><th>العنصر (Official / CAD)</th><th>الطبقة</th><th>CH البداية</th>
+                        <th>المرجع والمسافة</th><th>الأبعاد (L×W)</th><th>التموضع العرضي</th><th>الملاحظات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${els.map(el => {
+                        const eDef = getSurveyElementDef(el.typeId);
+                        const em = m.elementMeta[el.id] || { chStart: 0 };
+                        const refObj = SURVEY_REF_OPTIONS.find(r => r.id === el.refFrom) || SURVEY_REF_OPTIONS[0];
+                        const trObj = SURVEY_TRANS_OPTIONS.find(t => t.id === el.transAlign) || SURVEY_TRANS_OPTIONS[0];
+                        return `<tr>
+                            <td style="direction:ltr;font-weight:bold;">${esc(el.code)}</td>
+                            <td><b>${esc(el.customName || eDef.ar)}</b><br><span style="color:#64748b;font-size:9.5px;">${esc(eDef.en)}${el.subType ? ' — ' + esc(el.subType) : ''}</span></td>
+                            <td style="direction:ltr;font-family:monospace;font-size:9.5px;">${esc(el.layer || eDef.layer)}</td>
+                            <td style="direction:ltr;font-weight:bold;">${em.chStart.toFixed(2)} m</td>
+                            <td>${el.distM || 0} م<br><span style="font-size:9.5px;color:#475569;">${esc(refObj.ar)}</span></td>
+                            <td style="direction:ltr;">${el.lengthM || 0} × ${el.widthM || 0} m</td>
+                            <td>${esc(trObj.ar)}${el.transOffsetM ? ` (${el.transOffsetM} م)` : ''}</td>
+                            <td>${esc(el.note || '—')}</td>
+                        </tr>`;
+                    }).join('')}
+                </tbody>
+            </table>
+            ${els.map(el => renderPhotoGrid(el.photos, `${el.code} (${el.customName || getSurveyElementDef(el.typeId).ar})`)).join('')}
+            ` : ''}
+        </div>`;
+    }).join('');
+
+    const docHtml = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+    <title>Field_Survey_${esc(zone.name)}_${state.activeDate}</title>
+    <style>
+        @page { size: A4; margin: 10mm; }
+        body { font-family: Tahoma, Arial, sans-serif; font-size: 11px; color: #0f172a; margin: 0; padding: 10px; }
+        .hd { background: #0f766e; color: white; padding: 12px 14px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+        .kpi { border: 1px solid #cbd5e1; border-radius: 7px; padding: 7px; text-align: center; background: #f8fafc; }
+        .kpi b { display: block; font-size: 13px; color: #0f766e; direction: ltr; }
+        .meta-box { border: 1px solid #cbd5e1; border-radius: 7px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.6; }
+        .sec-box { border: 1px solid #94a3b8; border-radius: 8px; padding: 9px; margin-bottom: 10px; page-break-inside: avoid; }
+        .sec-hd { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 5px; }
+        .tag { background: #e0f2fe; color: #0369a1; font-size: 9.5px; padding: 2px 6px; border-radius: 5px; font-family: monospace; }
+        .ch { background: #0f172a; color: #fde047; font-family: monospace; font-size: 10px; padding: 2px 7px; border-radius: 5px; direction: ltr; }
+        .sec-meta { font-size: 11px; margin-bottom: 5px; color: #334155; }
+        .note-line { background: #f8fafc; padding: 5px 8px; border-radius: 5px; margin-bottom: 6px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 10px; }
+        th, td { border: 1px solid #cbd5e1; padding: 4px 5px; text-align: right; vertical-align: middle; }
+        th { background: #f1f5f9; font-weight: bold; }
+        .pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+        figure { margin: 0; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px; text-align: center; page-break-inside: avoid; }
+        figure img { width: 100%; max-height: 145px; object-fit: cover; border-radius: 4px; }
+        figcaption { font-size: 9.5px; color: #334155; margin-top: 3px; font-weight: bold; }
+        .warn { background: #fffbeb; border: 1px solid #f59e0b; padding: 7px 9px; border-radius: 7px; margin-bottom: 10px; color: #92400e; }
+        @media print { .no-print { display: none !important; } }
+    </style></head><body>
+    <div class="no-print" style="margin-bottom:10px;text-align:center;">
+        <button onclick="window.print()" style="background:#0f766e;color:white;border:none;padding:9px 20px;border-radius:8px;font-weight:bold;cursor:pointer;">🖨️ طباعة / حفظ دفتر المسح كـ PDF</button>
+    </div>
+    <div class="hd">
+        <div>
+            <div style="font-size:16px;font-weight:bold;">📐 دفتر المسح الميداني الهندسي (Field Survey Report)</div>
+            <div style="font-size:11.5px;opacity:0.95;">الموقع: ${esc(site.name)} | المنطقة: <b>${esc(zone.name)}</b> ${sv.cadRef ? `(${esc(sv.cadRef)})` : ''}</div>
+        </div>
+        <div style="text-align:left;font-size:11px;">التاريخ: ${state.activeDate}<br>الوحدة: المتر (Metric - m)<br>الاتجاه: ${esc(compassStr)}</div>
+    </div>
+    <div class="kpi-row">
+        <div class="kpi"><b>${m.totalLengthM.toFixed(2)} m</b><span>الطول / المحيط الكلي</span></div>
+        <div class="kpi"><b>${m.grossAreaM2.toFixed(2)} m²</b><span>المساحة الكلية</span></div>
+        <div class="kpi"><b>${m.netAreaM2.toFixed(2)} m²</b><span>صافي الزراعة (${m.donumNet.toFixed(3)} دونم)</span></div>
+        <div class="kpi"><b>${totalPlants}</b><span>إجمالي نباتات الجرد</span></div>
+    </div>
+    <div class="meta-box">
+        <b>النمط الهندسي:</b> ${esc(shapeDef.ar)} (${esc(shapeDef.en)})<br>
+        <b>الحافة الأمامية:</b> ${esc(frontTxt)} | <b>الحافة الخلفية:</b> ${esc(backTxt)}
+        ${sv.edges.endCurve ? `<br><b>قوس النهاية (End Curve):</b> نعم${sv.edges.endCurveRadiusM ? ` (نصف القطر ${sv.edges.endCurveRadiusM} م)` : ''}` : ''}
+        ${sv.freeNotes ? `<br><b>ملاحظات هندسية عامة:</b> ${esc(sv.freeNotes)}` : ''}
+    </div>
+    ${m.warnings.length ? `<div class="warn"><b>⚠️ تنبيهات المدقّق الهندسي (${m.warnings.length}):</b><br>${m.warnings.map(w => `• ${esc(w)}`).join('<br>')}</div>` : ''}
+    ${zPanos.length ? `<div class="sec-box"><b>🖼️ صور البانوراما العامة للمنطقة (${esc(zone.name)})</b>${renderPhotoGrid(zPanos, 'بانوراما ' + zone.name)}</div>` : ''}
+    ${sectionsBlocks || '<div class="meta-box">لم يتم تسجيل سكتشنات تفصيلية بعد.</div>'}
+    </body></html>`;
+
+    const w = window.open('', '_blank');
+    if (w) {
+        w.document.open(); w.document.write(docHtml); w.document.close();
+        setTimeout(() => { try { w.focus(); w.print(); } catch {} }, 350);
+    } else {
+        const ifr = document.createElement('iframe');
+        ifr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+        document.body.appendChild(ifr);
+        ifr.contentDocument.open(); ifr.contentDocument.write(docHtml); ifr.contentDocument.close();
+        setTimeout(() => { try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch {} setTimeout(() => ifr.remove(), 3000); }, 350);
+    }
+}
+
+// ---------------- Phase 1 Export B: Precision AutoCAD / AI Engineering Brief ----------------
+function buildZoneSurveyAiBriefText(site, zone) {
+    const sv = ensureZoneSurvey(zone, site);
+    const m = computeZoneSurveyMetrics(zone);
+    const shapeDef = SURVEY_SHAPE_TYPES.find(x => x.id === sv.shapeType) || SURVEY_SHAPE_TYPES[0];
+    const totalPlants = (zone.plants || []).reduce((s, p) => s + Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0), 0);
+
+    const lines = [
+        `# TFF FIELD SURVEY SPECIFICATION (AUTOCAD / DXF METRIC BRIEF)`,
+        `- Site: ${site.name}`,
+        `- Zone: ${zone.name}${sv.cadRef ? ` (CAD Ref: ${sv.cadRef})` : ''}`,
+        `- Date: ${state.activeDate} | Units: METERS (1 drawing unit = 1.000 m)`,
+        `- Geometry Template: ${shapeDef.en} (${shapeDef.ar})`,
+        `- Orientation / North Arrow: ${sv.compass && sv.compass.azimuthDeg != null ? `Zone Axis Azimuth = ${Math.round(sv.compass.azimuthDeg)}° (${sv.compass.cardinal || azimuthToCardinal(sv.compass.azimuthDeg)})` : 'Not specified (draw horizontal left-to-right, CH 0 at left)'}`,
+        `- Totals: Length/Perimeter = ${m.totalLengthM.toFixed(2)} m | Gross Area = ${m.grossAreaM2.toFixed(2)} m² | Deducted Structures = ${m.deductedAreaM2.toFixed(2)} m² | Net Softscape = ${m.netAreaM2.toFixed(2)} m² (${m.donumNet.toFixed(4)} Iraqi Donum) | Plant Inventory Total = ${totalPlants}`,
+        ``,
+        `## BOUNDARY EDGES & ADJACENCY`,
+        `- Front Edge (Road Side): ${sv.edges.frontType} | Concrete Sidewalk Width = ${sv.edges.frontType === 'sidewalk_curb' ? (sv.edges.sidewalkWidthM || 0) : 0} m | Curbstone Width = ${sv.edges.frontType !== 'open' ? (sv.edges.curbWidthM || 0) : 0} m`,
+        `- Back Edge: ${sv.edges.backType}${sv.edges.backType === 'wall' ? ` | Divider Wall Thickness = ${sv.edges.wallThickM || 0} m` : ''}`,
+        `- Adjacent Zone Behind Back Edge: ${sv.edges.adjacentZoneName || 'None'}`,
+        `- End Curve (Arc): ${sv.edges.endCurve ? `YES${sv.edges.endCurveRadiusM ? ` (Radius = ${sv.edges.endCurveRadiusM} m)` : ' (Semi-circular match to end width)'}` : 'NO'}`,
+        ``
+    ];
+
+    if (sv.shapeType === 'circle') {
+        lines.push(`## CIRCULAR GEOMETRY`, `- Outer Diameter: ${sv.circle.outerDiamM || 0} m | Inner Diameter: ${sv.circle.innerDiamM || 0} m`, ``);
+    } else if (sv.shapeType === 'polygon') {
+        lines.push(`## POLYGON SIDES & TRIANGULATION DIAGONALS`);
+        (sv.polygonSides || []).forEach((s, i) => lines.push(`- Side ${i + 1}: ${s.lenM || 0} m`));
+        (sv.polygonDiagonals || []).forEach((d, i) => lines.push(`- Diagonal (V1 -> V${i + 3}): ${d.lenM || 0} m`));
+        lines.push(``);
+    }
+
+    lines.push(`## SEQUENTIAL SECTIONS & ELEMENTS (CANONICAL METERS & CHAINAGE)`);
+    (sv.sections || []).forEach((sec, sIdx) => {
+        const sm = m.sectionMeta[sec.id] || { chStart: 0, chEnd: 0, lengthM: 0, widthStartM: 0, widthEndM: 0, areaM2: 0 };
+        const kDef = getSurveySectionKindDef(sec.kind);
+        lines.push(
+            `### ${sec.code || `SEC-${sIdx}`}: ${sec.title || kDef.en} [Layer: ${kDef.layer}]`,
+            `- Chainage: CH ${sm.chStart.toFixed(2)} m -> CH ${sm.chEnd.toFixed(2)} m (Length = ${sm.lengthM} m)`,
+            `- Width: Start = ${sm.widthStartM} m -> End = ${sm.widthEndM} m (Area = ${sm.areaM2.toFixed(2)} m²)${sec.turnAngleDeg ? ` | Turn Angle = ${sec.turnAngleDeg}°` : ''}`
+        );
+        if (sec.note) lines.push(`- Section Note: ${sec.note}`);
+        (sec.elements || []).forEach(el => {
+            const eDef = getSurveyElementDef(el.typeId);
+            const em = m.elementMeta[el.id] || { chStart: 0, chEnd: 0 };
+            const trObj = SURVEY_TRANS_OPTIONS.find(t => t.id === el.transAlign) || SURVEY_TRANS_OPTIONS[0];
+            lines.push(`  * [${el.code}] ${el.customName || eDef.en}${el.subType ? ` (${el.subType})` : ''} | Layer: ${el.layer || eDef.layer} | CH ${em.chStart.toFixed(2)}..${em.chEnd.toFixed(2)} m | Size: ${el.lengthM || 0}m (L) x ${el.widthM || 0}m (W) | Transverse: ${trObj.en}${el.transOffsetM ? ` (${el.transOffsetM} m)` : ''}${el.note ? ` | Note: ${el.note}` : ''}`);
+        });
+    });
+
+    if (sv.edges.adjacentZoneId) {
+        const adjZ = (site.inventory || []).find(z => z.id === sv.edges.adjacentZoneId);
+        if (adjZ && adjZ.survey) {
+            const adjM = computeZoneSurveyMetrics(adjZ);
+            lines.push(``, `## LINKED ADJACENT ZONE SUMMARY (${adjZ.name})`, `- Total Length: ${adjM.totalLengthM.toFixed(2)} m | Gross Area: ${adjM.grossAreaM2.toFixed(2)} m² | Net Softscape: ${adjM.netAreaM2.toFixed(2)} m²`);
+        }
+    }
+
+    if (sv.freeNotes) lines.push(``, `## ENGINEER FREE NOTES`, sv.freeNotes);
+    if (m.warnings.length) {
+        lines.push(``, `## VALIDATOR WARNINGS TO VERIFY`);
+        m.warnings.forEach(w => lines.push(`- ${w}`));
+    }
+    lines.push(``, `## CAD LAYER STANDARDS`, `- TFF_SOFTSCAPE (Green), TFF_HARDSCAPE (Gray), TFF_CURBSTONE (Yellow), TFF_WALLS (Red), TFF_STRUCTURES (Cyan), TFF_DRAINAGE (Blue/Magenta), TFF_IRRIGATION (Dark Green), TFF_UTILITIES (Orange), TFF_LANDMARKS (Cyan Dashed), TFF_DIMENSIONS (Orange), TFF_TEXT (White).`);
+    return lines.join('\n');
+}
+
+function openZoneSurveyAiBriefModal() {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const briefTxt = buildZoneSurveyAiBriefText(site, zone);
+    openModal(`
+        <h3 class="card-title">🤖 الحزمة الهندسية للـ AutoCAD / AI (${esc(zone.name)})</h3>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:7px;">ملخص هندسي منظم بوحدة المتر وإحداثيات Chainage وأسماء الطبقات (Layers) — انسخه مباشرة للذكاء الاصطناعي أو للرسام الهندسي لرسم مطابق 99%.</div>
+        <textarea id="svAiBriefTxt" class="inp" rows="11" readonly style="font-size:11px;direction:ltr;text-align:left;font-family:monospace;">${esc(briefTxt)}</textarea>
+        <div class="grid-2" style="margin-bottom:7px;">
+            <button class="btn btn-green" onclick="copyZoneSurveyAiBrief()">📋 نسخ الحزمة الهندسية</button>
+            <button class="btn btn-blue" onclick="shareZoneSurveyJsonFile()">📤 مشاركة ملف المسح (.json)</button>
+        </div>
+        <button class="btn btn-outline btn-full" style="margin-bottom:0;" onclick="closeModal()">إغلاق</button>
+    `);
+}
+
+function copyZoneSurveyAiBrief() {
+    const txt = document.getElementById('svAiBriefTxt')?.value || '';
+    navigator.clipboard.writeText(txt)
+        .then(() => showToast('📋 تم نسخ الحزمة الهندسية الجاهزة للـ AutoCAD / AI!'))
+        .catch(() => showToast('⚠️ تعذر النسخ التلقائي — حدد النص وانسخه يدوياً'));
+}
+
+async function shareZoneSurveyJsonFile() {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sv = ensureZoneSurvey(zone, site);
+    const payload = {
+        format: 'TFF_FIELD_SURVEY_V1',
+        siteId: site.id,
+        siteName: site.name,
+        zoneId: zone.id,
+        zoneName: zone.name,
+        exportDate: state.activeDate,
+        metrics: computeZoneSurveyMetrics(zone),
+        survey: sv
+    };
+    const safeSlug = String(zone.name || 'Zone').replace(/[^\w\u0600-\u06FF-]+/g, '_');
+    const fileName = `TFF_Survey_${site.id}_${safeSlug}_${state.activeDate}.json`;
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    try {
+        const fObj = new File([blob], fileName, { type: 'text/plain' });
+        if (navigator.canShare && navigator.share && navigator.canShare({ files: [fObj] })) {
+            await navigator.share({ files: [fObj], title: fileName, text: `ملف المسح الهندسي — ${zone.name}` });
+            showToast('✅ تمت مشاركة ملف المسح!');
+            return;
+        }
+    } catch (err) {
+        if (err && err.name === 'AbortError') return;
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName;
+    a.click();
+    setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch {} }, 8000);
+    showToast(`✅ تم تنزيل ${fileName}`);
+}
+
+/* ================= V20.2: Standalone 2-Layer Inventory Excel Export (Scope Choice + Zone Overview Photos) ================= */
+function openInvExportScopeModal() {
+    const site = getSite();
+    const curZ = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    if (!curZ) { exportInventoryStandaloneExcel('all'); return; }
+    const curTot = (curZ.plants || []).reduce((s, p) => s + Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0), 0);
+    const allTot = (site.inventory || []).reduce((s, z) => s + (z.plants || []).reduce((ps, p) => ps + Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0), 0), 0);
+    openModal(`
+        <h3 class="card-title">📥 اختر نطاق تصدير إكسيل الجرد</h3>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">سيحتوي الملف المستقل على ورقتين (ملخص الأعداد + التفاصيل الكاملة والصور) بدون الدخول إلى الـ DFL.</div>
+        <button class="btn btn-green btn-full" style="padding:12px;margin-bottom:7px;" onclick="closeModal();exportInventoryStandaloneExcel('zone')">📍 المنطقة الحالية فقط: ${esc(curZ.name)} (${curTot} نبات)</button>
+        <button class="btn btn-blue btn-full" style="padding:12px;margin-bottom:7px;" onclick="closeModal();exportInventoryStandaloneExcel('all')">🌿 جميع مناطق الموقع (${site.inventory.length} مناطق — ${allTot} نبات)</button>
+        <button class="btn btn-outline btn-full" style="margin-bottom:0;" onclick="closeModal()">إغلاق</button>
+    `);
+}
+
+async function exportInventoryStandaloneExcel(scopeMode = null) {
+    if (typeof ExcelJS === 'undefined') { showToast('⚠️ مكتبة ExcelJS غير محملة'); return; }
+    const site = getSite();
+    const allZones = Array.isArray(site.inventory) ? site.inventory : [];
+
+    // Feature #2: Ask scope when inside a zone and site has >1 zones
+    if (scopeMode === null && activeInvZoneId && allZones.length > 1) {
+        openInvExportScopeModal();
+        return;
+    }
+
+    let invZones = allZones;
+    let scopeZoneObj = null;
+    if (scopeMode === 'zone' && activeInvZoneId) {
+        scopeZoneObj = allZones.find(z => z.id === activeInvZoneId) || null;
+        if (scopeZoneObj) invZones = [scopeZoneObj];
+    }
+
+    const hasAnyData = invZones.some(z =>
+        (z.note && z.note.trim()) ||
+        ensurePhotosArr(z).some(pid => !!getPhotoUrl(pid)) ||
+        (z.plants || []).some(p => {
+            const tot = Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0);
+            return tot > 0 || (p.entries && p.entries.length > 0) || (p.note && p.note.trim());
+        })
+    );
+    if (!hasAnyData) {
+        showToast(scopeZoneObj ? `⚠️ لا توجد بيانات جرد في منطقة ${scopeZoneObj.name} للتصدير` : '⚠️ لا توجد بيانات جرد للتصدير حالياً');
+        return;
+    }
+
+    const scopeLabel = scopeZoneObj ? `منطقة ${scopeZoneObj.name} فقط` : `جميع مناطق الموقع (${invZones.length})`;
+    showToast(`⏳ جاري بناء إكسيل الجرد (${scopeLabel})...`);
     try {
         const wb = new ExcelJS.Workbook();
         wb.creator = state.company.teamLead || 'TFF Operations Suite';
@@ -13371,7 +15090,10 @@ async function exportInventoryStandaloneExcel() {
         const sumWs = wb.addWorksheet('ملخص الأعداد', {
             views: [{ rightToLeft: true, state: 'frozen', ySplit: 2 }]
         });
-        const sumTitleRow = sumWs.addRow([`جرد النباتات — ملخص الأعداد فقط | ${site.name} | ${state.activeDate}`]);
+        const sumTitleText = scopeZoneObj
+            ? `جرد النباتات — ملخص الأعداد (${scopeZoneObj.name}) | ${site.name} | ${state.activeDate}`
+            : `جرد النباتات — ملخص الأعداد فقط | ${site.name} | ${state.activeDate}`;
+        const sumTitleRow = sumWs.addRow([sumTitleText]);
         sumWs.mergeCells(1, 1, 1, sumColsCount);
         sumTitleRow.height = 28;
         sumTitleRow.getCell(1).font = { bold: true, size: 13, color: { argb: 'FFFFFFFF' } };
@@ -13427,21 +15149,23 @@ async function exportInventoryStandaloneExcel() {
                 applyRowBorders(rObj, sumColsCount);
             });
 
-            // Zone Subtotal Row
-            const subVals = [`مجموع منطقة: ${z.name}`, `${activePlants.length} صنف`, zTot, ...HEALTH_CONDITIONS.map(c => zConds[c.id])];
-            const subRow = sumWs.addRow(subVals);
-            subRow.height = 22;
-            subRow.font = { bold: true, color: { argb: 'FF1E3A8A' } };
-            for (let c = 1; c <= sumColsCount; c++) {
-                const cell = subRow.getCell(c);
-                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
-                cell.alignment = { horizontal: c <= 2 ? 'right' : 'center', vertical: 'middle' };
+            if (!scopeZoneObj) {
+                const subVals = [`مجموع منطقة: ${z.name}`, `${activePlants.length} صنف`, zTot, ...HEALTH_CONDITIONS.map(c => zConds[c.id])];
+                const subRow = sumWs.addRow(subVals);
+                subRow.height = 22;
+                subRow.font = { bold: true, color: { argb: 'FF1E3A8A' } };
+                for (let c = 1; c <= sumColsCount; c++) {
+                    const cell = subRow.getCell(c);
+                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
+                    cell.alignment = { horizontal: c <= 2 ? 'right' : 'center', vertical: 'middle' };
+                }
+                applyRowBorders(subRow, sumColsCount);
             }
-            applyRowBorders(subRow, sumColsCount);
         });
 
-        // Grand Total Row
-        const grandVals = ['الإجمالي الكلي للموقع', `${zonesExported} منطقة | ${speciesRowsCount} صنف`, gTot, ...HEALTH_CONDITIONS.map(c => gConds[c.id])];
+        const grandTitle = scopeZoneObj ? `إجمالي منطقة: ${scopeZoneObj.name}` : 'الإجمالي الكلي للموقع';
+        const grandMeta = scopeZoneObj ? `${speciesRowsCount} صنف` : `${zonesExported} منطقة | ${speciesRowsCount} صنف`;
+        const grandVals = [grandTitle, grandMeta, gTot, ...HEALTH_CONDITIONS.map(c => gConds[c.id])];
         const grandRow = sumWs.addRow(grandVals);
         grandRow.height = 26;
         grandRow.font = { bold: true, size: 12, color: { argb: 'FFFFFFFF' } };
@@ -13458,13 +15182,17 @@ async function exportInventoryStandaloneExcel() {
         sumWs.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2, column: sumColsCount } };
 
         // =====================================================================
-        // LAYER 2: Full Details, Notes & Embedded Photos (التفاصيل الكاملة والصور)
+        // LAYER 2: Full Details, Zone Panoramas, Notes & Embedded Photos
         // =====================================================================
         let maxEntryPhotos = 1;
-        invZones.forEach(z => (z.plants || []).forEach(p => (p.entries || []).forEach(e => {
-            const cnt = ensurePhotosArr(e).filter(pid => !!getPhotoUrl(pid)).length;
-            if (cnt > maxEntryPhotos) maxEntryPhotos = cnt;
-        })));
+        invZones.forEach(z => {
+            const zPhCnt = ensurePhotosArr(z).filter(pid => !!getPhotoUrl(pid)).length;
+            if (zPhCnt > maxEntryPhotos) maxEntryPhotos = zPhCnt;
+            (z.plants || []).forEach(p => (p.entries || []).forEach(e => {
+                const cnt = ensurePhotosArr(e).filter(pid => !!getPhotoUrl(pid)).length;
+                if (cnt > maxEntryPhotos) maxEntryPhotos = cnt;
+            }));
+        });
 
         const baseDetCols = 10;
         const detColsCount = baseDetCols + maxEntryPhotos;
@@ -13472,7 +15200,10 @@ async function exportInventoryStandaloneExcel() {
             views: [{ rightToLeft: true, state: 'frozen', ySplit: 2 }]
         });
         const stopInfo = site.stopMarker ? ` | علامة التوقف: ${site.stopMarker}` : '';
-        const detTitleRow = entWs.addRow([`سجل الجرد التفصيلي والصور والملاحظات | ${site.name} | ${state.activeDate}${stopInfo}`]);
+        const detTitleText = scopeZoneObj
+            ? `سجل الجرد التفصيلي والصور (${scopeZoneObj.name}) | ${site.name} | ${state.activeDate}${stopInfo}`
+            : `سجل الجرد التفصيلي والصور والملاحظات | ${site.name} | ${state.activeDate}${stopInfo}`;
+        const detTitleRow = entWs.addRow([detTitleText]);
         entWs.mergeCells(1, 1, 1, detColsCount);
         detTitleRow.height = 28;
         detTitleRow.getCell(1).font = { bold: true, size: 13, color: { argb: 'FFFFFFFF' } };
@@ -13482,7 +15213,7 @@ async function exportInventoryStandaloneExcel() {
         const photoCols = Array.from({ length: maxEntryPhotos }, (_, k) => maxEntryPhotos === 1 ? 'الصورة' : `صورة ${k + 1}`);
         const detHeaders = [
             'المنطقة', 'النبات / الصنف', 'الاسم العلمي', 'التسلسل', 'التاريخ',
-            'الحالة الصحية', `الطول (${unit})`, 'ملاحظة القيد', 'ملاحظة الصنف', 'علامة التوقف',
+            'الحالة الصحية', `الطول (${unit})`, 'ملاحظة القيد', 'ملاحظة الصنف / المنطقة', 'علامة التوقف',
             ...photoCols
         ];
         const detHdrRow = entWs.addRow(detHeaders);
@@ -13495,7 +15226,7 @@ async function exportInventoryStandaloneExcel() {
             cell.border = thinBorder;
         }
 
-        const detWidths = [16, 22, 22, 11, 13, 17, 13, 26, 26, 16];
+        const detWidths = [16, 22, 22, 11, 13, 18, 13, 26, 28, 16];
         entWs.columns.forEach((col, i) => {
             col.width = i < detWidths.length ? detWidths[i] : 22;
         });
@@ -13505,6 +15236,41 @@ async function exportInventoryStandaloneExcel() {
         let photosEmbedded = 0;
 
         invZones.forEach(z => {
+            // Feature #4: Zone Panorama Overview Row (at top of each zone if zone has note or panorama photos)
+            const zPhotoUrls = ensurePhotosArr(z).map(pid => getPhotoUrl(pid)).filter(Boolean);
+            const zNote = (z.note || '').trim();
+            if (zNote || zPhotoUrls.length > 0) {
+                const hs = computeZoneHealthStats(z);
+                const hsTxt = hs.total > 0 ? `سليم ${hs.okPct}% | متضرر ${hs.warnPct}% | هالك ${hs.deadPct}%` : 'نظرة عامة';
+                const emptyImgCells = Array.from({ length: maxEntryPhotos }, () => '');
+                const ovRow = entWs.addRow([
+                    z.name, '📍 نظرة عامة / بانوراما المنطقة', '', 'عام', state.activeDate,
+                    hsTxt, '', '', zNote, site.stopMarker || '',
+                    ...emptyImgCells
+                ]);
+                ovRow.height = zPhotoUrls.length > 0 ? 96 : 28;
+                ovRow.font = { bold: true, color: { argb: 'FF0F766E' } };
+                for (let c = 1; c <= detColsCount; c++) {
+                    const cell = ovRow.getCell(c);
+                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
+                    cell.alignment = { horizontal: (c === 4 || c === 5 || c === 6 || c > baseDetCols) ? 'center' : 'right', vertical: 'middle', wrapText: true };
+                }
+                applyRowBorders(ovRow, detColsCount);
+                zPhotoUrls.forEach((dataUrl, pK) => {
+                    try {
+                        const imgId = wb.addImage({ base64: dataUrl, extension: detectImgExt(dataUrl) });
+                        entWs.addImage(imgId, {
+                            tl: { col: baseDetCols + pK + 0.08, row: rIdx - 1 + 0.08 },
+                            ext: { width: 128, height: 88 }
+                        });
+                        photosEmbedded++;
+                    } catch (imgErr) {
+                        console.warn('Skipped invalid zone panorama photo:', imgErr);
+                    }
+                });
+                rIdx++;
+            }
+
             (z.plants || []).forEach(p => {
                 const sciName = (state.company.speciesDict && state.company.speciesDict[p.name]) || '';
                 const entries = Array.isArray(p.entries) ? p.entries : [];
@@ -13555,7 +15321,6 @@ async function exportInventoryStandaloneExcel() {
                         rIdx++;
                     });
                 } else if (tot > 0 || (p.note && p.note.trim())) {
-                    // Fallback row for legacy counted plants or plant notes that have no individual entries
                     entriesExported++;
                     const condSummary = HEALTH_CONDITIONS
                         .filter(c => (p.counts && p.counts[c.id]) > 0)
@@ -13582,11 +15347,13 @@ async function exportInventoryStandaloneExcel() {
 
         const outBuffer = await wb.xlsx.writeBuffer();
         const blob = new Blob([outBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-        const fileName = `TFF_Inventory_${site.id}_${state.activeDate}.xlsx`;
+        const safeZoneSlug = scopeZoneObj ? '_' + String(scopeZoneObj.name || 'Zone').replace(/[^\w\u0600-\u06FF-]+/g, '_') : '';
+        const fileName = `TFF_Inventory_${site.id}${safeZoneSlug}_${state.activeDate}.xlsx`;
         window._lastExportedInvExcel = {
             blob,
             fileName,
-            stats: { zonesExported, speciesRowsCount, gTot, entriesExported, photosEmbedded }
+            scopeLabel,
+            stats: { zonesExported: scopeZoneObj ? 1 : zonesExported, speciesRowsCount, gTot, entriesExported, photosEmbedded }
         };
 
         const a = document.createElement('a');
@@ -13595,7 +15362,7 @@ async function exportInventoryStandaloneExcel() {
         a.click();
         setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch {} }, 8000);
 
-        showToast(`✅ تم تجهيز إكسيل الجرد المستقل (شيتان — ${gTot} نبات و${photosEmbedded} صورة)!`);
+        showToast(`✅ تم تجهيز إكسيل الجرد (${scopeLabel} — ${gTot} نبات و${photosEmbedded} صورة)!`);
         openInvExportReceiptModal();
     } catch (err) {
         console.error(err);
@@ -13611,7 +15378,7 @@ function openInvExportReceiptModal() {
         <h3 class="card-title">🌿 تم تجهيز إكسيل الجرد المستقل</h3>
         <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px;line-height:1.6;">
             <div style="font-weight:bold;color:#166534;direction:ltr;text-align:center;margin-bottom:6px;background:white;padding:5px;border-radius:6px;border:1px solid #bbf7d0;">📄 ${esc(res.fileName)}</div>
-            <div style="font-size:11.5px;color:#0f766e;margin-bottom:6px;text-align:center;">يحتوي على ورقتين مستقلتين عن الـ DFL: <b>ملخص الأعداد</b> + <b>التفاصيل الكاملة والصور</b></div>
+            <div style="font-size:11.5px;color:#0f766e;margin-bottom:6px;text-align:center;">النطاق: <b>${esc(res.scopeLabel || 'الموقع بالكامل')}</b> • ورقتان مستقلتان عن الـ DFL</div>
             <div class="grid-2" style="gap:4px;font-size:11.5px;">
                 <div>📍 المناطق: <b>${st.zonesExported}</b></div>
                 <div>🌱 الأصناف: <b>${st.speciesRowsCount}</b></div>
@@ -13643,7 +15410,7 @@ async function shareLastExportedInvExcel() {
     try {
         const fileObj = new File([res.blob], res.fileName, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         if (navigator.canShare && navigator.share && navigator.canShare({ files: [fileObj] })) {
-            await navigator.share({ files: [fileObj], title: res.fileName, text: `إكسيل جرد النباتات المستقل (${state.activeDate})` });
+            await navigator.share({ files: [fileObj], title: res.fileName, text: `إكسيل جرد النباتات المستقل (${res.scopeLabel || ''} — ${state.activeDate})` });
             showToast('✅ تمت المشاركة / الحفظ بنجاح!');
             return;
         }
@@ -16886,6 +18653,21 @@ function resolvePhotoStampLocation(photoCtx) {
             return `Zone: ${zObj.name.trim()}${pShort}`;
         }
     }
+    if (type === 'inv_zone' && ctx) {
+        const zObj = (site.inventory || []).find(x => x.id === ctx);
+        if (zObj) return `Zone: ${zObj.name.trim()} (Overview)`;
+    }
+    if (type === 'survey_sec' && ctx) {
+        const zObj = (site.inventory || []).find(x => x.id === ctx.zoneId);
+        const sObj = zObj && zObj.survey ? (zObj.survey.sections || []).find(s => s.id === ctx.secId) : null;
+        if (zObj && sObj) return `Zone: ${zObj.name.trim()} | ${sObj.code || 'SEC'}`;
+    }
+    if (type === 'survey_el' && ctx) {
+        const zObj = (site.inventory || []).find(x => x.id === ctx.zoneId);
+        const sObj = zObj && zObj.survey ? (zObj.survey.sections || []).find(s => s.id === ctx.secId) : null;
+        const eObj = sObj ? (sObj.elements || []).find(el => el.id === ctx.elId) : null;
+        if (zObj && sObj && eObj) return `Zone: ${zObj.name.trim()} | ${sObj.code || 'SEC'} | ${eObj.code || eObj.customName || 'EL'}`;
+    }
     if (type === 'issue' && site.issues && site.issues[ctx]) {
         const z = (site.issues[ctx].zone || '').trim();
         return z ? `Zone: ${z}` : '';
@@ -17120,6 +18902,18 @@ async function onPhotoSelected(e) {
         const p = z ? z.plants[ctx.pIdx] : null;
         const ent = p ? (p.entries || []).find(x => x.id === ctx.entryId) : null;
         if (ent) ensurePhotosArr(ent).push(...stampedUrls);
+    } else if (type === 'inv_zone') {
+        const z = (getSite().inventory || []).find(x => x.id === ctx);
+        if (z) ensurePhotosArr(z).push(...stampedUrls);
+    } else if (type === 'survey_sec' && ctx) {
+        const z = (getSite().inventory || []).find(x => x.id === ctx.zoneId);
+        const sec = z && z.survey ? (z.survey.sections || []).find(s => s.id === ctx.secId) : null;
+        if (sec) { ensurePhotosArr(sec).push(...stampedUrls); z.survey.updatedAt = Date.now(); }
+    } else if (type === 'survey_el' && ctx) {
+        const z = (getSite().inventory || []).find(x => x.id === ctx.zoneId);
+        const sec = z && z.survey ? (z.survey.sections || []).find(s => s.id === ctx.secId) : null;
+        const el = sec ? (sec.elements || []).find(x => x.id === ctx.elId) : null;
+        if (el) { ensurePhotosArr(el).push(...stampedUrls); z.survey.updatedAt = Date.now(); }
     }
     saveState(); renderAll(); showToast(withWm ? `📸 تم حفظ وختم ${stampedUrls.length} صورة بنجاح` : `🖼️ تم حفظ ${stampedUrls.length} صورة نظيفة بدون شريط معلومات`);
 }
@@ -17141,6 +18935,18 @@ function removePhotoFromItem(type, idx, photoIdx) {
         const p = z ? z.plants[pIdx] : null;
         const ent = p ? (p.entries || []).find(e => e.id === entryId) : null;
         if (ent) popOnly(ensurePhotosArr(ent));
+    } else if (type === 'inv_zone') {
+        const z = (getSite().inventory || []).find(x => x.id === idx);
+        if (z) popOnly(ensurePhotosArr(z));
+    } else if (type === 'survey_sec' && idx) {
+        const z = (getSite().inventory || []).find(x => x.id === idx.zoneId);
+        const sec = z && z.survey ? (z.survey.sections || []).find(s => s.id === idx.secId) : null;
+        if (sec) { popOnly(ensurePhotosArr(sec)); z.survey.updatedAt = Date.now(); }
+    } else if (type === 'survey_el' && idx) {
+        const z = (getSite().inventory || []).find(x => x.id === idx.zoneId);
+        const sec = z && z.survey ? (z.survey.sections || []).find(s => s.id === idx.secId) : null;
+        const el = sec ? (sec.elements || []).find(x => x.id === idx.elId) : null;
+        if (el) { popOnly(ensurePhotosArr(el)); z.survey.updatedAt = Date.now(); }
     }
     saveState(); renderAll(); showToast('🗑️ تم حذف الصورة (يمكنك التراجع ↩️)');
 }
@@ -17596,7 +19402,7 @@ function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
 async function downloadCompressedBackupWithPhotos() {
     showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
     const cloneState = JSON.parse(JSON.stringify(state));
-    cloneState.schemaVersion = 'V20.1';
+    cloneState.schemaVersion = 'V20.3';
     cloneState.exportScope = 'full_with_photos';
     const compressArr = async arr => {
         if (!Array.isArray(arr) || !arr.length) return [];
@@ -17610,8 +19416,15 @@ async function downloadCompressedBackupWithPhotos() {
     for (const s of Object.values(cloneState.sites || {})) {
         for (const iss of (s.issues || [])) iss.photos = await compressArr(iss.photos);
         for (const z of (s.inventory || [])) {
+            z.photos = await compressArr(z.photos);
             for (const p of (z.plants || [])) {
                 for (const e of (p.entries || [])) e.photos = await compressArr(e.photos);
+            }
+            if (z.survey && Array.isArray(z.survey.sections)) {
+                for (const sec of z.survey.sections) {
+                    sec.photos = await compressArr(sec.photos);
+                    for (const el of (sec.elements || [])) el.photos = await compressArr(el.photos);
+                }
             }
         }
         for (const dl of Object.values(s.logs || {})) {
@@ -17652,7 +19465,7 @@ function purgeOldPhotos() {
     const collectPids = arr => (arr || []).forEach(pid => { if (pid && !String(pid).startsWith('data:')) referencedPids.add(pid); });
     Object.values(state.sites || {}).forEach(s => {
         (s.issues || []).forEach(iss => collectPids(iss.photos));
-        (s.inventory || []).forEach(z => (z.plants || []).forEach(p => (p.entries || []).forEach(e => collectPids(e.photos))));
+        (s.inventory || []).forEach(z => { collectPids(z.photos); (z.plants || []).forEach(p => (p.entries || []).forEach(e => collectPids(e.photos))); if (z.survey && Array.isArray(z.survey.sections)) { z.survey.sections.forEach(sec => { collectPids(sec.photos); (sec.elements || []).forEach(el => collectPids(el.photos)); }); } });
         Object.values(s.logs || {}).forEach(dl => {
             (dl.tasks || []).forEach(t => collectPids(t.photos));
             (dl.meters || []).forEach(m => collectPids(m.photos));
@@ -17764,7 +19577,7 @@ function buildBackupExportPayload(scope = 'light') {
     cloneState.exportScope = includePhotos ? 'full_with_photos' : 'full_light';
     Object.values(cloneState.sites || {}).forEach(s => {
         (s.issues || []).forEach(iss => iss.photos = resArr(iss.photos));
-        (s.inventory || []).forEach(z => (z.plants || []).forEach(p => (p.entries || []).forEach(e => e.photos = resArr(e.photos))));
+        (s.inventory || []).forEach(z => { z.photos = resArr(z.photos); (z.plants || []).forEach(p => (p.entries || []).forEach(e => e.photos = resArr(e.photos))); if (z.survey && Array.isArray(z.survey.sections)) { z.survey.sections.forEach(sec => { sec.photos = resArr(sec.photos); (sec.elements || []).forEach(el => el.photos = resArr(el.photos)); }); } });
         Object.values(s.logs || {}).forEach(dl => {
             (dl.tasks || []).forEach(t => t.photos = resArr(t.photos));
             (dl.meters || []).forEach(m => m.photos = resArr(m.photos));
@@ -18147,6 +19960,16 @@ function executeBackupSmartMerge() {
             if (!curZ) {
                 curSite.inventory.push(JSON.parse(JSON.stringify(incZ)));
             } else {
+                if (incZ.note && !curZ.note) curZ.note = incZ.note;
+                if (Array.isArray(incZ.photos) && incZ.photos.length) {
+                    const curZp = ensurePhotosArr(curZ);
+                    incZ.photos.forEach(ph => { if (ph && !curZp.includes(ph)) curZp.push(ph); });
+                }
+                if (incZ.survey && typeof incZ.survey === 'object') {
+                    if (!curZ.survey || ((incZ.survey.updatedAt || 0) > (curZ.survey.updatedAt || 0))) {
+                        curZ.survey = JSON.parse(JSON.stringify(incZ.survey));
+                    }
+                }
                 (incZ.plants || []).forEach(incP => {
                     let curP = curZ.plants.find(p => p.name === incP.name);
                     if (!curP) {
@@ -19770,7 +21593,7 @@ function onBackupFileLoaded(e) {
 }
 
 function openModal(html) { document.getElementById('genericModalBody').innerHTML = html; document.getElementById('genericModal').classList.add('active'); setTimeout(triggerAllAutoGrows, 20); }
-function closeModal() { document.getElementById('genericModal').classList.remove('active'); }
+function closeModal() { if (typeof stopSurveyCompassSensor === 'function') stopSurveyCompassSensor(); document.getElementById('genericModal').classList.remove('active'); }
 
 function initSmartBackNavigation() {
     if (_navGuardInstalled || !window.history || !window.history.pushState) return;
@@ -19788,9 +21611,13 @@ function initSmartBackNavigation() {
             try { history.pushState({ tffGuard: true }, ''); } catch {}
             return;
         }
-        // 2. Exit active inventory zone back to zone list
+        // 2. Exit active inventory zone (Survey -> Plants -> Zone List)
         if (state.activeTab === 'inv' && activeInvZoneId !== null) {
-            exitInvZone();
+            if (invZoneSubView === 'survey') {
+                setInvZoneSubView('plants');
+            } else {
+                exitInvZone();
+            }
             try { history.pushState({ tffGuard: true }, ''); } catch {}
             return;
         }
@@ -19881,7 +21708,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             navigator.serviceWorker.register('./sw.js').then(reg => {
                 reg.update().catch(() => {});
                 const pill = document.getElementById('savePill');
-                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V20.1 أوفلاين';
+                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V20.3 أوفلاين';
             }).catch(() => {});
         }
     } catch (e) {}
@@ -19898,7 +21725,7 @@ function openHeaderMoreMenuModal() {
     const mode = (state.company && state.company.themeMode) || 'light';
     const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
     openModal(`
-        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V20.1)</h3>
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V20.3)</h3>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
