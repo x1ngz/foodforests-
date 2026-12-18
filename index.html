@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V20.4</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V20.5</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -342,28 +342,41 @@
         .inv-mini-badge { font-size: 10px; font-weight: bold; padding: 1px 6px; border-radius: 99px; color: #0f172a; border: 1px solid rgba(0,0,0,0.1); }
         .stop-btn-active { background: #fee2e2 !important; color: #dc2626 !important; border-color: #fca5a5 !important; }
 
-        /* V20.4: Field Sketch Pad & Numbered Pin Notes Studio */
+        /* V20.5: Pinch-Zoom Field Sketch Pad, Diagonals, Snap & Numbered Pins */
         .inv-mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: #e2e8f0; padding: 3px; border-radius: 10px; margin-bottom: 10px; }
         .inv-mode-tab { border: none; background: transparent; color: #475569; font-weight: 800; font-size: 12.5px; padding: 7px 6px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: all 0.15s; }
         .inv-mode-tab.active { background: white; color: var(--primary-dark); box-shadow: 0 2px 6px rgba(15,23,42,0.1); }
         .inv-mode-tab.active.is-survey { color: #0f766e; }
         .sv-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 10px; box-shadow: 0 1px 5px rgba(15,23,42,0.05); }
         .sv-compass-dial { display: inline-flex; align-items: center; gap: 5px; background: #0f172a; color: #38bdf8; padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 800; direction: ltr; cursor: pointer; }
-        .sk-tool-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 7px; }
-        .sk-tool-btn { border: 1.5px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 9px; padding: 7px 3px; font-size: 11px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; touch-action: manipulation; }
+        .sk-tool-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 7px; }
+        .sk-tool-btn { border: 1.5px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 9px; padding: 6px 3px; font-size: 10.5px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; touch-action: manipulation; }
         .sk-tool-btn.active { background: #0f766e; color: white; border-color: #0f766e; box-shadow: 0 2px 8px rgba(15,118,110,0.28); }
+        .sk-tool-btn.active.is-pan { background: #0369a1; border-color: #0369a1; }
+        .sk-tool-btn.active.is-diag { background: #7c3aed; border-color: #7c3aed; }
+        .sk-tool-btn.active.is-erase { background: #dc2626; border-color: #dc2626; }
         .sk-pin-types { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 7px; -webkit-overflow-scrolling: touch; }
         .sk-pin-chip { flex-shrink: 0; border: 1.5px solid var(--border); background: white; color: var(--text); border-radius: 99px; padding: 5px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
         .sk-pin-chip.active { background: var(--pin-c, #2563eb); color: white; border-color: var(--pin-c, #2563eb); }
         .sk-canvas-wrap { position: relative; width: 100%; border: 2px solid #94a3b8; border-radius: 10px; overflow: hidden; background: #ffffff; touch-action: none; user-select: none; -webkit-user-select: none; }
         .sk-canvas-wrap.is-moving { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.3); }
-        .sk-canvas { display: block; width: 100%; height: 270px; cursor: crosshair; touch-action: none; }
-        .sk-canvas.is-tall { height: 420px; }
+        .sk-canvas-wrap.is-pan-mode { border-color: #38bdf8; }
+        .sk-canvas { display: block; width: 100%; height: 290px; cursor: grab; touch-action: none; }
+        .sk-canvas.is-tall { height: 440px; }
+        .sk-canvas.is-draw { cursor: crosshair; }
+        .sk-zoom-hud { position: absolute; top: 7px; right: 7px; z-index: 12; display: flex; gap: 3px; background: rgba(15, 23, 42, 0.84); padding: 3px; border-radius: 9px; box-shadow: 0 2px 8px rgba(0,0,0,0.22); }
+        .sk-zoom-btn { border: none; background: rgba(255,255,255,0.14); color: white; font-size: 11px; font-weight: 800; padding: 4px 7px; border-radius: 6px; cursor: pointer; touch-action: manipulation; direction: ltr; }
+        .sk-zoom-btn:active { background: rgba(255,255,255,0.3); }
         .sk-hint-bar { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; border-radius: 8px; padding: 6px 9px; font-size: 11.5px; font-weight: bold; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
         .sk-hint-bar.is-move { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
-        .sk-actions-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; align-items: center; }
+        .sk-hint-bar.is-erase { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+        .sk-actions-row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 7px; align-items: center; }
+        .sk-sym-bar { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 5px; }
+        .sk-sym-btn { border: 1px solid var(--border); background: #f1f5f9; color: var(--text); border-radius: 7px; padding: 3px 9px; font-size: 12px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+        .sk-sym-btn:active { background: #cbd5e1; }
         .sk-pin-card { background: white; border: 1px solid var(--border); border-right: 5px solid var(--pin-c, #2563eb); border-radius: 11px; padding: 10px; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(15,23,42,0.04); }
         .sk-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--pin-c, #2563eb); color: white; font-size: 12.5px; font-weight: 900; flex-shrink: 0; direction: ltr; }
+        .sk-pin-num.is-sq { border-radius: 6px; }
         .sk-pin-text { font-size: 13px; color: var(--text); line-height: 1.55; margin: 6px 0 4px 0; white-space: pre-wrap; word-break: break-word; }
 
         /* Floating Scroll-to-Top Button */
@@ -476,8 +489,11 @@
         body.dark-mode .inv-mode-tab.active { background: #0f172a; color: #4ade80; }
         body.dark-mode .inv-mode-tab.active.is-survey { color: #2dd4bf; }
         body.dark-mode .sv-card, body.dark-mode .sk-pin-card { background: #111827 !important; border-color: #263248 !important; color: #f1f5f9 !important; }
-        body.dark-mode .sk-tool-btn, body.dark-mode .sk-pin-chip { background: #172033; border-color: #334155; color: #e2e8f0; }
+        body.dark-mode .sk-tool-btn, body.dark-mode .sk-pin-chip, body.dark-mode .sk-sym-btn { background: #172033; border-color: #334155; color: #e2e8f0; }
         body.dark-mode .sk-tool-btn.active { background: #0f766e; color: white; border-color: #14b8a6; }
+        body.dark-mode .sk-tool-btn.active.is-pan { background: #0284c7; border-color: #38bdf8; }
+        body.dark-mode .sk-tool-btn.active.is-diag { background: #7c3aed; border-color: #a78bfa; }
+        body.dark-mode .sk-tool-btn.active.is-erase { background: #dc2626; border-color: #f87171; }
         body.dark-mode .sk-hint-bar { background: #0c2238; border-color: #0369a1; color: #bae6fd; }
         body.dark-mode [style*="background:white"], body.dark-mode [style*="background:#fff"],
         body.dark-mode [style*="background:#f8fafc"], body.dark-mode [style*="background:#f1f5f9"] {
@@ -550,7 +566,7 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
                 <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
-                <span id="savePill" class="save-pill" style="display:none;">✓ V20.4</span>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V20.5</span>
             </div>
         </div>
         <div class="header-row2">
@@ -4670,6 +4686,7 @@ function normalizeState() {
                 });
                 if (z.survey.sketch && typeof z.survey.sketch === 'object') {
                     if (!Array.isArray(z.survey.sketch.lines)) z.survey.sketch.lines = [];
+                    if (!Array.isArray(z.survey.sketch.diagonals)) z.survey.sketch.diagonals = [];
                     if (!Array.isArray(z.survey.sketch.strokes)) z.survey.sketch.strokes = [];
                     if (!Array.isArray(z.survey.sketch.labels)) z.survey.sketch.labels = [];
                     if (!Array.isArray(z.survey.sketch.pins)) z.survey.sketch.pins = [];
@@ -4794,14 +4811,14 @@ function saveState(immediate = false) {
     try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (lsErr) { if (!db) showToast(uiTr('⚠️ مساحة المتصفح ممتلئة — احفظ نسخة احتياطية ونظّف الصور القديمة!', '⚠️ Storage full — export backup & purge old photos!')); }
     const flushIdb = () => {
         if (!db) {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.4'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.5'; }
             return;
         }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(state, 'root');
-            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.4'; } };
+            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.5'; } };
         } catch {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.4'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.5'; }
         }
     };
     clearTimeout(saveTimer);
@@ -12901,7 +12918,9 @@ function switchInvZoneDirect(newZoneId) {
     activeEntryPrompt = null;
     invSearchQuery = '';
     _skChainAnchor = null;
+    _skDiagAnchor = null;
     _skMovingPinId = null;
+    _skView = { scale: 1, tx: 0, ty: 0 };
     _expandedInvPlants.clear();
     renderInventory(getSite());
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -13399,10 +13418,10 @@ function confirmAddInvZone() {
     closeModal(); saveState(); renderAll();
 }
 function deleteInvZone(id) { if (confirm('حذف المنطقة؟')) { pushUndo('حذف منطقة جرد'); getSite().inventory = getSite().inventory.filter(z => z.id !== id); saveState(); renderInventory(getSite()); } }
-function enterInvZone(id) { activeInvZoneId = id; invZoneSubView = 'plants'; activeEntryPrompt = null; invSearchQuery = ''; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
-function enterInvZoneSurvey(id) { activeInvZoneId = id; invZoneSubView = 'survey'; activeEntryPrompt = null; invSearchQuery = ''; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+function enterInvZone(id) { activeInvZoneId = id; invZoneSubView = 'plants'; activeEntryPrompt = null; invSearchQuery = ''; _skChainAnchor = null; _skDiagAnchor = null; _skMovingPinId = null; _skView = { scale: 1, tx: 0, ty: 0 }; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+function enterInvZoneSurvey(id) { activeInvZoneId = id; invZoneSubView = 'survey'; _skTool = 'pan'; activeEntryPrompt = null; invSearchQuery = ''; _skChainAnchor = null; _skDiagAnchor = null; _skMovingPinId = null; _skView = { scale: 1, tx: 0, ty: 0 }; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
 function setInvZoneSubView(mode) { invZoneSubView = (mode === 'survey') ? 'survey' : 'plants'; activeEntryPrompt = null; renderInventory(getSite()); window.scrollTo({ top: 0, behavior: 'auto' }); }
-function exitInvZone() { activeInvZoneId = null; invZoneSubView = 'plants'; activeEntryPrompt = null; invSearchQuery = ''; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+function exitInvZone() { activeInvZoneId = null; invZoneSubView = 'plants'; activeEntryPrompt = null; invSearchQuery = ''; _skChainAnchor = null; _skDiagAnchor = null; _skMovingPinId = null; _skView = { scale: 1, tx: 0, ty: 0 }; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
 function sortZonePlants() { const z = getSite().inventory.find(x => x.id === activeInvZoneId); if (z) { z.plants.sort((a, b) => a.name.localeCompare(b.name, 'ar')); saveState(); renderInventory(getSite()); showToast('🔤 تم الترتيب الأبجدي'); } }
 function jumpAlpha(ch, instant = false) {
     showAlphaBubble(ch);
@@ -13518,23 +13537,24 @@ function setPlantEntryNote(pIdx, entryId, val) {
 }
 
 /* ==========================================================================
-   V20.4: SIMPLE FIELD SKETCH & NUMBERED PIN NOTES STUDIO
-   - One-hand finger sketch pad (Tap Corners / Freehand / Length Labels / Pins)
-   - Numbered Pins (#1, #2, #3...) with official Arabic/English CAD categories
-   - Direct Camera/Gallery photos & Voice Dictation right on every pin card
-   - Optional Compass (North Arrow)
-   - High-Res Sketch PNG + Illustrated A4 PDF + AutoCAD/AI Brief Export
+   V20.5: PRO ERGONOMIC FIELD SKETCH & NUMBERED PIN STUDIO
+   - True 2-Finger Pinch-to-Zoom & Pan (0.6x..4.5x) with Instant Anti-Scribble Guard
+   - Safe Default "✋ Pan / Drag" Mode (Direct drag for Pins & Dimension Pills)
+   - 90° Magnetic Ortho Snap Toggle + Straight / Intentionally Skewed / Curved Edge Tags
+   - Diagonal / Point-to-Point Distance Arrow Tool (↔️) to Lock Skewed Angles & Curves
+   - Single-Element Eraser + Quick Starter Templates + Distinct CAD Pin Shapes
+   - Pre-Export Quick Validator + Quick Symbol Chips + Polished A4 PDF Summary Table
    ========================================================================== */
 
 const SKETCH_LOGICAL_W = 1000;
 const SKETCH_LOGICAL_H = 620;
 
 const SKETCH_PIN_TYPES = [
-    { id: 'manhole',  icon: '🕳️', shortAr: 'منهول',      ar: 'منهول تصريف / غرفة تفتيش',  en: 'Manhole / Inspection Chamber', enShort: 'Manhole',   layer: 'TFF_DRAINAGE',   color: '#2563eb' },
-    { id: 'drain',    icon: '🌊', shortAr: 'بالوعة',     ar: 'بالوعة تصريف أمطار',         en: 'Storm Drain / Catch Basin',    enShort: 'StormDrain',layer: 'TFF_DRAINAGE',   color: '#0284c7' },
-    { id: 'slab',     icon: '🧱', shortAr: 'صبة/عائق',   ar: 'بلاطة خرسانية / عائق إنشائي', en: 'Concrete Slab / Structure',    enShort: 'Structure', layer: 'TFF_STRUCTURES', color: '#0891b2' },
-    { id: 'irr_util', icon: '💧', shortAr: 'ري/كهرباء',  ar: 'شبكة ري / مرافق وكهرباء',    en: 'Irrigation / Utilities',       enShort: 'Utility',   layer: 'TFF_IRRIGATION', color: '#16a34a' },
-    { id: 'note',     icon: '📝', shortAr: 'نقطة/قياس',  ar: 'معلم / رصيف / ملاحظة قياس',  en: 'Landmark / Field Note',        enShort: 'Note',      layer: 'TFF_NOTES',      color: '#d97706' }
+    { id: 'manhole',  icon: '🕳️', shortAr: 'منهول',      ar: 'منهول تصريف / غرفة تفتيش',   en: 'Manhole / Inspection Chamber', enShort: 'Manhole',    layer: 'TFF_DRAINAGE',   color: '#2563eb', shape: 'circle' },
+    { id: 'drain',    icon: '🌊', shortAr: 'بالوعة',     ar: 'بالوعة تصريف أمطار',          en: 'Storm Drain / Catch Basin',    enShort: 'StormDrain', layer: 'TFF_DRAINAGE',   color: '#0284c7', shape: 'grate' },
+    { id: 'slab',     icon: '🧱', shortAr: 'صبة/عائق',   ar: 'بلاطة خرسانية / عائق إنشائي', en: 'Concrete Slab / Structure',    enShort: 'Structure',  layer: 'TFF_STRUCTURES', color: '#0891b2', shape: 'square' },
+    { id: 'irr_util', icon: '💧', shortAr: 'ري/كهرباء',  ar: 'شبكة ري / مرافق وكهرباء',     en: 'Irrigation / Utilities',       enShort: 'Utility',    layer: 'TFF_IRRIGATION', color: '#16a34a', shape: 'hex' },
+    { id: 'note',     icon: '📝', shortAr: 'نقطة/قياس',  ar: 'معلم / رصيف / ملاحظة قياس',   en: 'Landmark / Field Note',        enShort: 'Note',       layer: 'TFF_NOTES',      color: '#d97706', shape: 'diamond' }
 ];
 
 const SURVEY_COMPASS_DIRS = [
@@ -13549,14 +13569,23 @@ const SURVEY_COMPASS_DIRS = [
 ];
 
 // Transient UI state for Sketch Pad (never persisted in state)
-let _skTool = 'corner';          // 'corner' | 'free' | 'label' | 'pin'
+let _skTool = 'pan';             // 'pan' | 'corner' | 'free' | 'label' | 'diag' | 'pin' | 'erase'
 let _skActivePinType = 'manhole';
 let _skTallMode = false;
-let _skChainAnchor = null;       // { x, y, chainStart: {x, y} } while tapping corners
-let _skMovingPinId = null;       // pinId when user taps "move pin on sketch"
+let _skOrthoSnap = true;         // Magnetic 90-degree snap when tapping corners
+let _skChainAnchor = null;       // { x, y, chainStart: {x, y} }
+let _skDiagAnchor = null;        // { x, y } first point for diagonal / distance arrow
+let _skMovingPinId = null;       // pinId when user taps 📍 on a pin card
 let _skIsDrawing = false;
 let _skCurStroke = null;
 let _skCompassListener = null;
+
+// Viewport & Gesture state (Pinch-Zoom + Pan + Direct Drag)
+let _skView = { scale: 1, tx: 0, ty: 0 }; // Canvas-CSS transform: screenX = logicalX*baseSx*scale + tx
+let _skPinchState = null;                 // { dist, midX, midY, startScale, startTx, startTy }
+let _skPinchCooldownUntil = 0;            // Anti-scribble cooldown after 2-finger gesture ends
+let _skPanDrag = null;                    // { startX, startY, startTx, startTy, moved }
+let _skItemDrag = null;                   // { kind:'pin'|'label'|'lineLbl'|'diagLbl', id, startLx, startLy, origX, origY, moved }
 
 function getSketchPinTypeDef(typeId) {
     return SKETCH_PIN_TYPES.find(t => t.id === typeId) || SKETCH_PIN_TYPES[4];
@@ -13579,16 +13608,18 @@ function ensureZoneSketch(zone) {
     }
     if (!zone.survey.sketch || typeof zone.survey.sketch !== 'object') {
         zone.survey.sketch = {
-            lines: [],      // [{ id, x1, y1, x2, y2, label }]
+            lines: [],      // [{ id, x1, y1, x2, y2, label, edgeStyle:'straight'|'skewed'|'curve', labelDx, labelDy }]
+            diagonals: [],  // [{ id, x1, y1, x2, y2, label, labelDx, labelDy }]
             strokes: [],    // [{ id, pts: [[x,y], ...] }]
             labels: [],     // [{ id, x, y, text }]
             pins: [],       // [{ id, num, typeId, x, y, hasPos, text, photos: [] }]
-            history: [],    // [{ kind: 'line'|'stroke'|'label', id }] for quick sketch undo
+            history: [],    // [{ kind: 'line'|'diag'|'stroke'|'label', id }]
             freeNotes: zone.survey.freeNotes || ''
         };
     }
     const sk = zone.survey.sketch;
     if (!Array.isArray(sk.lines)) sk.lines = [];
+    if (!Array.isArray(sk.diagonals)) sk.diagonals = [];
     if (!Array.isArray(sk.strokes)) sk.strokes = [];
     if (!Array.isArray(sk.labels)) sk.labels = [];
     if (!Array.isArray(sk.pins)) sk.pins = [];
@@ -13606,9 +13637,10 @@ function getZoneSketchSummary(zone) {
     if (!sk) return { hasAny: false, pinsCount: 0, labelsCount: 0, photosCount: 0 };
     const pinsCount = (sk.pins || []).length;
     const lineLabels = (sk.lines || []).filter(l => l.label && l.label.trim()).length;
-    const labelsCount = (sk.labels || []).length + lineLabels;
+    const diagLabels = (sk.diagonals || []).filter(d => d.label && d.label.trim()).length;
+    const labelsCount = (sk.labels || []).length + lineLabels + diagLabels;
     const photosCount = (sk.pins || []).reduce((s, pn) => s + ensurePhotosArr(pn).filter(pid => !!getPhotoUrl(pid)).length, 0);
-    const hasDraw = (sk.lines || []).length > 0 || (sk.strokes || []).length > 0 || (sk.freeNotes || '').trim().length > 0;
+    const hasDraw = (sk.lines || []).length > 0 || (sk.diagonals || []).length > 0 || (sk.strokes || []).length > 0 || (sk.freeNotes || '').trim().length > 0;
     return { hasAny: hasDraw || pinsCount > 0 || labelsCount > 0, pinsCount, labelsCount, photosCount };
 }
 
@@ -13616,6 +13648,18 @@ function getNextSketchPinNum(sk) {
     if (!sk || !Array.isArray(sk.pins) || !sk.pins.length) return 1;
     const maxNum = sk.pins.reduce((mx, p) => Math.max(mx, parseInt(p.num, 10) || 0), 0);
     return maxNum + 1;
+}
+
+function getSketchEdgeStyleAr(style) {
+    if (style === 'skewed') return 'مائل مقصود ⟋';
+    if (style === 'curve') return 'قوس / منحنى ◠';
+    return 'مستقيم';
+}
+
+function getSketchEdgeStyleEn(style) {
+    if (style === 'skewed') return 'INTENTIONALLY SKEWED (DO NOT SQUARE TO 90°)';
+    if (style === 'curve') return 'CURVED / ARC EDGE';
+    return 'STRAIGHT';
 }
 
 function buildZoneSurveyStudioHtml(site, zone) {
@@ -13626,38 +13670,55 @@ function buildZoneSurveyStudioHtml(site, zone) {
         : '🧭 البوصلة';
 
     const toolHints = {
+        pan: '✋ وضع آمن (بدون شخبطة): حرّك اللوحة أو اسحب أي دبوس/رقم بإصبعك — وقرّب/بعّد بإصبعين دائماً',
         corner: _skChainAnchor
-            ? '📐 انقر الزاوية التالية لإكمال الضلع — أو اضغط «إغلاق الشكل»'
-            : '📐 انقر مكان أول زاوية بالحديقة ثم الزاوية التالية لرسم حدودها بسرعة',
-        free: '✏️ ارسم حدود الحديقة أو الأقواس بإصبعك بحرية مثل الورقة والقلم',
-        label: '📏 انقر على أي ضلع (أو أي مكان بالرسمة) لكتابة طوله (مثلاً: 5.75 م)',
-        pin: `📍 انقر على مكان «${getSketchPinTypeDef(_skActivePinType).shortAr}» داخل الرسمة لتنزيل دبوس مرقّم`
+            ? `📐 انقر الزاوية التالية لإكمال الضلع ${_skOrthoSnap ? '(مغناطيس 90° شغّال)' : '(زاوية حرة/مائلة)'}`
+            : `📐 انقر مكان أول زاوية بالحديقة ثم التالية ${_skOrthoSnap ? '— مغناطيس 90° شغّال' : '— زاوية حرة'}`,
+        diag: _skDiagAnchor
+            ? '↔️ انقر النقطة الثانية (ركن مقابل أو دبوس) لقفل الميلان أو المسافة'
+            : '↔️ انقر نقطتين (مثل ركنين متقابلين لقفل الميلان، أو بين بالوعتين) لكتابة المسافة',
+        label: '📏 انقر على أي ضلع لتعديل طوله وتحديد إذا كان (مائل/قوس)، أو انقر أي مكان فارغ',
+        pin: `📍 انقر على مكان «${getSketchPinTypeDef(_skActivePinType).shortAr}» بالرسمة لتنزيل دبوس مرقّم`,
+        free: '✏️ ارسم أي قوس أو تفصيلة بإصبعك — وإصبعان يقرّبان ويبعّدان بدون شخبطة',
+        erase: '🧹 انقر على أي ضلع أو قطر أو خط حر أو رقم طول لحذفه وحده'
     };
+
     const movingPin = _skMovingPinId ? sk.pins.find(p => p.id === _skMovingPinId) : null;
     const hintText = movingPin
-        ? `🎯 انقر على المكان الجديد للدبوس #${movingPin.num} داخل السبورة`
+        ? `🎯 انقر على المكان الجديد للدبوس #${movingPin.num} داخل السبورة (قرّب بإصبعين للدقة)`
         : (toolHints[_skTool] || '');
+    const hintCls = movingPin ? 'is-move' : (_skTool === 'erase' ? 'is-erase' : '');
+    const zoomPct = Math.round((_skView.scale || 1) * 100);
 
     return `
         <div class="sv-card" style="border-top:4px solid #0f766e;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
                 <b style="font-size:14px;color:#0f766e;">📐 كروكي وملاحظات ${esc(zone.name)}</b>
-                <span class="sv-compass-dial" onclick="openSurveyCompassModal()" title="تحديد اتجاه الشمال (اختياري)">${compassTxt}</span>
+                <div style="display:flex;gap:5px;align-items:center;">
+                    <button type="button" class="btn btn-outline btn-sm" style="padding:3px 7px;" onclick="openSketchTemplateModal()" title="تنزيل شكل جاهز سريع">⬛ قوالب</button>
+                    <span class="sv-compass-dial" onclick="openSurveyCompassModal()" title="تحديد اتجاه الشمال (اختياري)">${compassTxt}</span>
+                </div>
             </div>
 
-            <!-- 4 Clear Tools -->
+            <!-- 6 Ergonomic Tools (Row 1: Safe Pan + Corners + Diagonals | Row 2: Length + Pin + Free/Erase) -->
             <div class="sk-tool-bar">
+                <button type="button" class="sk-tool-btn is-pan ${_skTool === 'pan' && !movingPin ? 'active' : ''}" onclick="setSketchTool('pan')">
+                    <span style="font-size:15px;">✋</span><span>تحريك / سحب</span>
+                </button>
                 <button type="button" class="sk-tool-btn ${_skTool === 'corner' && !movingPin ? 'active' : ''}" onclick="setSketchTool('corner')">
                     <span style="font-size:15px;">📐</span><span>زوايا/أضلاع</span>
                 </button>
-                <button type="button" class="sk-tool-btn ${_skTool === 'free' && !movingPin ? 'active' : ''}" onclick="setSketchTool('free')">
-                    <span style="font-size:15px;">✏️</span><span>رسم حر</span>
+                <button type="button" class="sk-tool-btn is-diag ${_skTool === 'diag' && !movingPin ? 'active' : ''}" onclick="setSketchTool('diag')">
+                    <span style="font-size:15px;">↔️</span><span>قطر / مسافة</span>
                 </button>
                 <button type="button" class="sk-tool-btn ${_skTool === 'label' && !movingPin ? 'active' : ''}" onclick="setSketchTool('label')">
-                    <span style="font-size:15px;">📏</span><span>اكتب طول</span>
+                    <span style="font-size:15px;">📏</span><span>طول / ميلان</span>
                 </button>
                 <button type="button" class="sk-tool-btn ${_skTool === 'pin' && !movingPin ? 'active' : ''}" onclick="setSketchTool('pin')">
                     <span style="font-size:15px;">📍</span><span>حط دبوس</span>
+                </button>
+                <button type="button" class="sk-tool-btn ${_skTool === 'free' && !movingPin ? 'active' : ''}" onclick="setSketchTool('free')">
+                    <span style="font-size:15px;">✏️</span><span>رسم حر</span>
                 </button>
             </div>
 
@@ -13672,38 +13733,50 @@ function buildZoneSurveyStudioHtml(site, zone) {
             </div>` : ''}
 
             <!-- Contextual Helper Strip -->
-            <div class="sk-hint-bar ${movingPin ? 'is-move' : ''}">
-                <span>${esc(hintText)}</span>
-                <div style="display:flex;gap:4px;">
+            <div class="sk-hint-bar ${hintCls}">
+                <span style="flex:1;">${esc(hintText)}</span>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
                     ${movingPin ? `<button type="button" class="btn btn-outline btn-sm" onclick="cancelMoveSketchPin()">إلغاء</button>` : ''}
+                    ${_skTool === 'corner' && !movingPin ? `
+                        <button type="button" class="btn ${_skOrthoSnap ? 'btn-blue' : 'btn-outline'} btn-sm" onclick="toggleSketchOrthoSnap()" title="تثبيت مغناطيسي للزوايا القائمة 90 درجة">${_skOrthoSnap ? '🧲 90°: شغّال' : '🧲 90°: مطفي'}</button>
+                    ` : ''}
                     ${_skTool === 'corner' && _skChainAnchor && !movingPin ? `
-                        <button type="button" class="btn btn-green btn-sm" onclick="closeSketchCornerShape()">🔗 إغلاق الشكل</button>
+                        <button type="button" class="btn btn-green btn-sm" onclick="closeSketchCornerShape()">🔗 إغلاق</button>
                         <button type="button" class="btn btn-outline btn-sm" onclick="finishSketchCornerChain()">✓ إنهاء</button>
+                    ` : ''}
+                    ${_skTool === 'diag' && _skDiagAnchor && !movingPin ? `
+                        <button type="button" class="btn btn-outline btn-sm" onclick="_skDiagAnchor=null;renderSurveyStudioOnly()">إلغاء النقطة</button>
                     ` : ''}
                 </div>
             </div>
 
-            <!-- Finger-Friendly Graph Canvas -->
-            <div class="sk-canvas-wrap ${movingPin ? 'is-moving' : ''}">
-                <canvas id="tffSketchCanvas" class="sk-canvas ${_skTallMode ? 'is-tall' : ''}"></canvas>
+            <!-- Pinch-Zoomable Graph Canvas with Floating Zoom HUD -->
+            <div class="sk-canvas-wrap ${movingPin ? 'is-moving' : (_skTool === 'pan' ? 'is-pan-mode' : '')}">
+                <div class="sk-zoom-hud">
+                    <button type="button" class="sk-zoom-btn" onclick="stepSketchZoom(1.25)" title="تكبير">+</button>
+                    <button type="button" class="sk-zoom-btn" id="skZoomPctBtn" onclick="resetSketchZoom()" title="إرجاع كامل الرسمة للشاشة">🎯 ${zoomPct}%</button>
+                    <button type="button" class="sk-zoom-btn" onclick="stepSketchZoom(0.8)" title="تصغير">−</button>
+                </div>
+                <canvas id="tffSketchCanvas" class="sk-canvas ${_skTallMode ? 'is-tall' : ''} ${_skTool !== 'pan' ? 'is-draw' : ''}"></canvas>
             </div>
 
             <!-- Canvas Utility Row -->
             <div class="sk-actions-row">
-                <button type="button" class="btn btn-outline btn-sm" onclick="undoSketchStep()">↩️ تراجع رسم</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="toggleSketchTallMode()">${_skTallMode ? '🗕 تصغير' : '⛶ تكبير السبورة'}</button>
-                <button type="button" class="btn btn-outline btn-sm" style="color:var(--red);" onclick="clearSketchDrawingOnly()">🧹 مسح الخطوط</button>
-                <button type="button" class="btn btn-outline btn-sm" style="margin-right:auto;" onclick="downloadSketchPng()">🖼️ حفظ صورة</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="undoSketchStep()">↩️ تراجع</button>
+                <button type="button" class="btn ${_skTool === 'erase' ? 'btn-red' : 'btn-outline'} btn-sm" onclick="setSketchTool(_skTool === 'erase' ? 'pan' : 'erase')">🧹 ممحاة</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleSketchTallMode()">${_skTallMode ? '🗕 تصغير' : '⛶ تكبير'}</button>
+                <button type="button" class="btn btn-outline btn-sm" style="color:var(--red);" onclick="clearSketchDrawingOnly()">🗑️ مسح الكل</button>
+                <button type="button" class="btn btn-outline btn-sm" style="margin-right:auto;" onclick="downloadSketchPng()">🖼️ PNG</button>
             </div>
 
-            <!-- Export Row -->
+            <!-- Export Row (Routed through Quick Pre-Export Validator) -->
             <div class="grid-2" style="gap:6px;margin-top:9px;">
-                <button type="button" class="btn btn-green btn-sm" style="padding:10px;font-size:12px;" onclick="exportZoneSurveyPdf()">📄 تصدير PDF للرسم والطباعة</button>
-                <button type="button" class="btn btn-purple btn-sm" style="padding:10px;font-size:12px;" onclick="openZoneSurveyAiBriefModal()">🤖 حزمة للـ AI / AutoCAD</button>
+                <button type="button" class="btn btn-green btn-sm" style="padding:10px;font-size:12px;" onclick="runSketchPreExportCheck('pdf')">📄 تصدير PDF للرسم والطباعة</button>
+                <button type="button" class="btn btn-purple btn-sm" style="padding:10px;font-size:12px;" onclick="runSketchPreExportCheck('ai')">🤖 حزمة للـ AI / AutoCAD</button>
             </div>
         </div>
 
-        <!-- Numbered Pins & Photo Notes List (Just like Notes App!) -->
+        <!-- Numbered Pins & Photo Notes List -->
         <div class="sv-card">
             <div class="card-head" style="margin-bottom:8px;padding-bottom:6px;">
                 <h3 class="card-title" style="font-size:13.5px;">📌 النقاط، المناهيل، والصور (${sk.pins.length})</h3>
@@ -13712,19 +13785,20 @@ function buildZoneSurveyStudioHtml(site, zone) {
             ${sk.pins.length === 0 ? `
                 <div style="text-align:center;color:var(--muted);padding:16px 10px;font-size:12px;line-height:1.6;">
                     لا توجد نقاط مسجّلة بعد.<br>
-                    اختر <b>📍 حط دبوس</b> وانقر على مكان المنهول أو الصبة بالرسمة، أو اضغط <b>«+ ملاحظة وصورة»</b> مباشرة مثل تطبيق النوتس.
+                    اختر <b>📍 حط دبوس</b> وانقر على مكان المنهول أو البالوعة أو الصبة، أو اضغط <b>«+ ملاحظة وصورة»</b> مباشرة.
                 </div>` :
             sk.pins.map(pn => {
                 const pDef = getSketchPinTypeDef(pn.typeId);
                 const photos = ensurePhotosArr(pn);
+                const isSq = pDef.shape === 'square' || pDef.shape === 'grate';
                 return `
                 <div class="sk-pin-card" style="--pin-c:${pDef.color};" id="skPinCard_${pn.id}">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-                        <div style="display:flex;align-items:center;gap:7px;flex:1;min-width:0;">
-                            <span class="sk-pin-num">#${pn.num}</span>
+                        <div style="display:flex;align-items:center;gap:7px;flex:1;min-width:0;cursor:pointer;" onclick="openSketchPinModal('${pn.id}', null, null)">
+                            <span class="sk-pin-num ${isSq ? 'is-sq' : ''}">#${pn.num}</span>
                             <div style="min-width:0;">
                                 <b style="font-size:13px;display:block;">${pDef.icon} ${esc(pDef.ar)}</b>
-                                <span style="font-size:10.5px;color:var(--muted);">${pn.hasPos ? '📍 مثبت على الكروكي' : '📝 ملاحظة حرة (بدون دبوس)'}</span>
+                                <span style="font-size:10.5px;color:var(--muted);">${pn.hasPos ? '📍 مثبت على الكروكي (اسحبه بوضع ✋)' : '📝 ملاحظة حرة (بدون دبوس)'}</span>
                             </div>
                         </div>
                         <div style="display:flex;gap:3px;flex-shrink:0;">
@@ -13734,19 +13808,19 @@ function buildZoneSurveyStudioHtml(site, zone) {
                             <button type="button" class="btn btn-outline btn-sm" style="padding:4px 6px;color:var(--red);" title="حذف" onclick="deleteSketchPin('${pn.id}')">✕</button>
                         </div>
                     </div>
-                    ${pn.text ? `<div class="sk-pin-text">${esc(pn.text)}</div>` : `<div style="font-size:11.5px;color:var(--muted);margin-top:4px;font-style:italic;">بدون وصف مكتوب — اضغط ✏️ للكتابة أو الإملاء الصوتي</div>`}
+                    ${pn.text ? `<div class="sk-pin-text">${esc(pn.text)}</div>` : `<div style="font-size:11.5px;color:#d97706;margin-top:4px;font-weight:bold;">⚠️ بدون وصف مكتوب — اضغط ✏️ للكتابة أو الإملاء الصوتي</div>`}
                     ${photos.length > 0 ? `<div class="photo-strip" style="margin-top:6px;">${photos.map((u, pI) => `<div class="photo-item-wrap"><img src="${getPhotoUrl(u)}" class="photo-thumb" onclick="previewSinglePhoto('${u}')"><button class="photo-del-badge" onclick="removePhotoFromItem('survey_pin', {zoneId:'${zone.id}', pinId:'${pn.id}'}, ${pI})">✕</button></div>`).join('')}</div>` : ''}
                 </div>`;
             }).join('')}
         </div>
 
-        <!-- General Notes Box (Sidewalk, Wall, Adjacent Zone, Anything Extra) -->
+        <!-- General Notes Box -->
         <div class="sv-card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
                 <b style="font-size:12.5px;">📝 ملاحظات عامة للحديقة (الرصيف، الجدار، المنطقة المجاورة...)</b>
                 <button type="button" class="btn btn-outline btn-sm" onclick="startDictation('skFreeNotesBox', () => updateSketchFreeNotes(document.getElementById('skFreeNotesBox').value))">🎤 إملاء</button>
             </div>
-            <textarea id="skFreeNotesBox" class="inp auto-grow" style="margin-bottom:0;font-size:12.5px;" placeholder="مثلاً: عرض الرصيف 1.10م، البردورة 15 سم، خلف الجدار منطقة C2، يوجد قوس بالنهاية..." onchange="updateSketchFreeNotes(this.value)">${esc(sk.freeNotes || '')}</textarea>
+            <textarea id="skFreeNotesBox" class="inp auto-grow" style="margin-bottom:0;font-size:12.5px;" placeholder="مثلاً: عرض الرصيف المبلط 1.50م، عرض البردورة 13 سم، خلف الجدار منطقة C2..." onchange="updateSketchFreeNotes(this.value)">${esc(sk.freeNotes || '')}</textarea>
         </div>
     `;
 }
@@ -13767,6 +13841,7 @@ function setSketchTool(tool) {
     _skTool = tool;
     _skMovingPinId = null;
     if (tool !== 'corner') _skChainAnchor = null;
+    if (tool !== 'diag') _skDiagAnchor = null;
     renderSurveyStudioOnly();
 }
 
@@ -13775,9 +13850,51 @@ function setSketchPinType(typeId) {
     renderSurveyStudioOnly();
 }
 
+function toggleSketchOrthoSnap() {
+    _skOrthoSnap = !_skOrthoSnap;
+    renderSurveyStudioOnly();
+}
+
 function toggleSketchTallMode() {
     _skTallMode = !_skTallMode;
     renderSurveyStudioOnly();
+}
+
+function updateZoomHudLabel() {
+    const btn = document.getElementById('skZoomPctBtn');
+    if (btn) btn.textContent = `🎯 ${Math.round((_skView.scale || 1) * 100)}%`;
+}
+
+function clampSketchView(cssW, cssH) {
+    _skView.scale = Math.max(0.6, Math.min(4.5, _skView.scale));
+    const maxPanX = cssW * Math.max(0.5, _skView.scale);
+    const maxPanY = cssH * Math.max(0.5, _skView.scale);
+    _skView.tx = Math.max(-maxPanX, Math.min(maxPanX, _skView.tx));
+    _skView.ty = Math.max(-maxPanY, Math.min(maxPanY, _skView.ty));
+}
+
+function stepSketchZoom(factor) {
+    const c = document.getElementById('tffSketchCanvas');
+    const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
+    if (!c || !zone) return;
+    const rect = c.getBoundingClientRect();
+    const cx = rect.width / 2, cy = rect.height / 2;
+    const oldScale = _skView.scale;
+    const newScale = Math.max(0.6, Math.min(4.5, oldScale * factor));
+    const ratio = newScale / oldScale;
+    _skView.tx = cx - (cx - _skView.tx) * ratio;
+    _skView.ty = cy - (cy - _skView.ty) * ratio;
+    _skView.scale = newScale;
+    clampSketchView(rect.width, rect.height);
+    updateZoomHudLabel();
+    renderSketchCanvasLive(zone);
+}
+
+function resetSketchZoom() {
+    _skView = { scale: 1, tx: 0, ty: 0 };
+    updateZoomHudLabel();
+    const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
+    if (zone) renderSketchCanvasLive(zone);
 }
 
 function finishSketchCornerChain() {
@@ -13793,7 +13910,7 @@ function closeSketchCornerShape() {
     const st = a.chainStart;
     if (Math.hypot(a.x - st.x, a.y - st.y) > 8) {
         const lid = 'ln_' + Date.now();
-        sk.lines.push({ id: lid, x1: a.x, y1: a.y, x2: st.x, y2: st.y, label: '' });
+        sk.lines.push({ id: lid, x1: a.x, y1: a.y, x2: st.x, y2: st.y, label: '', edgeStyle: 'straight', labelDx: 0, labelDy: 0 });
         sk.history.push({ kind: 'line', id: lid });
         zone.survey.updatedAt = Date.now();
         saveState();
@@ -13806,10 +13923,11 @@ function closeSketchCornerShape() {
 function startMoveSketchPin(pinId) {
     _skMovingPinId = pinId;
     _skChainAnchor = null;
+    _skDiagAnchor = null;
     renderSurveyStudioOnly();
     const c = document.getElementById('tffSketchCanvas');
     if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    showToast('🎯 انقر على المكان المطلوب داخل السبورة');
+    showToast('🎯 انقر على المكان المطلوب داخل السبورة (قرّب بإصبعين للدقة)');
 }
 
 function cancelMoveSketchPin() {
@@ -13831,8 +13949,8 @@ function undoSketchStep() {
     const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
     if (!zone) return;
     const sk = ensureZoneSketch(zone);
+    if (_skDiagAnchor) { _skDiagAnchor = null; renderSurveyStudioOnly(); return; }
     if (_skChainAnchor) {
-        // If mid-chain and last item is a line, remove it and move anchor back
         if (sk.history.length && sk.history[sk.history.length - 1].kind === 'line') {
             const last = sk.history.pop();
             const ln = sk.lines.find(x => x.id === last.id);
@@ -13848,13 +13966,15 @@ function undoSketchStep() {
         return;
     }
     if (!sk.history.length) {
-        if (sk.lines.length) sk.lines.pop();
+        if (sk.diagonals.length) sk.diagonals.pop();
+        else if (sk.lines.length) sk.lines.pop();
         else if (sk.strokes.length) sk.strokes.pop();
         else if (sk.labels.length) sk.labels.pop();
         else { showToast('السبورة فارغة بالفعل'); return; }
     } else {
         const last = sk.history.pop();
         if (last.kind === 'line') sk.lines = sk.lines.filter(x => x.id !== last.id);
+        else if (last.kind === 'diag') sk.diagonals = sk.diagonals.filter(x => x.id !== last.id);
         else if (last.kind === 'stroke') sk.strokes = sk.strokes.filter(x => x.id !== last.id);
         else if (last.kind === 'label') sk.labels = sk.labels.filter(x => x.id !== last.id);
     }
@@ -13866,48 +13986,244 @@ function undoSketchStep() {
 function clearSketchDrawingOnly() {
     const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
     if (!zone) return;
-    if (!confirm('مسح جميع خطوط وأطوال السبورة؟ (ستبقى بطاقات النقاط والصور محفوظة بالأسفل)')) return;
+    if (!confirm('مسح جميع خطوط وأقطار السبورة؟ (ستبقى بطاقات النقاط والصور محفوظة بالأسفل)')) return;
     pushUndo('مسح خطوط الكروكي');
     const sk = ensureZoneSketch(zone);
     sk.lines = [];
+    sk.diagonals = [];
     sk.strokes = [];
     sk.labels = [];
     sk.history = [];
     _skChainAnchor = null;
+    _skDiagAnchor = null;
+    _skView = { scale: 1, tx: 0, ty: 0 };
     zone.survey.updatedAt = Date.now();
     saveState();
     renderSurveyStudioOnly();
     showToast('🧹 تم مسح خطوط السبورة مع الحفاظ على النقاط والصور');
 }
 
-// ---------------- Vector Canvas Renderer (Live & High-Res Export) ----------------
-function drawSketchToContext(ctx, w, h, zone, livePreview = true) {
+// ---------------- Quick Starter Shape Templates ----------------
+function openSketchTemplateModal() {
+    openModal(`
+        <h3 class="card-title">⬛ قوالب أشكال سريعة للكروكي</h3>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:9px;">ينزّل حدوداً جاهزة ونظيفة على السبورة لتكتب عليها الأطوال وتضع الدبابيس فوراً (ستبقى بطاقاتك وصورك محفوظة).</div>
+        <button class="btn btn-green btn-full" style="margin-bottom:7px;" onclick="applySketchTemplate('rect')">▭ مستطيل قياسي (4 أضلاع قائمة)</button>
+        <button class="btn btn-blue btn-full" style="margin-bottom:7px;" onclick="applySketchTemplate('rect_curve')">◡ مستطيل بركن مقوّس (مثل AL2)</button>
+        <button class="btn btn-purple btn-full" style="margin-bottom:7px;" onclick="applySketchTemplate('skew_trap')">⟋ حديقة بضلع علوي مائل + قطر قفل</button>
+        <button class="btn btn-orange btn-full" style="margin-bottom:7px;" onclick="applySketchTemplate('l_shape')">📐 شكل حرف L (6 أضلاع)</button>
+        <button class="btn btn-outline btn-full" style="margin-bottom:0;" onclick="closeModal()">إلغاء</button>
+    `);
+}
+
+function applySketchTemplate(tpl) {
+    const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sk = ensureZoneSketch(zone);
+    if ((sk.lines.length || sk.strokes.length) && !confirm('سيتم استبدال الخطوط الحالية بالشكل الجاهز (مع الحفاظ على النقاط والصور). متابعة؟')) return;
+    pushUndo('تطبيق قالب كروكي');
+    sk.lines = [];
+    sk.diagonals = [];
+    sk.strokes = [];
+    sk.history = [];
+    const base = Date.now();
+    const addL = (i, x1, y1, x2, y2, style = 'straight') => {
+        const id = `ln_${base}_${i}`;
+        sk.lines.push({ id, x1, y1, x2, y2, label: '', edgeStyle: style, labelDx: 0, labelDy: 0 });
+        sk.history.push({ kind: 'line', id });
+    };
+    if (tpl === 'rect') {
+        addL(1, 220, 120, 780, 120);
+        addL(2, 780, 120, 780, 500);
+        addL(3, 780, 500, 220, 500);
+        addL(4, 220, 500, 220, 120);
+    } else if (tpl === 'rect_curve') {
+        addL(1, 760, 500, 760, 110);
+        addL(2, 760, 110, 260, 130, 'skewed');
+        addL(3, 260, 130, 240, 420);
+        addL(4, 240, 420, 350, 500, 'curve');
+        addL(5, 350, 500, 760, 500);
+    } else if (tpl === 'skew_trap') {
+        addL(1, 230, 140, 770, 95, 'skewed');
+        addL(2, 770, 95, 770, 505);
+        addL(3, 770, 505, 230, 505);
+        addL(4, 230, 505, 230, 140);
+        const did = `dg_${base}_1`;
+        sk.diagonals.push({ id: did, x1: 230, y1: 505, x2: 770, y2: 95, label: 'قطر قفل؟', labelDx: 0, labelDy: 0 });
+        sk.history.push({ kind: 'diag', id: did });
+    } else if (tpl === 'l_shape') {
+        addL(1, 220, 110, 520, 110);
+        addL(2, 520, 110, 520, 310);
+        addL(3, 520, 310, 790, 310);
+        addL(4, 790, 310, 790, 510);
+        addL(5, 790, 510, 220, 510);
+        addL(6, 220, 510, 220, 110);
+    }
+    _skChainAnchor = null;
+    _skDiagAnchor = null;
+    _skView = { scale: 1, tx: 0, ty: 0 };
+    _skTool = 'label';
+    zone.survey.updatedAt = Date.now();
+    saveState();
+    closeModal();
+    renderSurveyStudioOnly();
+    showToast('✅ تم تنزيل القالب — انقر على أي ضلع لكتابة طوله');
+}
+
+// ---------------- Vector Canvas Renderer (Viewport-Aware Live & Crisp High-Res Export) ----------------
+function getLineCurveControlPt(ln) {
+    const mx = (ln.x1 + ln.x2) / 2, my = (ln.y1 + ln.y2) / 2;
+    const dx = ln.x2 - ln.x1, dy = ln.y2 - ln.y1;
+    const len = Math.hypot(dx, dy) || 1;
+    // Bow slightly outward
+    const bulge = Math.min(70, len * 0.28);
+    return { cx: mx - (dy / len) * bulge, cy: my + (dx / len) * bulge };
+}
+
+function getLineLabelLogicalPos(ln) {
+    let lx = (ln.x1 + ln.x2) / 2;
+    let ly = (ln.y1 + ln.y2) / 2;
+    if (ln.edgeStyle === 'curve') {
+        const cp = getLineCurveControlPt(ln);
+        lx = 0.25 * ln.x1 + 0.5 * cp.cx + 0.25 * ln.x2;
+        ly = 0.25 * ln.y1 + 0.5 * cp.cy + 0.25 * ln.y2;
+    }
+    return { x: lx + (ln.labelDx || 0), y: ly + (ln.labelDy || 0) };
+}
+
+function getDiagLabelLogicalPos(dg) {
+    return { x: (dg.x1 + dg.x2) / 2 + (dg.labelDx || 0), y: (dg.y1 + dg.y2) / 2 + (dg.labelDy || 0) };
+}
+
+function drawDistinctPinMarker(ctx, px, py, r, pDef, num, scale) {
+    // Drop shadow
+    ctx.save();
+    ctx.fillStyle = 'rgba(15,23,42,0.22)';
+    if (pDef.shape === 'square' || pDef.shape === 'grate') {
+        const w = pDef.shape === 'grate' ? r * 2.25 : r * 1.9;
+        const h = pDef.shape === 'grate' ? r * 1.65 : r * 1.9;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(px - w / 2 + 1.5 * scale, py - h / 2 + 2 * scale, w, h, 4 * scale) : ctx.rect(px - w / 2 + 1.5 * scale, py - h / 2 + 2 * scale, w, h);
+        ctx.fill();
+        ctx.fillStyle = pDef.color;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(1.8, 2.4 * scale);
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(px - w / 2, py - h / 2, w, h, 4 * scale) : ctx.rect(px - w / 2, py - h / 2, w, h);
+        ctx.fill();
+        ctx.stroke();
+        if (pDef.shape === 'grate') {
+            // Subtle storm-drain grate bars at top/bottom edge
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx.lineWidth = Math.max(1, 1.2 * scale);
+            for (let gx = -w * 0.34; gx <= w * 0.35; gx += w * 0.17) {
+                ctx.beginPath();
+                ctx.moveTo(px + gx, py - h * 0.44);
+                ctx.lineTo(px + gx, py - h * 0.24);
+                ctx.moveTo(px + gx, py + h * 0.24);
+                ctx.lineTo(px + gx, py + h * 0.44);
+                ctx.stroke();
+            }
+        }
+    } else if (pDef.shape === 'diamond') {
+        const d = r * 1.22;
+        ctx.beginPath();
+        ctx.moveTo(px + 1.5 * scale, py - d + 2 * scale);
+        ctx.lineTo(px + d + 1.5 * scale, py + 2 * scale);
+        ctx.lineTo(px + 1.5 * scale, py + d + 2 * scale);
+        ctx.lineTo(px - d + 1.5 * scale, py + 2 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = pDef.color;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(1.8, 2.4 * scale);
+        ctx.beginPath();
+        ctx.moveTo(px, py - d);
+        ctx.lineTo(px + d, py);
+        ctx.lineTo(px, py + d);
+        ctx.lineTo(px - d, py);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    } else if (pDef.shape === 'hex') {
+        const hr = r * 1.1;
+        const hexPath = (ox, oy) => {
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+                const a = (Math.PI / 3) * k - Math.PI / 6;
+                const vx = px + ox + hr * Math.cos(a), vy = py + oy + hr * Math.sin(a);
+                if (k === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+            }
+            ctx.closePath();
+        };
+        hexPath(1.5 * scale, 2 * scale);
+        ctx.fill();
+        ctx.fillStyle = pDef.color;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(1.8, 2.4 * scale);
+        hexPath(0, 0);
+        ctx.fill();
+        ctx.stroke();
+    } else {
+        // Circle (Manhole with subtle inner manhole rim)
+        ctx.beginPath(); ctx.arc(px + 1.5 * scale, py + 2 * scale, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pDef.color;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(1.8, 2.4 * scale);
+        ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+        ctx.lineWidth = Math.max(1, 1.1 * scale);
+        ctx.beginPath(); ctx.arc(px, py, r * 0.78, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `900 ${Math.max(10, Math.round(13.5 * scale))}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`#${num}`, px, py + 0.5);
+    ctx.restore();
+}
+
+function drawSketchToContext(ctx, w, h, zone, livePreview = true, viewTransform = null) {
     const sk = ensureZoneSketch(zone);
     const sx = w / SKETCH_LOGICAL_W;
     const sy = h / SKETCH_LOGICAL_H;
-    const scale = Math.min(sx, sy);
+    const baseScale = Math.min(sx, sy);
 
-    // Background + Engineering Graph Grid
+    // Fill full viewport background first
+    ctx.save();
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, w, h);
 
+    if (viewTransform) {
+        ctx.translate(viewTransform.tx, viewTransform.ty);
+        ctx.scale(viewTransform.scale, viewTransform.scale);
+    }
+
+    const scale = baseScale;
+    // Engineering Graph Grid (extended slightly for smooth panning)
     const step = 40 * sx;
     ctx.strokeStyle = '#eef2f6';
-    ctx.lineWidth = Math.max(1, 0.9 * scale);
+    ctx.lineWidth = Math.max(0.8, 0.9 * scale);
     ctx.beginPath();
-    for (let x = step; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
-    for (let y = step; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    for (let x = -w; x <= w * 2; x += step) { ctx.moveTo(x, -h); ctx.lineTo(x, h * 2); }
+    for (let y = -h; y <= h * 2; y += step) { ctx.moveTo(-w, y); ctx.lineTo(w * 2, y); }
     ctx.stroke();
 
-    // Subtle major grid every 5 cells
     ctx.strokeStyle = '#dde5ee';
     ctx.lineWidth = Math.max(1, 1.1 * scale);
     ctx.beginPath();
-    for (let x = step * 5; x < w; x += step * 5) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
-    for (let y = step * 5; y < h; y += step * 5) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    for (let x = 0; x <= w; x += step * 5) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    for (let y = 0; y <= h; y += step * 5) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
     ctx.stroke();
 
-    // Optional North Arrow badge in top-left corner if Compass is set
+    // Subtle canvas frame border when zoomed out
+    if (livePreview && viewTransform && viewTransform.scale !== 1) {
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(0, 0, w, h);
+    }
+
+    // North Arrow badge in top-left if Compass is set
     const cp = zone.survey && zone.survey.compass;
     if (cp && cp.azimuthDeg != null && cp.azimuthDeg !== '') {
         const cx = 42 * sx, cy = 42 * sy, rad = 22 * scale;
@@ -13928,100 +14244,136 @@ function drawSketchToContext(ctx, w, h, zone, livePreview = true) {
         ctx.fillText(`N (${Math.round(cp.azimuthDeg)}°)`, cx, cy + rad + 13 * scale);
     }
 
-    // Helper to draw an orange measurement pill
-    const drawDimPill = (lx, ly, txt) => {
+    const drawDimPill = (lx, ly, txt, variant = 'edge') => {
         if (!txt) return;
         const px = lx * sx, py = ly * sy;
-        const fs = Math.max(11, Math.round(15 * scale));
+        const fs = Math.max(11, Math.round(14.5 * scale));
         ctx.font = `800 ${fs}px Tahoma, sans-serif`;
         const tw = ctx.measureText(txt).width;
-        const padX = 8 * scale, padY = 4 * scale;
+        const padX = 7 * scale, padY = 3.5 * scale;
         const bw = tw + padX * 2, bh = fs + padY * 2;
-        ctx.fillStyle = '#fff7ed';
-        ctx.strokeStyle = '#ea580c';
-        ctx.lineWidth = Math.max(1.2, 1.5 * scale);
+        const isDiag = variant === 'diag';
+        const isSkew = variant === 'skewed' || variant === 'curve';
+        ctx.fillStyle = isDiag ? '#f5f3ff' : (isSkew ? '#fefce8' : '#fff7ed');
+        ctx.strokeStyle = isDiag ? '#7c3aed' : (isSkew ? '#ca8a04' : '#ea580c');
+        ctx.lineWidth = Math.max(1.2, 1.6 * scale);
         ctx.beginPath();
         ctx.roundRect ? ctx.roundRect(px - bw / 2, py - bh / 2, bw, bh, 6 * scale) : ctx.rect(px - bw / 2, py - bh / 2, bw, bh);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = '#9a3412';
+        ctx.fillStyle = isDiag ? '#5b21b6' : (isSkew ? '#854d0e' : '#9a3412');
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(txt, px, py + 0.5);
     };
 
-    // 1. Freehand strokes
+    // LAYER 1: Freehand strokes
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     const allStrokes = livePreview && _skCurStroke ? [...sk.strokes, _skCurStroke] : sk.strokes;
     allStrokes.forEach(st => {
         if (!st.pts || st.pts.length < 2) return;
         ctx.strokeStyle = '#15803d';
-        ctx.lineWidth = Math.max(2.5, 3.8 * scale);
+        ctx.lineWidth = Math.max(2.4, 3.6 * scale);
         ctx.beginPath();
         ctx.moveTo(st.pts[0][0] * sx, st.pts[0][1] * sy);
-        for (let i = 1; i < st.pts.length; i++) {
-            ctx.lineTo(st.pts[i][0] * sx, st.pts[i][1] * sy);
-        }
+        for (let i = 1; i < st.pts.length; i++) ctx.lineTo(st.pts[i][0] * sx, st.pts[i][1] * sy);
         ctx.stroke();
     });
 
-    // 2. Corner-to-corner straight boundary lines
+    // LAYER 2: Boundary lines (Straight / Skewed / Curve)
     sk.lines.forEach(ln => {
-        ctx.strokeStyle = '#0f766e';
-        ctx.lineWidth = Math.max(2.8, 4.2 * scale);
+        ctx.strokeStyle = ln.edgeStyle === 'skewed' ? '#b45309' : (ln.edgeStyle === 'curve' ? '#0284c7' : '#0f766e');
+        ctx.lineWidth = Math.max(2.6, 4.0 * scale);
         ctx.beginPath();
         ctx.moveTo(ln.x1 * sx, ln.y1 * sy);
-        ctx.lineTo(ln.x2 * sx, ln.y2 * sy);
+        if (ln.edgeStyle === 'curve') {
+            const cp = getLineCurveControlPt(ln);
+            ctx.quadraticCurveTo(cp.cx * sx, cp.cy * sy, ln.x2 * sx, ln.y2 * sy);
+        } else {
+            ctx.lineTo(ln.x2 * sx, ln.y2 * sy);
+        }
         ctx.stroke();
         // Corner dots
         ctx.fillStyle = '#0f766e';
         [[ln.x1, ln.y1], [ln.x2, ln.y2]].forEach(([px, py]) => {
-            ctx.beginPath(); ctx.arc(px * sx, py * sy, Math.max(3, 4.5 * scale), 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(px * sx, py * sy, Math.max(2.8, 4.2 * scale), 0, Math.PI * 2); ctx.fill();
         });
-        if (ln.label) {
-            drawDimPill((ln.x1 + ln.x2) / 2, (ln.y1 + ln.y2) / 2, ln.label);
-        }
     });
 
-    // Active corner anchor highlight (live only)
+    // LAYER 3: Diagonals & Point-to-Point Distance Arrows (↔)
+    sk.diagonals.forEach(dg => {
+        const x1 = dg.x1 * sx, y1 = dg.y1 * sy, x2 = dg.x2 * sx, y2 = dg.y2 * sy;
+        ctx.save();
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = Math.max(1.8, 2.4 * scale);
+        ctx.setLineDash([7 * scale, 5 * scale]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // Arrowheads at both ends
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const ah = Math.max(7, 10 * scale);
+        const drawHead = (ax, ay, dir) => {
+            ctx.fillStyle = '#7c3aed';
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(ax - ah * Math.cos(dir - 0.42), ay - ah * Math.sin(dir - 0.42));
+            ctx.lineTo(ax - ah * Math.cos(dir + 0.42), ay - ah * Math.sin(dir + 0.42));
+            ctx.closePath();
+            ctx.fill();
+        };
+        if (Math.hypot(x2 - x1, y2 - y1) > ah * 2.2) {
+            drawHead(x2, y2, ang);
+            drawHead(x1, y1, ang + Math.PI);
+        }
+        ctx.restore();
+    });
+
+    // Active anchor highlights (live only)
     if (livePreview && _skChainAnchor) {
         const ax = _skChainAnchor.x * sx, ay = _skChainAnchor.y * sy;
         ctx.fillStyle = '#0284c7';
-        ctx.beginPath(); ctx.arc(ax, ay, Math.max(6, 8 * scale), 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ax, ay, Math.max(5.5, 7.5 * scale), 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * scale; ctx.stroke();
         if (_skChainAnchor.chainStart) {
             const sx0 = _skChainAnchor.chainStart.x * sx, sy0 = _skChainAnchor.chainStart.y * sy;
             ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2 * scale;
-            ctx.beginPath(); ctx.arc(sx0, sy0, Math.max(7, 9 * scale), 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(sx0, sy0, Math.max(6.5, 8.5 * scale), 0, Math.PI * 2); ctx.stroke();
         }
     }
+    if (livePreview && _skDiagAnchor) {
+        const dx0 = _skDiagAnchor.x * sx, dy0 = _skDiagAnchor.y * sy;
+        ctx.fillStyle = '#7c3aed';
+        ctx.beginPath(); ctx.arc(dx0, dy0, Math.max(6, 8 * scale), 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * scale; ctx.stroke();
+    }
 
-    // 3. Free-placed measurement labels
-    sk.labels.forEach(lb => drawDimPill(lb.x, lb.y, lb.text));
-
-    // 4. Numbered Pins (#1, #2, #3...)
+    // LAYER 4: Numbered Pins (Distinct CAD Shapes, sleeker radius so less crowding)
+    const pinR = Math.max(11.5, 15.5 * scale);
     sk.pins.forEach(pn => {
         if (!pn.hasPos || pn.x == null || pn.y == null) return;
         const pDef = getSketchPinTypeDef(pn.typeId);
-        const px = pn.x * sx, py = pn.y * sy;
-        const r = Math.max(13, 18 * scale);
-        // Drop shadow
-        ctx.fillStyle = 'rgba(15,23,42,0.22)';
-        ctx.beginPath(); ctx.arc(px + 1.5 * scale, py + 2.5 * scale, r, 0, Math.PI * 2); ctx.fill();
-        // Pin body
-        ctx.fillStyle = pDef.color;
-        ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = Math.max(2, 2.8 * scale);
-        ctx.stroke();
-        // Number label
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `900 ${Math.max(11, Math.round(15 * scale))}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(`#${pn.num}`, px, py + 0.5);
+        drawDistinctPinMarker(ctx, pn.x * sx, pn.y * sy, pinR, pDef, pn.num, scale);
     });
+
+    // LAYER 5 (TOP Z-ORDER — NEVER BURIED BY PINS!): All Dimension Pills (Edges + Diagonals + Free Labels)
+    sk.lines.forEach(ln => {
+        if (!ln.label) return;
+        const pos = getLineLabelLogicalPos(ln);
+        const tag = ln.edgeStyle === 'skewed' ? `⟋ ${ln.label}` : (ln.edgeStyle === 'curve' ? `◠ ${ln.label}` : ln.label);
+        drawDimPill(pos.x, pos.y, tag, ln.edgeStyle || 'edge');
+    });
+    sk.diagonals.forEach(dg => {
+        if (!dg.label) return;
+        const pos = getDiagLabelLogicalPos(dg);
+        drawDimPill(pos.x, pos.y, `↔ ${dg.label}`, 'diag');
+    });
+    sk.labels.forEach(lb => drawDimPill(lb.x, lb.y, lb.text, 'edge'));
+
+    ctx.restore();
 }
 
 function renderSketchCanvasLive(zone) {
@@ -14030,14 +14382,14 @@ function renderSketchCanvasLive(zone) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = c.getBoundingClientRect();
     const cssW = Math.max(280, Math.round(rect.width || 340));
-    const cssH = Math.max(220, Math.round(rect.height || (_skTallMode ? 420 : 270)));
+    const cssH = Math.max(220, Math.round(rect.height || (_skTallMode ? 440 : 290)));
     if (c.width !== Math.round(cssW * dpr) || c.height !== Math.round(cssH * dpr)) {
         c.width = Math.round(cssW * dpr);
         c.height = Math.round(cssH * dpr);
     }
     const ctx = c.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawSketchToContext(ctx, cssW, cssH, zone, true);
+    drawSketchToContext(ctx, cssW, cssH, zone, true, _skView);
 }
 
 function renderSurveySketchToDataUrl(zone) {
@@ -14045,7 +14397,7 @@ function renderSurveySketchToDataUrl(zone) {
     off.width = 1400;
     off.height = 868;
     const ctx = off.getContext('2d');
-    drawSketchToContext(ctx, off.width, off.height, zone, false);
+    drawSketchToContext(ctx, off.width, off.height, zone, false, null);
     return off.toDataURL('image/png');
 }
 
@@ -14057,6 +14409,17 @@ function distPointToSeg(px, py, x1, y1, x2, y2) {
     return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
 }
 
+function snapToExistingSketchPoint(pt, sk, radius) {
+    for (const ln of sk.lines) {
+        if (Math.hypot(pt.x - ln.x1, pt.y - ln.y1) < radius) return { x: ln.x1, y: ln.y1 };
+        if (Math.hypot(pt.x - ln.x2, pt.y - ln.y2) < radius) return { x: ln.x2, y: ln.y2 };
+    }
+    for (const pn of sk.pins) {
+        if (pn.hasPos && Math.hypot(pt.x - pn.x, pt.y - pn.y) < radius) return { x: pn.x, y: pn.y };
+    }
+    return pt;
+}
+
 function initSketchCanvasDom(zone) {
     const c = document.getElementById('tffSketchCanvas');
     if (!c || !zone) return;
@@ -14064,27 +14427,101 @@ function initSketchCanvasDom(zone) {
     if (c.dataset.bound === '1') return;
     c.dataset.bound = '1';
 
-    const getLogicalPt = (ev) => {
+    const getCurZone = () => (getSite().inventory || []).find(z => z.id === activeInvZoneId);
+
+    const screenToLogical = (clientX, clientY) => {
         const rect = c.getBoundingClientRect();
-        const src = (ev.touches && ev.touches[0]) || (ev.changedTouches && ev.changedTouches[0]) || ev;
-        const x = ((src.clientX - rect.left) / rect.width) * SKETCH_LOGICAL_W;
-        const y = ((src.clientY - rect.top) / rect.height) * SKETCH_LOGICAL_H;
+        const sxCss = clientX - rect.left;
+        const syCss = clientY - rect.top;
+        const worldX = (sxCss - _skView.tx) / _skView.scale;
+        const worldY = (syCss - _skView.ty) / _skView.scale;
         return {
-            x: Math.max(8, Math.min(SKETCH_LOGICAL_W - 8, Math.round(x))),
-            y: Math.max(8, Math.min(SKETCH_LOGICAL_H - 8, Math.round(y)))
+            sxCss, syCss,
+            x: Math.max(6, Math.min(SKETCH_LOGICAL_W - 6, Math.round((worldX / rect.width) * SKETCH_LOGICAL_W))),
+            y: Math.max(6, Math.min(SKETCH_LOGICAL_H - 6, Math.round((worldY / rect.height) * SKETCH_LOGICAL_H)))
         };
     };
 
-    const getCurZone = () => (getSite().inventory || []).find(z => z.id === activeInvZoneId);
+    const hitRadius = (baseLogical) => baseLogical / Math.max(0.7, Math.min(3.5, _skView.scale));
 
-    const onPointerDown = (ev) => {
-        ev.preventDefault();
+    const findDraggableAt = (sk, pt) => {
+        const rPin = hitRadius(28);
+        const rLbl = hitRadius(36);
+        // Priority 1: Dimension pills (top Z-order)
+        for (let i = sk.lines.length - 1; i >= 0; i--) {
+            const ln = sk.lines[i];
+            if (!ln.label) continue;
+            const pos = getLineLabelLogicalPos(ln);
+            if (Math.hypot(pos.x - pt.x, pos.y - pt.y) < rLbl) {
+                return { kind: 'lineLbl', id: ln.id, origX: ln.labelDx || 0, origY: ln.labelDy || 0 };
+            }
+        }
+        for (let i = sk.diagonals.length - 1; i >= 0; i--) {
+            const dg = sk.diagonals[i];
+            if (!dg.label) continue;
+            const pos = getDiagLabelLogicalPos(dg);
+            if (Math.hypot(pos.x - pt.x, pos.y - pt.y) < rLbl) {
+                return { kind: 'diagLbl', id: dg.id, origX: dg.labelDx || 0, origY: dg.labelDy || 0 };
+            }
+        }
+        for (let i = sk.labels.length - 1; i >= 0; i--) {
+            const lb = sk.labels[i];
+            if (Math.hypot(lb.x - pt.x, lb.y - pt.y) < rLbl) {
+                return { kind: 'label', id: lb.id, origX: lb.x, origY: lb.y };
+            }
+        }
+        // Priority 2: Pins
+        for (let i = sk.pins.length - 1; i >= 0; i--) {
+            const pn = sk.pins[i];
+            if (pn.hasPos && Math.hypot(pn.x - pt.x, pn.y - pt.y) < rPin) {
+                return { kind: 'pin', id: pn.id, origX: pn.x, origY: pn.y };
+            }
+        }
+        return null;
+    };
+
+    const eraseAtPoint = (curZ, sk, pt) => {
+        const r = hitRadius(26);
+        // 1. Free label
+        const lb = sk.labels.find(x => Math.hypot(x.x - pt.x, x.y - pt.y) < hitRadius(34));
+        if (lb) {
+            sk.labels = sk.labels.filter(x => x.id !== lb.id);
+            curZ.survey.updatedAt = Date.now(); saveState(); renderSketchCanvasLive(curZ);
+            showToast('🧹 تم حذف الرقم'); return true;
+        }
+        // 2. Diagonal
+        const dg = sk.diagonals.find(d => distPointToSeg(pt.x, pt.y, d.x1, d.y1, d.x2, d.y2) < r);
+        if (dg) {
+            sk.diagonals = sk.diagonals.filter(x => x.id !== dg.id);
+            curZ.survey.updatedAt = Date.now(); saveState(); renderSketchCanvasLive(curZ);
+            showToast('🧹 تم حذف القطر/المسافة'); return true;
+        }
+        // 3. Boundary line
+        const ln = sk.lines.find(l => distPointToSeg(pt.x, pt.y, l.x1, l.y1, l.x2, l.y2) < r);
+        if (ln) {
+            sk.lines = sk.lines.filter(x => x.id !== ln.id);
+            curZ.survey.updatedAt = Date.now(); saveState(); renderSketchCanvasLive(curZ);
+            showToast('🧹 تم حذف الضلع'); return true;
+        }
+        // 4. Freehand stroke
+        const st = sk.strokes.find(s => (s.pts || []).some(p => Math.hypot(p[0] - pt.x, p[1] - pt.y) < r));
+        if (st) {
+            sk.strokes = sk.strokes.filter(x => x.id !== st.id);
+            curZ.survey.updatedAt = Date.now(); saveState(); renderSketchCanvasLive(curZ);
+            showToast('🧹 تم حذف الخط الحر'); return true;
+        }
+        showToast('لم يتم لمس خط أو رقم — جرّب التقريب بإصبعين');
+        return false;
+    };
+
+    const handleSingleDown = (clientX, clientY) => {
+        if (Date.now() < _skPinchCooldownUntil) return;
         const curZ = getCurZone();
         if (!curZ) return;
         const sk = ensureZoneSketch(curZ);
-        const pt = getLogicalPt(ev);
+        const pt = screenToLogical(clientX, clientY);
 
-        // Moving an existing pin?
+        // Moving a pin via card's 📍 button
         if (_skMovingPinId) {
             const pn = sk.pins.find(p => p.id === _skMovingPinId);
             if (pn) {
@@ -14098,7 +14535,22 @@ function initSketchCanvasDom(zone) {
             return;
         }
 
-        // Freehand mode starts stroke
+        // Safe PAN & DRAG mode (Default — zero accidental scribbles!)
+        if (_skTool === 'pan') {
+            const hit = findDraggableAt(sk, pt);
+            if (hit) {
+                _skItemDrag = { ...hit, startLx: pt.x, startLy: pt.y, moved: false };
+            } else {
+                _skPanDrag = { startX: pt.sxCss, startY: pt.syCss, startTx: _skView.tx, startTy: _skView.ty, moved: false };
+            }
+            return;
+        }
+
+        if (_skTool === 'erase') {
+            eraseAtPoint(curZ, sk, pt);
+            return;
+        }
+
         if (_skTool === 'free') {
             _skIsDrawing = true;
             _skCurStroke = { id: 'st_' + Date.now(), pts: [[pt.x, pt.y]] };
@@ -14106,38 +14558,41 @@ function initSketchCanvasDom(zone) {
             return;
         }
 
-        // Check if tapped directly on an existing pin (except when actively tapping corners)
-        if (_skTool === 'pin' || _skTool === 'label') {
-            const hitPin = sk.pins.find(p => p.hasPos && Math.hypot(p.x - pt.x, p.y - pt.y) < 34);
-            if (hitPin && _skTool === 'pin') {
-                openSketchPinModal(hitPin.id, null, null);
-                return;
-            }
-        }
-
-        // Corner-to-corner line drawing mode
         if (_skTool === 'corner') {
-            // Snap to start point if close enough to auto-close polygon
             if (_skChainAnchor && _skChainAnchor.chainStart && sk.lines.length >= 2 &&
-                Math.hypot(pt.x - _skChainAnchor.chainStart.x, pt.y - _skChainAnchor.chainStart.y) < 32) {
+                Math.hypot(pt.x - _skChainAnchor.chainStart.x, pt.y - _skChainAnchor.chainStart.y) < hitRadius(32)) {
                 closeSketchCornerShape();
                 return;
             }
             if (!_skChainAnchor) {
-                // Snap to any existing corner endpoint if tapped nearby
-                let snapPt = pt;
-                for (const ln of sk.lines) {
-                    if (Math.hypot(pt.x - ln.x1, pt.y - ln.y1) < 28) { snapPt = { x: ln.x1, y: ln.y1 }; break; }
-                    if (Math.hypot(pt.x - ln.x2, pt.y - ln.y2) < 28) { snapPt = { x: ln.x2, y: ln.y2 }; break; }
-                }
+                const snapPt = snapToExistingSketchPoint(pt, sk, hitRadius(28));
                 _skChainAnchor = { x: snapPt.x, y: snapPt.y, chainStart: { x: snapPt.x, y: snapPt.y } };
                 renderSurveyStudioOnly();
             } else {
-                if (Math.hypot(pt.x - _skChainAnchor.x, pt.y - _skChainAnchor.y) < 12) return;
+                let nx = pt.x, ny = pt.y;
+                // Snap to existing corner first
+                const existingSnap = snapToExistingSketchPoint(pt, sk, hitRadius(24));
+                if (existingSnap !== pt) {
+                    nx = existingSnap.x; ny = existingSnap.y;
+                } else if (_skOrthoSnap) {
+                    // Magnetic 90-degree snap if within ~11 degrees of horizontal or vertical
+                    const dx = nx - _skChainAnchor.x, dy = ny - _skChainAnchor.y;
+                    const ang = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI);
+                    if (ang <= 11 || ang >= 169) ny = _skChainAnchor.y;
+                    else if (Math.abs(ang - 90) <= 11) nx = _skChainAnchor.x;
+                }
+                if (Math.hypot(nx - _skChainAnchor.x, ny - _skChainAnchor.y) < hitRadius(12)) return;
                 const lid = 'ln_' + Date.now();
-                sk.lines.push({ id: lid, x1: _skChainAnchor.x, y1: _skChainAnchor.y, x2: pt.x, y2: pt.y, label: '' });
+                // Auto-tag as skewed if user turned off 90° snap and drew a visibly tilted line
+                const dxF = nx - _skChainAnchor.x, dyF = ny - _skChainAnchor.y;
+                const angF = Math.abs(Math.atan2(dyF, dxF) * 180 / Math.PI);
+                const isVisiblySkewed = !_skOrthoSnap && angF > 4 && angF < 176 && Math.abs(angF - 90) > 4;
+                sk.lines.push({
+                    id: lid, x1: _skChainAnchor.x, y1: _skChainAnchor.y, x2: nx, y2: ny,
+                    label: '', edgeStyle: isVisiblySkewed ? 'skewed' : 'straight', labelDx: 0, labelDy: 0
+                });
                 sk.history.push({ kind: 'line', id: lid });
-                _skChainAnchor = { x: pt.x, y: pt.y, chainStart: _skChainAnchor.chainStart };
+                _skChainAnchor = { x: nx, y: ny, chainStart: _skChainAnchor.chainStart };
                 curZ.survey.updatedAt = Date.now();
                 saveState();
                 renderSurveyStudioOnly();
@@ -14145,92 +14600,276 @@ function initSketchCanvasDom(zone) {
             return;
         }
 
-        // Write length label mode (snaps to line midpoint OR edits existing label OR places free label)
+        if (_skTool === 'diag') {
+            const snapPt = snapToExistingSketchPoint(pt, sk, hitRadius(30));
+            if (!_skDiagAnchor) {
+                _skDiagAnchor = { x: snapPt.x, y: snapPt.y };
+                renderSurveyStudioOnly();
+            } else {
+                if (Math.hypot(snapPt.x - _skDiagAnchor.x, snapPt.y - _skDiagAnchor.y) < hitRadius(14)) return;
+                const did = 'dg_' + Date.now();
+                sk.diagonals.push({
+                    id: did, x1: _skDiagAnchor.x, y1: _skDiagAnchor.y, x2: snapPt.x, y2: snapPt.y,
+                    label: '', labelDx: 0, labelDy: 0
+                });
+                sk.history.push({ kind: 'diag', id: did });
+                _skDiagAnchor = null;
+                curZ.survey.updatedAt = Date.now();
+                saveState();
+                renderSurveyStudioOnly();
+                openSketchLengthModal({ kind: 'diag', id: did, current: '' });
+            }
+            return;
+        }
+
         if (_skTool === 'label') {
-            // 1. Existing free label hit?
-            const hitLbl = sk.labels.find(lb => Math.hypot(lb.x - pt.x, lb.y - pt.y) < 42);
+            // 1. Existing diagonal label/line?
+            const hitDiag = sk.diagonals.find(d => {
+                const lp = getDiagLabelLogicalPos(d);
+                return Math.hypot(lp.x - pt.x, lp.y - pt.y) < hitRadius(36) || distPointToSeg(pt.x, pt.y, d.x1, d.y1, d.x2, d.y2) < hitRadius(24);
+            });
+            if (hitDiag) {
+                openSketchLengthModal({ kind: 'diag', id: hitDiag.id, current: hitDiag.label || '' });
+                return;
+            }
+            // 2. Existing free label?
+            const hitLbl = sk.labels.find(lb => Math.hypot(lb.x - pt.x, lb.y - pt.y) < hitRadius(38));
             if (hitLbl) {
                 openSketchLengthModal({ kind: 'free', id: hitLbl.id, current: hitLbl.text });
                 return;
             }
-            // 2. Nearest straight line?
-            let bestLine = null, bestDist = 36;
+            // 3. Nearest boundary line?
+            let bestLine = null, bestDist = hitRadius(34);
             sk.lines.forEach(ln => {
-                const d = distPointToSeg(pt.x, pt.y, ln.x1, ln.y1, ln.x2, ln.y2);
+                const lp = getLineLabelLogicalPos(ln);
+                const d = Math.min(distPointToSeg(pt.x, pt.y, ln.x1, ln.y1, ln.x2, ln.y2), ln.label ? Math.hypot(lp.x - pt.x, lp.y - pt.y) : 9999);
                 if (d < bestDist) { bestDist = d; bestLine = ln; }
             });
             if (bestLine) {
-                openSketchLengthModal({ kind: 'line', id: bestLine.id, current: bestLine.label || '' });
+                openSketchLengthModal({ kind: 'line', id: bestLine.id, current: bestLine.label || '', edgeStyle: bestLine.edgeStyle || 'straight' });
             } else {
                 openSketchLengthModal({ kind: 'new', x: pt.x, y: pt.y, current: '' });
             }
             return;
         }
 
-        // Drop new numbered Pin
         if (_skTool === 'pin') {
+            const hitPin = sk.pins.find(p => p.hasPos && Math.hypot(p.x - pt.x, p.y - pt.y) < hitRadius(28));
+            if (hitPin) {
+                openSketchPinModal(hitPin.id, null, null);
+                return;
+            }
             openSketchPinModal(null, pt.x, pt.y);
         }
     };
 
-    const onPointerMove = (ev) => {
-        if (!_skIsDrawing || !_skCurStroke) return;
-        ev.preventDefault();
+    const handleSingleMove = (clientX, clientY) => {
+        if (_skPinchState) return;
         const curZ = getCurZone();
         if (!curZ) return;
-        const pt = getLogicalPt(ev);
-        const last = _skCurStroke.pts[_skCurStroke.pts.length - 1];
-        if (!last || Math.hypot(pt.x - last[0], pt.y - last[1]) >= 4) {
-            _skCurStroke.pts.push([pt.x, pt.y]);
+        const sk = ensureZoneSketch(curZ);
+        const pt = screenToLogical(clientX, clientY);
+
+        if (_skItemDrag) {
+            const dx = pt.x - _skItemDrag.startLx;
+            const dy = pt.y - _skItemDrag.startLy;
+            if (Math.hypot(dx, dy) > 4) _skItemDrag.moved = true;
+            if (_skItemDrag.kind === 'pin') {
+                const pn = sk.pins.find(p => p.id === _skItemDrag.id);
+                if (pn) { pn.x = Math.max(10, Math.min(SKETCH_LOGICAL_W - 10, Math.round(_skItemDrag.origX + dx))); pn.y = Math.max(10, Math.min(SKETCH_LOGICAL_H - 10, Math.round(_skItemDrag.origY + dy))); }
+            } else if (_skItemDrag.kind === 'label') {
+                const lb = sk.labels.find(l => l.id === _skItemDrag.id);
+                if (lb) { lb.x = Math.max(10, Math.min(SKETCH_LOGICAL_W - 10, Math.round(_skItemDrag.origX + dx))); lb.y = Math.max(10, Math.min(SKETCH_LOGICAL_H - 10, Math.round(_skItemDrag.origY + dy))); }
+            } else if (_skItemDrag.kind === 'lineLbl') {
+                const ln = sk.lines.find(l => l.id === _skItemDrag.id);
+                if (ln) { ln.labelDx = Math.round(_skItemDrag.origX + dx); ln.labelDy = Math.round(_skItemDrag.origY + dy); }
+            } else if (_skItemDrag.kind === 'diagLbl') {
+                const dg = sk.diagonals.find(d => d.id === _skItemDrag.id);
+                if (dg) { dg.labelDx = Math.round(_skItemDrag.origX + dx); dg.labelDy = Math.round(_skItemDrag.origY + dy); }
+            }
             renderSketchCanvasLive(curZ);
+            return;
+        }
+
+        if (_skPanDrag) {
+            const rect = c.getBoundingClientRect();
+            const dxCss = pt.sxCss - _skPanDrag.startX;
+            const dyCss = pt.syCss - _skPanDrag.startY;
+            if (Math.hypot(dxCss, dyCss) > 4) _skPanDrag.moved = true;
+            _skView.tx = _skPanDrag.startTx + dxCss;
+            _skView.ty = _skPanDrag.startTy + dyCss;
+            clampSketchView(rect.width, rect.height);
+            renderSketchCanvasLive(curZ);
+            return;
+        }
+
+        if (_skIsDrawing && _skCurStroke) {
+            const last = _skCurStroke.pts[_skCurStroke.pts.length - 1];
+            if (!last || Math.hypot(pt.x - last[0], pt.y - last[1]) >= 4) {
+                _skCurStroke.pts.push([pt.x, pt.y]);
+                renderSketchCanvasLive(curZ);
+            }
         }
     };
 
-    const onPointerUp = () => {
-        if (!_skIsDrawing || !_skCurStroke) return;
-        _skIsDrawing = false;
+    const handleSingleUp = () => {
         const curZ = getCurZone();
-        if (curZ && _skCurStroke.pts.length >= 2) {
-            const sk = ensureZoneSketch(curZ);
-            sk.strokes.push(_skCurStroke);
-            sk.history.push({ kind: 'stroke', id: _skCurStroke.id });
-            curZ.survey.updatedAt = Date.now();
-            saveState();
+        if (_skItemDrag) {
+            const dr = _skItemDrag;
+            _skItemDrag = null;
+            if (curZ) {
+                const sk = ensureZoneSketch(curZ);
+                if (dr.moved) {
+                    curZ.survey.updatedAt = Date.now();
+                    saveState();
+                    renderSketchCanvasLive(curZ);
+                } else {
+                    // Tap without drag in Pan mode -> quick edit!
+                    if (dr.kind === 'pin') openSketchPinModal(dr.id, null, null);
+                    else if (dr.kind === 'label') {
+                        const lb = sk.labels.find(x => x.id === dr.id);
+                        if (lb) openSketchLengthModal({ kind: 'free', id: lb.id, current: lb.text });
+                    } else if (dr.kind === 'lineLbl') {
+                        const ln = sk.lines.find(x => x.id === dr.id);
+                        if (ln) openSketchLengthModal({ kind: 'line', id: ln.id, current: ln.label || '', edgeStyle: ln.edgeStyle || 'straight' });
+                    } else if (dr.kind === 'diagLbl') {
+                        const dg = sk.diagonals.find(x => x.id === dr.id);
+                        if (dg) openSketchLengthModal({ kind: 'diag', id: dg.id, current: dg.label || '' });
+                    }
+                }
+            }
+            return;
         }
-        _skCurStroke = null;
-        if (curZ) renderSketchCanvasLive(curZ);
+        if (_skPanDrag) {
+            _skPanDrag = null;
+            return;
+        }
+        if (_skIsDrawing && _skCurStroke) {
+            _skIsDrawing = false;
+            if (curZ && _skCurStroke.pts.length >= 2) {
+                const sk = ensureZoneSketch(curZ);
+                sk.strokes.push(_skCurStroke);
+                sk.history.push({ kind: 'stroke', id: _skCurStroke.id });
+                curZ.survey.updatedAt = Date.now();
+                saveState();
+            }
+            _skCurStroke = null;
+            if (curZ) renderSketchCanvasLive(curZ);
+        }
     };
 
-    c.addEventListener('touchstart', onPointerDown, { passive: false });
-    c.addEventListener('touchmove', onPointerMove, { passive: false });
-    c.addEventListener('touchend', onPointerUp);
-    c.addEventListener('touchcancel', onPointerUp);
-    c.addEventListener('mousedown', onPointerDown);
-    c.addEventListener('mousemove', onPointerMove);
-    c.addEventListener('mouseup', onPointerUp);
-    c.addEventListener('mouseleave', onPointerUp);
+    // TOUCH EVENTS (2-Finger Pinch-Zoom ALWAYS overrides & cancels accidental scribbles!)
+    c.addEventListener('touchstart', ev => {
+        ev.preventDefault();
+        if (ev.touches.length >= 2) {
+            // Immediately cancel any accidental 1-finger scribble or drag!
+            _skIsDrawing = false;
+            _skCurStroke = null;
+            _skItemDrag = null;
+            _skPanDrag = null;
+            const rect = c.getBoundingClientRect();
+            const t0 = ev.touches[0], t1 = ev.touches[1];
+            const dist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+            const midX = ((t0.clientX + t1.clientX) / 2) - rect.left;
+            const midY = ((t0.clientY + t1.clientY) / 2) - rect.top;
+            _skPinchState = { dist, midX, midY, startScale: _skView.scale, startTx: _skView.tx, startTy: _skView.ty };
+            const curZ = getCurZone();
+            if (curZ) renderSketchCanvasLive(curZ);
+            return;
+        }
+        if (ev.touches.length === 1) {
+            handleSingleDown(ev.touches[0].clientX, ev.touches[0].clientY);
+        }
+    }, { passive: false });
+
+    c.addEventListener('touchmove', ev => {
+        ev.preventDefault();
+        if (ev.touches.length >= 2) {
+            const rect = c.getBoundingClientRect();
+            const t0 = ev.touches[0], t1 = ev.touches[1];
+            const dist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+            const midX = ((t0.clientX + t1.clientX) / 2) - rect.left;
+            const midY = ((t0.clientY + t1.clientY) / 2) - rect.top;
+            if (!_skPinchState) {
+                _skIsDrawing = false; _skCurStroke = null; _skItemDrag = null; _skPanDrag = null;
+                _skPinchState = { dist, midX, midY, startScale: _skView.scale, startTx: _skView.tx, startTy: _skView.ty };
+                return;
+            }
+            const newScale = Math.max(0.6, Math.min(4.5, _skPinchState.startScale * (dist / _skPinchState.dist)));
+            const ratio = newScale / _skPinchState.startScale;
+            _skView.scale = newScale;
+            _skView.tx = midX - (_skPinchState.midX - _skPinchState.startTx) * ratio;
+            _skView.ty = midY - (_skPinchState.midY - _skPinchState.startTy) * ratio;
+            clampSketchView(rect.width, rect.height);
+            updateZoomHudLabel();
+            const curZ = getCurZone();
+            if (curZ) renderSketchCanvasLive(curZ);
+            return;
+        }
+        if (ev.touches.length === 1 && !_skPinchState) {
+            handleSingleMove(ev.touches[0].clientX, ev.touches[0].clientY);
+        }
+    }, { passive: false });
+
+    const onTouchEnd = ev => {
+        if (_skPinchState) {
+            if (ev.touches.length < 2) {
+                _skPinchState = null;
+                _skPinchCooldownUntil = Date.now() + 260; // Prevent stray tap from remaining finger!
+            }
+            return;
+        }
+        handleSingleUp();
+    };
+    c.addEventListener('touchend', onTouchEnd);
+    c.addEventListener('touchcancel', onTouchEnd);
+
+    // MOUSE & WHEEL EVENTS (for PC testing/editing)
+    c.addEventListener('mousedown', ev => { ev.preventDefault(); handleSingleDown(ev.clientX, ev.clientY); });
+    c.addEventListener('mousemove', ev => { if (_skIsDrawing || _skPanDrag || _skItemDrag) handleSingleMove(ev.clientX, ev.clientY); });
+    c.addEventListener('mouseup', () => handleSingleUp());
+    c.addEventListener('mouseleave', () => handleSingleUp());
+    c.addEventListener('wheel', ev => {
+        ev.preventDefault();
+        stepSketchZoom(ev.deltaY < 0 ? 1.15 : 0.87);
+    }, { passive: false });
 }
 
-// ---------------- Quick Length Label Modal ----------------
+// ---------------- Quick Length & Edge-Style Modal ----------------
 let _pendingLenCtx = null;
 function openSketchLengthModal(ctx) {
     _pendingLenCtx = ctx;
-    const isEdit = ctx.kind === 'line' || ctx.kind === 'free';
+    const isLine = ctx.kind === 'line';
+    const isDiag = ctx.kind === 'diag';
+    const isEdit = isLine || isDiag || ctx.kind === 'free';
+    const curStyle = ctx.edgeStyle || 'straight';
     openModal(`
-        <h3 class="card-title">📏 اكتب الطول / القياس على الرسمة</h3>
+        <h3 class="card-title">${isDiag ? '↔️ اكتب طول القطر / المسافة' : '📏 اكتب الطول / القياس على الرسمة'}</h3>
         <div class="inp-wrap">
-            <input id="skLenInp" class="inp" style="font-size:15px;font-weight:bold;text-align:center;" value="${esc(ctx.current || '')}" placeholder="مثلاً: 5.75 م أو 18 م" onkeydown="if(event.key==='Enter'){event.preventDefault();saveSketchLengthModal();}">
+            <input id="skLenInp" class="inp" style="font-size:15px;font-weight:bold;text-align:center;" value="${esc(ctx.current || '')}" placeholder="مثلاً: 5.75 م أو 61.5 م" onkeydown="if(event.key==='Enter'){event.preventDefault();saveSketchLengthModal();}">
             <button class="clr-btn" onclick="quickClearField('skLenInp')">✕</button>
         </div>
-        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;">
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:9px;">
             ${['م', 'سم'].map(u => `<button type="button" class="chip" onclick="appendSketchLenUnit('${u}')">+ ${u}</button>`).join('')}
         </div>
+        ${isLine ? `
+        <label class="lbl">شكل هذا الضلع بالواقع (مهم جداً للـ AutoCAD):</label>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="sk-pin-chip sk-edge-style-btn ${curStyle === 'straight' ? 'active' : ''}" style="--pin-c:#0f766e;" onclick="pickSketchEdgeStyle('straight', this)">➖ مستقيم</button>
+            <button type="button" class="sk-pin-chip sk-edge-style-btn ${curStyle === 'skewed' ? 'active' : ''}" style="--pin-c:#b45309;" onclick="pickSketchEdgeStyle('skewed', this)">⟋ مائل مقصود</button>
+            <button type="button" class="sk-pin-chip sk-edge-style-btn ${curStyle === 'curve' ? 'active' : ''}" style="--pin-c:#0284c7;" onclick="pickSketchEdgeStyle('curve', this)">◠ قوس / منحنى</button>
+        </div>` : ''}
         <div class="grid-2">
-            <button class="btn btn-green" onclick="saveSketchLengthModal()">✓ تثبيت الطول</button>
-            ${isEdit && ctx.current ? `<button class="btn btn-red" onclick="deleteSketchLengthModal()">🗑️ حذف الطول</button>` : `<button class="btn btn-outline" onclick="closeModal()">إلغاء</button>`}
+            <button class="btn btn-green" onclick="saveSketchLengthModal()">✓ تثبيت</button>
+            ${isEdit ? `<button class="btn btn-red" onclick="deleteSketchLengthModal()">🗑️ حذف</button>` : `<button class="btn btn-outline" onclick="closeModal()">إلغاء</button>`}
         </div>
     `);
     setTimeout(() => { const el = document.getElementById('skLenInp'); if (el) { el.focus(); el.select(); } }, 50);
+}
+
+function pickSketchEdgeStyle(st, btnEl) {
+    if (_pendingLenCtx) _pendingLenCtx.edgeStyle = st;
+    document.querySelectorAll('.sk-edge-style-btn').forEach(b => b.classList.toggle('active', b === btnEl));
 }
 
 function appendSketchLenUnit(u) {
@@ -14246,17 +14885,24 @@ function saveSketchLengthModal() {
     if (!zone || !_pendingLenCtx) { closeModal(); return; }
     const sk = ensureZoneSketch(zone);
     let txt = (document.getElementById('skLenInp')?.value || '').trim();
-    // Auto-append "م" if user typed a pure number like "5.75"
     if (/^[0-9٠-٩.,٫]+$/.test(txt)) txt = parseLocalizedDecimal(txt) + ' م';
-    if (!txt) { deleteSketchLengthModal(); return; }
 
     if (_pendingLenCtx.kind === 'line') {
         const ln = sk.lines.find(x => x.id === _pendingLenCtx.id);
-        if (ln) ln.label = txt;
+        if (ln) {
+            ln.label = txt;
+            if (_pendingLenCtx.edgeStyle) ln.edgeStyle = _pendingLenCtx.edgeStyle;
+        }
+    } else if (_pendingLenCtx.kind === 'diag') {
+        if (!txt) { deleteSketchLengthModal(); return; }
+        const dg = sk.diagonals.find(x => x.id === _pendingLenCtx.id);
+        if (dg) dg.label = txt;
     } else if (_pendingLenCtx.kind === 'free') {
+        if (!txt) { deleteSketchLengthModal(); return; }
         const lb = sk.labels.find(x => x.id === _pendingLenCtx.id);
         if (lb) lb.text = txt;
     } else {
+        if (!txt) { closeModal(); return; }
         const lid = 'lb_' + Date.now();
         sk.labels.push({ id: lid, x: _pendingLenCtx.x, y: _pendingLenCtx.y, text: txt });
         sk.history.push({ kind: 'label', id: lid });
@@ -14275,6 +14921,8 @@ function deleteSketchLengthModal() {
     if (_pendingLenCtx.kind === 'line') {
         const ln = sk.lines.find(x => x.id === _pendingLenCtx.id);
         if (ln) ln.label = '';
+    } else if (_pendingLenCtx.kind === 'diag') {
+        sk.diagonals = sk.diagonals.filter(x => x.id !== _pendingLenCtx.id);
     } else if (_pendingLenCtx.kind === 'free') {
         sk.labels = sk.labels.filter(x => x.id !== _pendingLenCtx.id);
     }
@@ -14285,7 +14933,7 @@ function deleteSketchLengthModal() {
     renderSurveyStudioOnly();
 }
 
-// ---------------- Numbered Pin Modal (1-Tap Note + Mic + Photo!) ----------------
+// ---------------- Numbered Pin Modal (With Quick Symbol Chips!) ----------------
 let _pendingPinModalCtx = null;
 function openSketchPinModal(pinId, x, y) {
     const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
@@ -14299,7 +14947,7 @@ function openSketchPinModal(pinId, x, y) {
 
     openModal(`
         <h3 class="card-title">📌 النقطة #${pinNum} ${hasPos ? '(على الكروكي)' : '(ملاحظة وصورة)'}</h3>
-        <label class="lbl">نوع العنصر (التسمية الرسمية):</label>
+        <label class="lbl">نوع العنصر (التسمية الرسمية — تتغيّر بلمسة):</label>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;">
             ${SKETCH_PIN_TYPES.map(t => `
                 <button type="button" class="sk-pin-chip sk-modal-type-chip ${t.id === curType ? 'active' : ''}" data-tid="${t.id}" style="--pin-c:${t.color};" onclick="pickSketchPinModalType('${t.id}', this)">
@@ -14308,10 +14956,13 @@ function openSketchPinModal(pinId, x, y) {
             `).join('')}
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <label class="lbl" style="margin:0;">اكتب أو احجي القياس والتفاصيل (مثل النوتس):</label>
+            <label class="lbl" style="margin:0;">اكتب أو احجي القياس والتفاصيل:</label>
             <button type="button" class="btn btn-outline btn-sm" onclick="startDictation('skPinTextInp')">🎤 إملاء صوتي</button>
         </div>
-        <textarea id="skPinTextInp" class="inp" rows="4" style="font-size:13.5px;" placeholder="مثلاً: منهول 48×48 سم، يبعد 4.70م عن الركن، داخل 20 سم على الحديقة...">${esc(existing ? (existing.text || '') : '')}</textarea>
+        <div class="sk-sym-bar">
+            ${['×', ' م ', ' سم ', '⌀ ', 'مائل ', 'قوس '].map(sym => `<button type="button" class="sk-sym-btn" onclick="insertSketchSymbol('skPinTextInp', '${sym}')">${sym.trim()}</button>`).join('')}
+        </div>
+        <textarea id="skPinTextInp" class="inp" rows="4" style="font-size:13.5px;" placeholder="مثلاً: بالوعة 100×32 سم خارجي و52×21 سم داخلي، تبعد 27.70 م عن البالوعة السابقة...">${esc(existing ? (existing.text || '') : '')}</textarea>
         <button type="button" class="btn btn-blue btn-full" style="padding:11px;margin-bottom:7px;" onclick="saveSketchPinModal(true)">📸 حفظ + إرفاق صورة الآن</button>
         <div class="grid-2">
             <button type="button" class="btn btn-green" onclick="saveSketchPinModal(false)">💾 حفظ فقط</button>
@@ -14319,6 +14970,17 @@ function openSketchPinModal(pinId, x, y) {
         </div>
     `);
     setTimeout(() => document.getElementById('skPinTextInp')?.focus(), 60);
+}
+
+function insertSketchSymbol(inpId, sym) {
+    const el = document.getElementById(inpId);
+    if (!el) return;
+    const st = el.selectionStart ?? el.value.length;
+    const en = el.selectionEnd ?? el.value.length;
+    el.value = el.value.slice(0, st) + sym + el.value.slice(en);
+    const pos = st + sym.length;
+    el.focus();
+    try { el.setSelectionRange(pos, pos); } catch {}
 }
 
 function pickSketchPinModalType(typeId, btnEl) {
@@ -14383,7 +15045,49 @@ function deleteSketchPin(pinId) {
     showToast('🗑️ تم حذف النقطة');
 }
 
-// ---------------- Compass / Orientation Modal (Optional 1-Tap) ----------------
+// ---------------- Pre-Export Quick Validator ----------------
+function runSketchPreExportCheck(action) {
+    const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sk = ensureZoneSketch(zone);
+    const cp = zone.survey.compass || {};
+    const notes = [];
+
+    const unlabeledLines = sk.lines.filter(l => !l.label || !l.label.trim()).length;
+    if (unlabeledLines > 0) notes.push(`📏 يوجد <b>${unlabeledLines}</b> ضلع مرسوم بدون طول مكتوب عليه.`);
+
+    const hasSkewOrCurve = sk.lines.some(l => l.edgeStyle === 'skewed' || l.edgeStyle === 'curve');
+    if (hasSkewOrCurve && sk.diagonals.length === 0) {
+        notes.push(`↔️ يوجد <b>ضلع مائل أو قوس</b> بدون «قطر قفل» — قياس قطر واحد بأداة (↔️) يضبط زاوية الميلان 100% بالـ AutoCAD.`);
+    }
+
+    const emptyPins = sk.pins.filter(p => !p.text || !p.text.trim());
+    if (emptyPins.length > 0) {
+        notes.push(`📌 النقاط <b>${emptyPins.map(p => '#' + p.num).join('، ')}</b> بدون وصف نصي.`);
+    }
+
+    if (cp.azimuthDeg == null || cp.azimuthDeg === '') {
+        notes.push(`🧭 اتجاه الشمال (البوصلة) غير محدد بعد (اختياري).`);
+    }
+
+    if (notes.length === 0) {
+        if (action === 'pdf') exportZoneSurveyPdf();
+        else openZoneSurveyAiBriefModal();
+        return;
+    }
+
+    const actionFn = action === 'pdf' ? 'exportZoneSurveyPdf()' : 'openZoneSurveyAiBriefModal()';
+    openModal(`
+        <h3 class="card-title">⚡ مراجعة سريعة قبل التصدير (${esc(zone.name)})</h3>
+        <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px;line-height:1.65;color:#92400e;">
+            ${notes.map(n => `<div style="margin-bottom:4px;">• ${n}</div>`).join('')}
+        </div>
+        <button class="btn btn-green btn-full" style="padding:11px;margin-bottom:7px;" onclick="closeModal();${actionFn}">✓ تصدير الآن على كل حال</button>
+        <button class="btn btn-outline btn-full" style="margin-bottom:0;" onclick="closeModal()">↩️ رجوع للتعديل</button>
+    `);
+}
+
+// ---------------- Compass / Orientation Modal ----------------
 function stopSurveyCompassSensor() {
     if (_skCompassListener) {
         window.removeEventListener('deviceorientationabsolute', _skCompassListener, true);
@@ -14513,7 +15217,7 @@ async function downloadSketchPng() {
     showToast(`🖼️ تم تنزيل صورة الكروكي (${fileName})`);
 }
 
-// ---------------- Export 2: Illustrated A4 PDF (Sketch + Numbered Pin Cards + Photos) ----------------
+// ---------------- Export 2: Polished A4 PDF (Fixed Header Margin + Measurements Table + Photos) ----------------
 function exportZoneSurveyPdf() {
     const site = getSite();
     const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
@@ -14524,7 +15228,18 @@ function exportZoneSurveyPdf() {
     const compassStr = cp.azimuthDeg != null ? `${Math.round(cp.azimuthDeg)}° (${cp.cardinal || azimuthToCardinal(cp.azimuthDeg)})` : 'غير محدد';
     const totalPlants = (zone.plants || []).reduce((s, p) => s + Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0), 0);
     const zPanos = ensurePhotosArr(zone).map(pid => getPhotoUrl(pid)).filter(Boolean);
-    const hasDrawing = sk.lines.length > 0 || sk.strokes.length > 0 || sk.labels.length > 0 || sk.pins.some(p => p.hasPos);
+    const hasDrawing = sk.lines.length > 0 || sk.diagonals.length > 0 || sk.strokes.length > 0 || sk.labels.length > 0 || sk.pins.some(p => p.hasPos);
+
+    const summaryRows = [];
+    sk.lines.forEach((l, i) => {
+        summaryRows.push(`<tr><td>ضلع #${i + 1}</td><td><b>${esc(l.label || 'غير مقاس')}</b></td><td>${esc(getSketchEdgeStyleAr(l.edgeStyle))}</td><td style="direction:ltr;font-family:monospace;">(${Math.round(l.x1 / 10)}%,${Math.round(l.y1 / 6.2)}%)→(${Math.round(l.x2 / 10)}%,${Math.round(l.y2 / 6.2)}%)</td></tr>`);
+    });
+    sk.diagonals.forEach((d, i) => {
+        summaryRows.push(`<tr style="background:#f5f3ff;"><td>↔️ قطر / مسافة #${i + 1}</td><td><b style="color:#5b21b6;">${esc(d.label || '—')}</b></td><td>قفل هندسي / مسافة بين نقطتين</td><td style="direction:ltr;font-family:monospace;">(${Math.round(d.x1 / 10)}%,${Math.round(d.y1 / 6.2)}%)↔(${Math.round(d.x2 / 10)}%,${Math.round(d.y2 / 6.2)}%)</td></tr>`);
+    });
+    sk.labels.forEach((lb, i) => {
+        summaryRows.push(`<tr><td>قياس حر #${i + 1}</td><td><b>${esc(lb.text)}</b></td><td>تسمية قياس على الكروكي</td><td style="direction:ltr;font-family:monospace;">(${Math.round(lb.x / 10)}%,${Math.round(lb.y / 6.2)}%)</td></tr>`);
+    });
 
     const pinBlocks = sk.pins.map(pn => {
         const pDef = getSketchPinTypeDef(pn.typeId);
@@ -14544,34 +15259,40 @@ function exportZoneSurveyPdf() {
     const docHtml = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
     <title>TFF_Sketch_${esc(zone.name)}_${state.activeDate}</title>
     <style>
-        @page { size: A4; margin: 10mm; }
-        body { font-family: Tahoma, Arial, sans-serif; font-size: 11.5px; color: #0f172a; margin: 0; padding: 10px; }
-        .hd { background: #0f766e; color: white; padding: 11px 14px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        @page { size: A4; margin: 12mm 10mm; }
+        * { box-sizing: border-box; }
+        body { font-family: Tahoma, Arial, sans-serif; font-size: 11px; color: #0f172a; margin: 0; padding: 0; }
+        .hd { background: #0f766e; color: white; padding: 11px 14px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .sketch-box { border: 1.5px solid #94a3b8; border-radius: 8px; padding: 6px; margin-bottom: 10px; text-align: center; background: #fff; page-break-inside: avoid; }
-        .sketch-box img { width: 100%; max-height: 410px; object-fit: contain; display: block; margin: 0 auto; }
+        .sketch-box img { width: 100%; max-height: 390px; object-fit: contain; display: block; margin: 0 auto; }
+        .sum-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; page-break-inside: avoid; }
+        table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 10px; }
+        th, td { border: 1px solid #cbd5e1; padding: 4px 6px; text-align: right; }
+        th { background: #f1f5f9; font-weight: bold; }
         .note-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; white-space: pre-wrap; line-height: 1.6; }
         .pin-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 11px; margin-bottom: 9px; page-break-inside: avoid; background: #fff; }
         .pin-hd { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; flex-wrap: wrap; }
-        .pin-badge { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; color: white; font-weight: bold; font-size: 11.5px; direction: ltr; }
+        .pin-badge { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; color: white; font-weight: bold; font-size: 11.5px; direction: ltr; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .pin-en { font-size: 9.5px; color: #475569; background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-family: monospace; direction: ltr; margin-right: auto; }
         .pin-txt { font-size: 12px; line-height: 1.6; white-space: pre-wrap; margin-bottom: 5px; }
         .pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
         figure { margin: 0; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px; text-align: center; page-break-inside: avoid; }
-        figure img { width: 100%; max-height: 155px; object-fit: cover; border-radius: 4px; }
+        figure img { width: 100%; max-height: 150px; object-fit: cover; border-radius: 4px; }
         figcaption { font-size: 9.5px; color: #334155; margin-top: 3px; font-weight: bold; }
         @media print { .no-print { display: none !important; } }
     </style></head><body>
-    <div class="no-print" style="margin-bottom:10px;text-align:center;">
+    <div class="no-print" style="margin:8px 0 12px 0;text-align:center;">
         <button onclick="window.print()" style="background:#0f766e;color:white;border:none;padding:9px 20px;border-radius:8px;font-weight:bold;cursor:pointer;">🖨️ طباعة / حفظ دفتر المسح كـ PDF</button>
     </div>
     <div class="hd">
         <div>
-            <div style="font-size:15.5px;font-weight:bold;">📐 كروكي ودفتر المسح الميداني المصوّر</div>
-            <div style="font-size:11.5px;opacity:0.95;">الموقع: ${esc(site.name)} | المنطقة: <b>${esc(zone.name)}</b> | نباتات الجرد: ${totalPlants}</div>
+            <div style="font-size:15px;font-weight:bold;">📐 كروكي ودفتر المسح الميداني المصوّر</div>
+            <div style="font-size:11px;opacity:0.95;margin-top:2px;">الموقع: ${esc(site.name)} | المنطقة: <b>${esc(zone.name)}</b> | نباتات الجرد: ${totalPlants}</div>
         </div>
-        <div style="text-align:left;font-size:11px;">التاريخ: ${state.activeDate}<br>الاتجاه: ${esc(compassStr)}</div>
+        <div style="text-align:left;font-size:10.5px;white-space:nowrap;">التاريخ: ${state.activeDate}<br>الاتجاه: ${esc(compassStr)}</div>
     </div>
     ${hasDrawing ? `<div class="sketch-box"><div style="font-size:11px;font-weight:bold;color:#0f766e;margin-bottom:4px;text-align:right;">🗺️ الكروكي الميداني ومواقع الدبابيس المرقّمة (#)</div><img src="${sketchImgUrl}"></div>` : ''}
+    ${summaryRows.length ? `<div class="sum-box"><b style="color:#0f766e;">📋 جدول ملخص الأضلاع والأقطار والقياسات (${summaryRows.length})</b><table><thead><tr><th>البند</th><th>القياس المسجّل</th><th>الشكل / الملاحظة</th><th>الإحداثي النسبي على الكروكي</th></tr></thead><tbody>${summaryRows.join('')}</tbody></table></div>` : ''}
     ${sk.freeNotes ? `<div class="note-box"><b>📝 ملاحظات عامة عن المنطقة:</b><br>${esc(sk.freeNotes)}</div>` : ''}
     ${zPanos.length ? `<div class="pin-box"><b>🖼️ صور البانوراما العامة للمنطقة</b><div class="pgrid">${zPanos.map((u, i) => `<figure><img src="${u}"><figcaption>بانوراما ${esc(zone.name)} — ${i + 1}</figcaption></figure>`).join('')}</div></div>` : ''}
     ${pinBlocks || '<div class="note-box">لا توجد نقاط تفصيلية مضافة بعد.</div>'}
@@ -14590,7 +15311,7 @@ function exportZoneSurveyPdf() {
     }
 }
 
-// ---------------- Export 3: AutoCAD / AI Brief Modal ----------------
+// ---------------- Export 3: Precision AutoCAD / AI Brief Modal ----------------
 function buildZoneSurveyAiBriefText(site, zone) {
     const sk = ensureZoneSketch(zone);
     const cp = zone.survey.compass || {};
@@ -14601,12 +15322,24 @@ function buildZoneSurveyAiBriefText(site, zone) {
         `- Zone: ${zone.name} | Date: ${state.activeDate} | Inventory Plants Count: ${totalPlants}`,
         `- Orientation / North Arrow: ${cp.azimuthDeg != null ? `${Math.round(cp.azimuthDeg)}° (${cp.cardinal || azimuthToCardinal(cp.azimuthDeg)})` : 'Not specified'}`,
         ``,
-        `## BOUNDARY LENGTH LABELS ON SKETCH`
+        `## BOUNDARY EDGES ON SKETCH (WITH STRAIGHT / SKEWED / CURVE FLAGS)`
     ];
-    const lineLbls = sk.lines.filter(l => l.label && l.label.trim());
-    if (lineLbls.length) lineLbls.forEach((l, i) => lines.push(`- Edge ${i + 1}: ${l.label}`));
-    if (sk.labels.length) sk.labels.forEach((lb, i) => lines.push(`- Dimension Label ${i + 1} (at ${Math.round(lb.x / 10)}%, ${Math.round(lb.y / 6.2)}%): ${lb.text}`));
-    if (!lineLbls.length && !sk.labels.length) lines.push(`- (See attached sketch image & pin descriptions below)`);
+    if (sk.lines.length) {
+        sk.lines.forEach((l, i) => {
+            lines.push(`- Edge ${i + 1}: Length = ${l.label || '(unlabeled)'} | Type = ${getSketchEdgeStyleEn(l.edgeStyle)} | Sketch (${Math.round(l.x1 / 10)}%,${Math.round(l.y1 / 6.2)}%) -> (${Math.round(l.x2 / 10)}%,${Math.round(l.y2 / 6.2)}%)`);
+        });
+    }
+    if (sk.labels.length) {
+        sk.labels.forEach((lb, i) => lines.push(`- Free Dimension Label ${i + 1} (at ${Math.round(lb.x / 10)}%, ${Math.round(lb.y / 6.2)}%): ${lb.text}`));
+    }
+    if (!sk.lines.length && !sk.labels.length) lines.push(`- (See attached sketch image & pin descriptions below)`);
+
+    if (sk.diagonals.length) {
+        lines.push(``, `## DIAGONALS & POINT-TO-POINT DISTANCES (GEOMETRY ANGLE LOCKS)`);
+        sk.diagonals.forEach((d, i) => {
+            lines.push(`- Lock ${i + 1}: ${d.label || '(unlabeled)'} | Sketch (${Math.round(d.x1 / 10)}%,${Math.round(d.y1 / 6.2)}%) <-> (${Math.round(d.x2 / 10)}%,${Math.round(d.y2 / 6.2)}%)`);
+        });
+    }
 
     lines.push(``, `## NUMBERED PINS & FIELD NOTES (MATCHING # NUMBERS ON SKETCH)`);
     if (sk.pins.length) {
@@ -14621,7 +15354,13 @@ function buildZoneSurveyAiBriefText(site, zone) {
     }
 
     if (sk.freeNotes) lines.push(``, `## GENERAL GARDEN / ADJACENCY NOTES`, sk.freeNotes);
-    lines.push(``, `## INSTRUCTIONS FOR AUTOCAD / AI`, `1. Use the attached Sketch PNG (or illustrated PDF) together with the numbered #1, #2, #3... field notes above to draft an accurate metric AutoCAD DXF/DWG drawing (1 unit = 1 meter).`, `2. Organize layers cleanly: TFF_SOFTSCAPE, TFF_HARDSCAPE, TFF_CURBSTONE, TFF_WALLS, TFF_STRUCTURES, TFF_DRAINAGE, TFF_IRRIGATION, TFF_DIMENSIONS, TFF_TEXT.`);
+    lines.push(
+        ``,
+        `## CRITICAL CAD DRAFTING RULES`,
+        `1. Units = METERS (1 DXF unit = 1.000 m).`,
+        `2. Any edge flagged "INTENTIONALLY SKEWED" MUST be drawn with its real skew angle (use the Diagonals/Locks and side-length differences — NEVER force it to 90°).`,
+        `3. Organize layers cleanly: TFF_SOFTSCAPE, TFF_HARDSCAPE, TFF_CURBSTONE, TFF_WALLS, TFF_STRUCTURES, TFF_DRAINAGE, TFF_IRRIGATION, TFF_DIMENSIONS, TFF_TEXT.`
+    );
     return lines.join('\n');
 }
 
@@ -14632,7 +15371,7 @@ function openZoneSurveyAiBriefModal() {
     const briefTxt = buildZoneSurveyAiBriefText(site, zone);
     openModal(`
         <h3 class="card-title">🤖 حزمة الرسم للـ AI / AutoCAD (${esc(zone.name)})</h3>
-        <div style="font-size:11.5px;color:var(--muted);margin-bottom:7px;">ارفع <b>صورة الكروكي</b> أو <b>ملف الـ PDF</b> ويا هذا النص للذكاء الاصطناعي حتى يرسمها إلك بالـ AutoCAD بدقة عالية.</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:7px;">ارفع <b>صورة الكروكي</b> أو <b>ملف الـ PDF</b> ويا هذا النص للذكاء الاصطناعي حتى يرسمها بالـ AutoCAD بنفس الميلان والأبعاد الحقيقية.</div>
         <textarea id="svAiBriefTxt" class="inp" rows="10" readonly style="font-size:11px;direction:ltr;text-align:left;font-family:monospace;">${esc(briefTxt)}</textarea>
         <div class="grid-2" style="margin-bottom:7px;">
             <button class="btn btn-green" onclick="copyZoneSurveyAiBrief()">📋 نسخ النص</button>
@@ -19054,7 +19793,7 @@ function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
 async function downloadCompressedBackupWithPhotos() {
     showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
     const cloneState = JSON.parse(JSON.stringify(state));
-    cloneState.schemaVersion = 'V20.4';
+    cloneState.schemaVersion = 'V20.5';
     cloneState.exportScope = 'full_with_photos';
     const compressArr = async arr => {
         if (!Array.isArray(arr) || !arr.length) return [];
@@ -21363,7 +22102,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             navigator.serviceWorker.register('./sw.js').then(reg => {
                 reg.update().catch(() => {});
                 const pill = document.getElementById('savePill');
-                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V20.4 أوفلاين';
+                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V20.5 أوفلاين';
             }).catch(() => {});
         }
     } catch (e) {}
@@ -21380,7 +22119,7 @@ function openHeaderMoreMenuModal() {
     const mode = (state.company && state.company.themeMode) || 'light';
     const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
     openModal(`
-        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V20.4)</h3>
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V20.5)</h3>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
