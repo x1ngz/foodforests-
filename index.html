@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V20.3</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V20.4</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -342,31 +342,29 @@
         .inv-mini-badge { font-size: 10px; font-weight: bold; padding: 1px 6px; border-radius: 99px; color: #0f172a; border: 1px solid rgba(0,0,0,0.1); }
         .stop-btn-active { background: #fee2e2 !important; color: #dc2626 !important; border-color: #fca5a5 !important; }
 
-        /* V20.3: Site Survey Studio (Engineering Measurements & AutoCAD Prep) */
+        /* V20.4: Field Sketch Pad & Numbered Pin Notes Studio */
         .inv-mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: #e2e8f0; padding: 3px; border-radius: 10px; margin-bottom: 10px; }
         .inv-mode-tab { border: none; background: transparent; color: #475569; font-weight: 800; font-size: 12.5px; padding: 7px 6px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: all 0.15s; }
         .inv-mode-tab.active { background: white; color: var(--primary-dark); box-shadow: 0 2px 6px rgba(15,23,42,0.1); }
         .inv-mode-tab.active.is-survey { color: #0f766e; }
-        .sv-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 11px; margin-bottom: 10px; box-shadow: 0 1px 5px rgba(15,23,42,0.05); }
-        .sv-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
-        .sv-kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px 5px; text-align: center; }
-        .sv-kpi b { display: block; font-size: 14px; color: #0f766e; direction: ltr; }
-        .sv-kpi span { font-size: 10px; color: var(--muted); font-weight: bold; }
-        .sv-sec-card { background: white; border: 1px solid var(--border); border-right: 4px solid #0284c7; border-radius: 11px; padding: 10px; margin-bottom: 10px; }
-        .sv-sec-card.is-nonsoft { border-right-color: #d97706; background: #fffdf7; }
-        .sv-el-row { background: #f8fafc; border: 1px solid #e2e8f0; border-right: 3px solid #7c3aed; border-radius: 8px; padding: 8px; margin-top: 7px; }
-        .sv-el-row.is-drain { border-right-color: #2563eb; }
-        .sv-el-row.is-struct { border-right-color: #0891b2; }
-        .sv-el-row.is-irr { border-right-color: #16a34a; }
-        .sv-el-row.is-util { border-right-color: #d97706; }
-        .sv-ch-pill { display: inline-block; background: #0f172a; color: #fde047; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; direction: ltr; font-family: monospace; }
-        .sv-layer-pill { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 6px; direction: ltr; font-family: monospace; }
-        .sv-warn-box { background: #fffbeb; border: 1px solid #fcd34d; border-right: 4px solid #d97706; border-radius: 9px; padding: 8px 10px; margin-bottom: 10px; font-size: 11.5px; color: #92400e; }
-        .sv-ok-box { background: #f0fdf4; border: 1px solid #86efac; border-right: 4px solid #16a34a; border-radius: 9px; padding: 7px 10px; margin-bottom: 10px; font-size: 11.5px; color: #166534; font-weight: bold; }
-        .sv-unit-toggle { display: inline-flex; background: #e2e8f0; padding: 2px; border-radius: 7px; gap: 2px; }
-        .sv-unit-btn { border: none; background: transparent; padding: 3px 9px; border-radius: 5px; font-size: 11px; font-weight: 800; color: #475569; cursor: pointer; }
-        .sv-unit-btn.active { background: #0f766e; color: white; }
-        .sv-compass-dial { display: inline-flex; align-items: center; gap: 6px; background: #0f172a; color: #38bdf8; padding: 5px 10px; border-radius: 99px; font-size: 12px; font-weight: 800; direction: ltr; }
+        .sv-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 10px; box-shadow: 0 1px 5px rgba(15,23,42,0.05); }
+        .sv-compass-dial { display: inline-flex; align-items: center; gap: 5px; background: #0f172a; color: #38bdf8; padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 800; direction: ltr; cursor: pointer; }
+        .sk-tool-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 7px; }
+        .sk-tool-btn { border: 1.5px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 9px; padding: 7px 3px; font-size: 11px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; touch-action: manipulation; }
+        .sk-tool-btn.active { background: #0f766e; color: white; border-color: #0f766e; box-shadow: 0 2px 8px rgba(15,118,110,0.28); }
+        .sk-pin-types { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 7px; -webkit-overflow-scrolling: touch; }
+        .sk-pin-chip { flex-shrink: 0; border: 1.5px solid var(--border); background: white; color: var(--text); border-radius: 99px; padding: 5px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+        .sk-pin-chip.active { background: var(--pin-c, #2563eb); color: white; border-color: var(--pin-c, #2563eb); }
+        .sk-canvas-wrap { position: relative; width: 100%; border: 2px solid #94a3b8; border-radius: 10px; overflow: hidden; background: #ffffff; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .sk-canvas-wrap.is-moving { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.3); }
+        .sk-canvas { display: block; width: 100%; height: 270px; cursor: crosshair; touch-action: none; }
+        .sk-canvas.is-tall { height: 420px; }
+        .sk-hint-bar { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; border-radius: 8px; padding: 6px 9px; font-size: 11.5px; font-weight: bold; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .sk-hint-bar.is-move { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+        .sk-actions-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; align-items: center; }
+        .sk-pin-card { background: white; border: 1px solid var(--border); border-right: 5px solid var(--pin-c, #2563eb); border-radius: 11px; padding: 10px; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(15,23,42,0.04); }
+        .sk-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--pin-c, #2563eb); color: white; font-size: 12.5px; font-weight: 900; flex-shrink: 0; direction: ltr; }
+        .sk-pin-text { font-size: 13px; color: var(--text); line-height: 1.55; margin: 6px 0 4px 0; white-space: pre-wrap; word-break: break-word; }
 
         /* Floating Scroll-to-Top Button */
         .scroll-top-fab {
@@ -477,12 +475,10 @@
         body.dark-mode .inv-mode-tab { color: #94a3b8; }
         body.dark-mode .inv-mode-tab.active { background: #0f172a; color: #4ade80; }
         body.dark-mode .inv-mode-tab.active.is-survey { color: #2dd4bf; }
-        body.dark-mode .sv-card, body.dark-mode .sv-sec-card { background: #111827 !important; border-color: #263248 !important; color: #f1f5f9 !important; }
-        body.dark-mode .sv-kpi, body.dark-mode .sv-el-row { background: #172033 !important; border-color: #2d3c56 !important; color: #e2e8f0 !important; }
-        body.dark-mode .sv-kpi b { color: #2dd4bf; }
-        body.dark-mode .sv-layer-pill { background: #0c2238; color: #7dd3fc; }
-        body.dark-mode .sv-unit-toggle { background: #0f172a; }
-        body.dark-mode .sv-unit-btn { color: #94a3b8; }
+        body.dark-mode .sv-card, body.dark-mode .sk-pin-card { background: #111827 !important; border-color: #263248 !important; color: #f1f5f9 !important; }
+        body.dark-mode .sk-tool-btn, body.dark-mode .sk-pin-chip { background: #172033; border-color: #334155; color: #e2e8f0; }
+        body.dark-mode .sk-tool-btn.active { background: #0f766e; color: white; border-color: #14b8a6; }
+        body.dark-mode .sk-hint-bar { background: #0c2238; border-color: #0369a1; color: #bae6fd; }
         body.dark-mode [style*="background:white"], body.dark-mode [style*="background:#fff"],
         body.dark-mode [style*="background:#f8fafc"], body.dark-mode [style*="background:#f1f5f9"] {
             background: #172033 !important; color: #e2e8f0 !important; border-color: #334155 !important;
@@ -554,7 +550,7 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
                 <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
-                <span id="savePill" class="save-pill" style="display:none;">✓ V20.3</span>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V20.4</span>
             </div>
         </div>
         <div class="header-row2">
@@ -2728,7 +2724,7 @@ function migrateInlinePhotosInState() {
             }
         };
         (s.issues || []).forEach(iss => remapEverywhere(iss.photos));
-        (s.inventory || []).forEach(z => { remapEverywhere(z.photos); (z.plants || []).forEach(p => (p.entries || []).forEach(e => remapEverywhere(e.photos))); if (z.survey) { (z.survey.sections || []).forEach(sec => { remapEverywhere(sec.photos); (sec.elements || []).forEach(el => remapEverywhere(el.photos)); }); } });
+        (s.inventory || []).forEach(z => { remapEverywhere(z.photos); (z.plants || []).forEach(p => (p.entries || []).forEach(e => remapEverywhere(e.photos))); if (z.survey) { (z.survey.sections || []).forEach(sec => { remapEverywhere(sec.photos); (sec.elements || []).forEach(el => remapEverywhere(el.photos)); }); if (z.survey.sketch && Array.isArray(z.survey.sketch.pins)) z.survey.sketch.pins.forEach(pn => remapEverywhere(pn.photos)); } });
         allLogs.forEach(dl => {
             const lMap = dl.photoLinks || null;
             (dl.tasks || []).forEach(t => convArr(t.photos, lMap));
@@ -4667,13 +4663,18 @@ function normalizeState() {
             ensurePhotosArr(z);
             if (z.survey && typeof z.survey === 'object') {
                 if (!Array.isArray(z.survey.sections)) z.survey.sections = [];
-                if (!Array.isArray(z.survey.polygonSides)) z.survey.polygonSides = [];
-                if (!Array.isArray(z.survey.polygonDiagonals)) z.survey.polygonDiagonals = [];
                 z.survey.sections.forEach(sec => {
                     ensurePhotosArr(sec);
                     if (!Array.isArray(sec.elements)) sec.elements = [];
                     sec.elements.forEach(el => ensurePhotosArr(el));
                 });
+                if (z.survey.sketch && typeof z.survey.sketch === 'object') {
+                    if (!Array.isArray(z.survey.sketch.lines)) z.survey.sketch.lines = [];
+                    if (!Array.isArray(z.survey.sketch.strokes)) z.survey.sketch.strokes = [];
+                    if (!Array.isArray(z.survey.sketch.labels)) z.survey.sketch.labels = [];
+                    if (!Array.isArray(z.survey.sketch.pins)) z.survey.sketch.pins = [];
+                    z.survey.sketch.pins.forEach(pn => ensurePhotosArr(pn));
+                }
             }
             if (!Array.isArray(z.plants)) z.plants = [];
             z.plants.forEach(p => {
@@ -4793,14 +4794,14 @@ function saveState(immediate = false) {
     try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (lsErr) { if (!db) showToast(uiTr('⚠️ مساحة المتصفح ممتلئة — احفظ نسخة احتياطية ونظّف الصور القديمة!', '⚠️ Storage full — export backup & purge old photos!')); }
     const flushIdb = () => {
         if (!db) {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.3'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.4'; }
             return;
         }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(state, 'root');
-            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.3'; } };
+            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.4'; } };
         } catch {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.3'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.4'; }
         }
     };
     clearTimeout(saveTimer);
@@ -12779,9 +12780,9 @@ function renderInventory(site) {
                     const tot = z.plants.reduce((s, p) => s + Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0), 0);
                     const hasStop = site.stopMarkerRef && site.stopMarkerRef.zoneId === z.id;
                     const zPhotosCnt = ensurePhotosArr(z).length;
-                    const svM = z.survey ? computeZoneSurveyMetrics(z) : null;
-                    const svBadge = svM && svM.grossAreaM2 > 0
-                        ? `<div style="font-size:11px;color:#0f766e;font-weight:bold;margin-top:2px;">📐 مسح هندسي: صافي ${svM.netAreaM2.toFixed(1)} م²${svM.totalLengthM > 0 ? ` | طول ${svM.totalLengthM.toFixed(1)} م` : ''}${svM.warnings.length ? ` | ⚠️ ${svM.warnings.length}` : ''}</div>`
+                    const skInfo = getZoneSketchSummary(z);
+                    const svBadge = skInfo.hasAny
+                        ? `<div style="font-size:11px;color:#0f766e;font-weight:bold;margin-top:2px;">📐 كروكي ومسح: ${skInfo.pinsCount} نقطة/دبوس${skInfo.labelsCount ? ` | ${skInfo.labelsCount} قياس` : ''}${skInfo.photosCount ? ` | 📸 ${skInfo.photosCount}` : ''}</div>`
                         : '';
                     return `
                     <div class="card" style="border-right:5px solid ${hasStop ? 'var(--red)' : 'var(--blue)'};cursor:pointer;padding:11px 12px;" onclick="enterInvZone('${z.id}')">
@@ -12793,7 +12794,7 @@ function renderInventory(site) {
                                 ${z.note ? `<div style="font-size:11px;color:#0f766e;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📝 ${esc(z.note)}</div>` : ''}
                             </div>
                             <div style="display:flex;gap:4px;flex-shrink:0;">
-                                <button class="btn btn-outline btn-sm" style="color:#0f766e;border-color:#99f6e4;" title="استوديو المسح الهندسي والـ CAD" onclick="event.stopPropagation();enterInvZoneSurvey('${z.id}')">📐 CAD</button>
+                                <button class="btn btn-outline btn-sm" style="color:#0f766e;border-color:#99f6e4;" title="الكروكي والملاحظات المصورة" onclick="event.stopPropagation();enterInvZoneSurvey('${z.id}')">📐 كروكي</button>
                                 <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="event.stopPropagation();deleteInvZone('${z.id}')">حذف</button>
                             </div>
                         </div>
@@ -12808,7 +12809,7 @@ function renderInventory(site) {
     if (!zone) { activeInvZoneId = null; renderInventory(site); return; }
 
     const isSurveyMode = invZoneSubView === 'survey';
-    const svSecCount = zone.survey && Array.isArray(zone.survey.sections) ? zone.survey.sections.length : 0;
+    const skPinsCount = (zone.survey && zone.survey.sketch && Array.isArray(zone.survey.sketch.pins)) ? zone.survey.sketch.pins.length : 0;
 
     if (isSurveyMode) {
         if (alphaBox) alphaBox.innerHTML = '';
@@ -12818,7 +12819,7 @@ function renderInventory(site) {
     const modeTabsHtml = `
         <div class="inv-mode-tabs">
             <button type="button" class="inv-mode-tab ${!isSurveyMode ? 'active' : ''}" onclick="setInvZoneSubView('plants')">🌿 جرد النباتات (${zone.plants.length})</button>
-            <button type="button" class="inv-mode-tab is-survey ${isSurveyMode ? 'active' : ''}" onclick="setInvZoneSubView('survey')">📐 المسح الهندسي / CAD ${svSecCount ? `(${svSecCount})` : ''}</button>
+            <button type="button" class="inv-mode-tab is-survey ${isSurveyMode ? 'active' : ''}" onclick="setInvZoneSubView('survey')">📐 الكروكي والمسح ${skPinsCount ? `(${skPinsCount})` : ''}</button>
         </div>`;
 
     if (isSurveyMode) {
@@ -12832,12 +12833,12 @@ function renderInventory(site) {
                             return `<option value="${esc(z.id)}" ${z.id === zone.id ? 'selected' : ''}>📍 ${esc(z.name)} (${z.plants.length} صنف | ${zTot})</option>`;
                         }).join('')}
                     </select>
-                    <button class="btn btn-outline btn-sm" style="white-space:nowrap;" onclick="openSiteCadDefaultsModal()" title="إعدادات البردورة والجدار الافتراضية للموقع">⚙️ افتراضيات</button>
                 </div>
             </div>
             ${modeTabsHtml}
             <div id="invSurveyStudioHost">${buildZoneSurveyStudioHtml(site, zone)}</div>
         `;
+        setTimeout(() => initSketchCanvasDom(zone), 25);
         return;
     }
 
@@ -12899,6 +12900,8 @@ function switchInvZoneDirect(newZoneId) {
     activeInvZoneId = newZoneId;
     activeEntryPrompt = null;
     invSearchQuery = '';
+    _skChainAnchor = null;
+    _skMovingPinId = null;
     _expandedInvPlants.clear();
     renderInventory(getSite());
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -13515,70 +13518,23 @@ function setPlantEntryNote(pIdx, entryId, val) {
 }
 
 /* ==========================================================================
-   V20.3: SITE SURVEY STUDIO — PHASE 1 (Engineering Measurements & CAD Prep)
-   - Official Bilingual Engineering Nomenclature & AutoCAD DXF Layer Mapping
-   - Metric Canonical Storage (m) with Instant cm->m Input Converter
-   - Real-Time Chainage, Gross/Net Plantable Area & Geometry Validator
-   - Compass / Orientation Capture (Sensor + 8-Way Manual Fallback)
-   - Illustrated A4 PDF Survey Notebook + Precision AI CAD Brief Export
+   V20.4: SIMPLE FIELD SKETCH & NUMBERED PIN NOTES STUDIO
+   - One-hand finger sketch pad (Tap Corners / Freehand / Length Labels / Pins)
+   - Numbered Pins (#1, #2, #3...) with official Arabic/English CAD categories
+   - Direct Camera/Gallery photos & Voice Dictation right on every pin card
+   - Optional Compass (North Arrow)
+   - High-Res Sketch PNG + Illustrated A4 PDF + AutoCAD/AI Brief Export
    ========================================================================== */
 
-const SURVEY_SHAPE_TYPES = [
-    { id: 'strip',   ar: 'شريط مقسّم إلى سكتشنات (مثل C1 / C2)', en: 'Segmented Strip', icon: '📏' },
-    { id: 'island',  ar: 'جزيرة مفتوحة (محاطة ببردورة)',         en: 'Open Island',     icon: '🏝️' },
-    { id: 'l_shape', ar: 'منطقة بزاوية انعطاف (L / U)',          en: 'L / U-Shape',     icon: '📐' },
-    { id: 'polygon', ar: 'مضلع غير منتظم (أضلاع + أقطار تثليث)', en: 'Irregular Polygon', icon: '⬡' },
-    { id: 'circle',  ar: 'منطقة دائرية / دوار',                  en: 'Circular / Roundabout', icon: '⭕' }
-];
+const SKETCH_LOGICAL_W = 1000;
+const SKETCH_LOGICAL_H = 620;
 
-const SURVEY_SECTION_KINDS = [
-    { id: 'softscape',  ar: 'حوض زراعة / مسطح أخضر',     en: 'Planting Bed / Softscape',    layer: 'TFF_SOFTSCAPE',     deduct: false },
-    { id: 'designated', ar: 'منطقة مخصصة / استراحة',      en: 'Designated Area / Rest Zone', layer: 'TFF_ZONES_SPECIAL', deduct: true  },
-    { id: 'landmark',   ar: 'لوحة تعريفية / معلم بارز',   en: 'Signboard / Landmark',        layer: 'TFF_LANDMARKS',     deduct: true  },
-    { id: 'structure',  ar: 'منطقة إنشائية / بلاطة كاملة', en: 'Structural / Hardscape Pad',  layer: 'TFF_STRUCTURES',    deduct: true  }
-];
-
-const SURVEY_ELEMENT_CATALOG = [
-    // Drainage & Utilities
-    { id: 'manhole_sub',    group: 'المرافق والتصريف',        ar: 'منهول تصريف فرعي / غرفة تفتيش', en: 'Sub Manhole / Inspection Chamber', layer: 'TFF_DRAINAGE',      prefix: 'MH',    css: 'is-drain',  defL: 0.48, defW: 0.48, deduct: true,  hasSubType: true },
-    { id: 'manhole_main',   group: 'المرافق والتصريف',        ar: 'منهول تصريف رئيسي',              en: 'Main Manhole / Chamber',           layer: 'TFF_DRAINAGE',      prefix: 'MH',    css: 'is-drain',  defL: 0.95, defW: 0.85, deduct: true,  hasSubType: true },
-    { id: 'storm_drain',    group: 'المرافق والتصريف',        ar: 'بالوعة تصريف أمطار',             en: 'Storm Drain / Catch Basin',        layer: 'TFF_DRAINAGE',      prefix: 'SD',    css: 'is-drain',  defL: 0.40, defW: 0.40, deduct: true,  hasSubType: false },
-    { id: 'light_pole',     group: 'المرافق والتصريف',        ar: 'عمود إنارة',                     en: 'Light Pole',                       layer: 'TFF_UTILITIES',     prefix: 'LP',    css: 'is-util',   defL: 0.35, defW: 0.35, deduct: true,  hasSubType: false },
-    { id: 'elec_panel',     group: 'المرافق والتصريف',        ar: 'لوحة / غرفة كهرباء',             en: 'Electrical Panel / Room',          layer: 'TFF_UTILITIES',     prefix: 'ELP',   css: 'is-util',   defL: 1.00, defW: 0.80, deduct: true,  hasSubType: false },
-    { id: 'water_tank',     group: 'المرافق والتصريف',        ar: 'خزان مياه',                      en: 'Water Tank',                       layer: 'TFF_UTILITIES',     prefix: 'WT',    css: 'is-util',   defL: 2.00, defW: 2.00, deduct: true,  hasSubType: false },
-    { id: 'pump_room',      group: 'المرافق والتصريف',        ar: 'غرفة مضخة',                      en: 'Pump Room',                        layer: 'TFF_UTILITIES',     prefix: 'PMP',   css: 'is-util',   defL: 2.50, defW: 2.00, deduct: true,  hasSubType: false },
-    // Structural & Hardscape
-    { id: 'concrete_slab',  group: 'العناصر الإنشائية والمعمارية', ar: 'بلاطة خرسانية',              en: 'Concrete Slab / Pad',              layer: 'TFF_STRUCTURES',    prefix: 'SLAB',  css: 'is-struct', defL: 4.00, defW: 2.00, deduct: true,  hasSubType: false },
-    { id: 'bridge_footing', group: 'العناصر الإنشائية والمعمارية', ar: 'ركيزة / قاعدة جسر أو مظلة',  en: 'Bridge Pier / Footing',            layer: 'TFF_STRUCTURES',    prefix: 'FTG',   css: 'is-struct', defL: 3.00, defW: 3.20, deduct: true,  hasSubType: false },
-    { id: 'signboard',      group: 'العناصر الإنشائية والمعمارية', ar: 'لوحة تعريفية / معلم بارز',   en: 'Signboard / Landmark',             layer: 'TFF_LANDMARKS',     prefix: 'SIGN',  css: 'is-struct', defL: 4.00, defW: 0.50, deduct: true,  hasSubType: false },
-    { id: 'designated_area',group: 'العناصر الإنشائية والمعمارية', ar: 'منطقة مخصصة / استراحة',      en: 'Designated Area / Smoking Zone',   layer: 'TFF_ZONES_SPECIAL', prefix: 'DES',   css: 'is-struct', defL: 5.00, defW: 3.50, deduct: true,  hasSubType: false },
-    { id: 'walkway',        group: 'العناصر الإنشائية والمعمارية', ar: 'ممر مشاة قاطع',              en: 'Cross Walkway',                    layer: 'TFF_HARDSCAPE',     prefix: 'WLK',   css: 'is-struct', defL: 1.50, defW: 3.50, deduct: true,  hasSubType: false },
-    { id: 'divider_wall',   group: 'العناصر الإنشائية والمعمارية', ar: 'جدار فاصل داخلي',            en: 'Internal Divider Wall',            layer: 'TFF_WALLS',         prefix: 'WAL',   css: 'is-struct', defL: 3.00, defW: 0.22, deduct: true,  hasSubType: false },
-    { id: 'bench',          group: 'العناصر الإنشائية والمعمارية', ar: 'مقعد / أثاث حدائق',          en: 'Garden Bench / Furniture',         layer: 'TFF_HARDSCAPE',     prefix: 'BNC',   css: 'is-struct', defL: 1.80, defW: 0.60, deduct: true,  hasSubType: false },
-    { id: 'ramp_steps',     group: 'العناصر الإنشائية والمعمارية', ar: 'منحدر / درجات',              en: 'Ramp / Steps',                     layer: 'TFF_HARDSCAPE',     prefix: 'RMP',   css: 'is-struct', defL: 2.00, defW: 1.50, deduct: true,  hasSubType: false },
-    // Irrigation Infrastructure
-    { id: 'valve_box',      group: 'شبكات الري',             ar: 'صندوق محابس',                    en: 'Valve Box',                        layer: 'TFF_IRRIGATION',    prefix: 'VB',    css: 'is-irr',    defL: 0.50, defW: 0.35, deduct: true,  hasSubType: false },
-    { id: 'main_valve',     group: 'شبكات الري',             ar: 'محبس رئيسي',                     en: 'Main Valve',                       layer: 'TFF_IRRIGATION',    prefix: 'MV',    css: 'is-irr',    defL: 0.30, defW: 0.30, deduct: false, hasSubType: false },
-    { id: 'water_meter',    group: 'شبكات الري',             ar: 'عداد مياه',                      en: 'Water Meter',                      layer: 'TFF_IRRIGATION',    prefix: 'WM',    css: 'is-irr',    defL: 0.40, defW: 0.30, deduct: false, hasSubType: false },
-    { id: 'drip_manifold',  group: 'شبكات الري',             ar: 'نقطة تغذية / مجمع تنقيط',        en: 'Irrigation Manifold / Header',     layer: 'TFF_IRRIGATION',    prefix: 'MNF',   css: 'is-irr',    defL: 0.60, defW: 0.40, deduct: false, hasSubType: false },
-    { id: 'mainline',       group: 'شبكات الري',             ar: 'خط ري رئيسي قاطع',               en: 'Mainline Crossing',                layer: 'TFF_IRRIGATION',    prefix: 'MLN',   css: 'is-irr',    defL: 0.20, defW: 3.50, deduct: false, hasSubType: false },
-    // Custom
-    { id: 'custom',         group: 'عنصر مخصص',              ar: 'عنصر ميداني مخصص',               en: 'Custom Field Element',             layer: 'TFF_CUSTOM',        prefix: 'CST',   css: '',          defL: 1.00, defW: 1.00, deduct: true,  hasSubType: false }
-];
-
-const SURVEY_REF_OPTIONS = [
-    { id: 'sec_start',   ar: 'من بداية السكشن الحالي',      en: 'From Section Start' },
-    { id: 'prev_el_end', ar: 'من نهاية العنصر السابق',       en: 'From Previous Element End' },
-    { id: 'zone_start',  ar: 'من بداية المنطقة الكلية (CH 0)', en: 'From Zone Start (CH 0)' }
-];
-
-const SURVEY_TRANS_OPTIONS = [
-    { id: 'curb_encroach', ar: 'تداخل من بردورة الرصيف داخل الحوض', en: 'Encroachment from Curbstone', needsOffset: true,  offsetLbl: 'مقدار التداخل داخل الحوض' },
-    { id: 'curb_flush',    ar: 'ملاصق للبردورة الأمامية (داخل الحوض)', en: 'Flush to Front Curbstone',  needsOffset: false, offsetLbl: '' },
-    { id: 'wall_flush',    ar: 'ملاصق للجدار الخلفي (داخل الحوض)',   en: 'Flush to Back Wall',          needsOffset: false, offsetLbl: '' },
-    { id: 'from_wall',     ar: 'بمسافة محددة من الجدار الخلفي',      en: 'Offset from Back Wall',       needsOffset: true,  offsetLbl: 'المسافة من الجدار إلى العنصر' },
-    { id: 'from_curb',     ar: 'بمسافة محددة من البردورة الأمامية',  en: 'Offset from Front Curbstone', needsOffset: true,  offsetLbl: 'المسافة من البردورة إلى العنصر' },
-    { id: 'center',        ar: 'في منتصف عرض الحوض',                 en: 'Centered in Planting Bed',    needsOffset: false, offsetLbl: '' }
+const SKETCH_PIN_TYPES = [
+    { id: 'manhole',  icon: '🕳️', shortAr: 'منهول',      ar: 'منهول تصريف / غرفة تفتيش',  en: 'Manhole / Inspection Chamber', enShort: 'Manhole',   layer: 'TFF_DRAINAGE',   color: '#2563eb' },
+    { id: 'drain',    icon: '🌊', shortAr: 'بالوعة',     ar: 'بالوعة تصريف أمطار',         en: 'Storm Drain / Catch Basin',    enShort: 'StormDrain',layer: 'TFF_DRAINAGE',   color: '#0284c7' },
+    { id: 'slab',     icon: '🧱', shortAr: 'صبة/عائق',   ar: 'بلاطة خرسانية / عائق إنشائي', en: 'Concrete Slab / Structure',    enShort: 'Structure', layer: 'TFF_STRUCTURES', color: '#0891b2' },
+    { id: 'irr_util', icon: '💧', shortAr: 'ري/كهرباء',  ar: 'شبكة ري / مرافق وكهرباء',    en: 'Irrigation / Utilities',       enShort: 'Utility',   layer: 'TFF_IRRIGATION', color: '#16a34a' },
+    { id: 'note',     icon: '📝', shortAr: 'نقطة/قياس',  ar: 'معلم / رصيف / ملاحظة قياس',  en: 'Landmark / Field Note',        enShort: 'Note',      layer: 'TFF_NOTES',      color: '#d97706' }
 ];
 
 const SURVEY_COMPASS_DIRS = [
@@ -13592,52 +13548,18 @@ const SURVEY_COMPASS_DIRS = [
     { id: 'NW', deg: 315, ar: 'شمال غرب (NW)' }
 ];
 
-function getSiteCadDefaults(site) {
-    if (!site.cadDefaults || typeof site.cadDefaults !== 'object') {
-        site.cadDefaults = { curbWidthM: 0.15, sidewalkWidthM: 1.10, wallThickM: 0.22 };
-    }
-    return site.cadDefaults;
-}
+// Transient UI state for Sketch Pad (never persisted in state)
+let _skTool = 'corner';          // 'corner' | 'free' | 'label' | 'pin'
+let _skActivePinType = 'manhole';
+let _skTallMode = false;
+let _skChainAnchor = null;       // { x, y, chainStart: {x, y} } while tapping corners
+let _skMovingPinId = null;       // pinId when user taps "move pin on sketch"
+let _skIsDrawing = false;
+let _skCurStroke = null;
+let _skCompassListener = null;
 
-function ensureZoneSurvey(zone, site = getSite()) {
-    if (!zone) return null;
-    if (!zone.survey || typeof zone.survey !== 'object') {
-        const defs = getSiteCadDefaults(site);
-        zone.survey = {
-            version: 1,
-            shapeType: 'strip',
-            cadRef: '',
-            surveyDate: state.activeDate,
-            updatedAt: Date.now(),
-            compass: { azimuthDeg: null, cardinal: '', source: '' },
-            edges: {
-                frontType: 'sidewalk_curb',
-                sidewalkWidthM: defs.sidewalkWidthM,
-                curbWidthM: defs.curbWidthM,
-                backType: 'wall',
-                wallThickM: defs.wallThickM,
-                adjacentZoneId: '',
-                adjacentZoneName: '',
-                endCurve: false,
-                endCurveRadiusM: null
-            },
-            sections: [],
-            polygonSides: [],
-            polygonDiagonals: [],
-            circle: { outerDiamM: null, innerDiamM: 0 },
-            freeNotes: ''
-        };
-    }
-    if (!zone.survey.compass || typeof zone.survey.compass !== 'object') zone.survey.compass = { azimuthDeg: null, cardinal: '', source: '' };
-    if (!zone.survey.edges || typeof zone.survey.edges !== 'object') {
-        const defs = getSiteCadDefaults(site);
-        zone.survey.edges = { frontType: 'sidewalk_curb', sidewalkWidthM: defs.sidewalkWidthM, curbWidthM: defs.curbWidthM, backType: 'wall', wallThickM: defs.wallThickM, adjacentZoneId: '', adjacentZoneName: '', endCurve: false, endCurveRadiusM: null };
-    }
-    if (!Array.isArray(zone.survey.sections)) zone.survey.sections = [];
-    if (!Array.isArray(zone.survey.polygonSides)) zone.survey.polygonSides = [];
-    if (!Array.isArray(zone.survey.polygonDiagonals)) zone.survey.polygonDiagonals = [];
-    if (!zone.survey.circle || typeof zone.survey.circle !== 'object') zone.survey.circle = { outerDiamM: null, innerDiamM: 0 };
-    return zone.survey;
+function getSketchPinTypeDef(typeId) {
+    return SKETCH_PIN_TYPES.find(t => t.id === typeId) || SKETCH_PIN_TYPES[4];
 }
 
 function azimuthToCardinal(deg) {
@@ -13647,476 +13569,184 @@ function azimuthToCardinal(deg) {
     return dirs[Math.round(norm / 45) % 8];
 }
 
-function getSurveyElementDef(typeId) {
-    return SURVEY_ELEMENT_CATALOG.find(x => x.id === typeId) || SURVEY_ELEMENT_CATALOG[SURVEY_ELEMENT_CATALOG.length - 1];
-}
-
-function getSurveySectionKindDef(kindId) {
-    return SURVEY_SECTION_KINDS.find(x => x.id === kindId) || SURVEY_SECTION_KINDS[0];
-}
-
-function computeZoneSurveyMetrics(zone) {
-    const sv = zone && zone.survey;
-    const out = {
-        totalLengthM: 0,
-        grossAreaM2: 0,
-        deductedAreaM2: 0,
-        netAreaM2: 0,
-        donumNet: 0,
-        olkNet: 0,
-        sectionCount: 0,
-        elementCount: 0,
-        photoCount: 0,
-        sectionMeta: {},
-        elementMeta: {},
-        warnings: []
-    };
-    if (!sv) return out;
-
-    if (sv.shapeType === 'circle') {
-        const dOut = parseFloat(sv.circle && sv.circle.outerDiamM) || 0;
-        const dIn = parseFloat(sv.circle && sv.circle.innerDiamM) || 0;
-        if (dOut <= 0) {
-            out.warnings.push('يرجى إدخال القطر الخارجي للمنطقة الدائرية بالمتر.');
-        } else {
-            const rOut = dOut / 2;
-            const rIn = Math.max(0, dIn / 2);
-            if (rIn >= rOut) {
-                out.warnings.push(`القطر الداخلي (${dIn} م) أكبر من أو يساوي القطر الخارجي (${dOut} م).`);
-            } else {
-                out.totalLengthM = Math.PI * dOut; // Circumference
-                out.grossAreaM2 = Math.PI * (rOut * rOut - rIn * rIn);
-            }
-        }
-    } else if (sv.shapeType === 'polygon') {
-        const sides = (sv.polygonSides || []).map(x => parseFloat(x.lenM) || 0).filter(v => v > 0);
-        const diags = (sv.polygonDiagonals || []).map(x => parseFloat(x.lenM) || 0).filter(v => v > 0);
-        out.totalLengthM = sides.reduce((a, b) => a + b, 0);
-        if (sides.length < 3) {
-            out.warnings.push('المضلع غير المنتظم يحتاج 3 أضلاع على الأقل لحساب المساحة.');
-        } else if (sides.length === 3) {
-            const [a, b, c] = sides;
-            const s = (a + b + c) / 2;
-            const rad = s * (s - a) * (s - b) * (s - c);
-            if (rad <= 0) out.warnings.push('أطوال أضلاع المثلث غير متوافقة هندسياً (مجموع ضلعين أقل من الثالث).');
-            else out.grossAreaM2 = Math.sqrt(rad);
-        } else {
-            // Triangulate N-gon using N-3 fan diagonals from Vertex 0
-            const neededDiags = sides.length - 3;
-            if (diags.length < neededDiags) {
-                out.warnings.push(`المضلع ذو ${sides.length} أضلاع يحتاج ${neededDiags} قطر تثليث (Diagonal) من الركن الأول لحساب المساحة الدقيقة.`);
-            } else {
-                let areaSum = 0;
-                const heron = (a, b, c, idx) => {
-                    const s = (a + b + c) / 2;
-                    const rad = s * (s - a) * (s - b) * (s - c);
-                    if (rad <= 0) {
-                        out.warnings.push(`تعارض هندسي في مثلث التثليث #${idx}: الأبعاد (${a}م، ${b}م، ${c}م) لا تشكّل مثلثاً صحيحاً.`);
-                        return 0;
-                    }
-                    return Math.sqrt(rad);
-                };
-                // First triangle: side0, side1, diag0
-                areaSum += heron(sides[0], sides[1], diags[0], 1);
-                // Middle triangles: diag[k-1], side[k+1], diag[k]
-                for (let k = 1; k < neededDiags; k++) {
-                    areaSum += heron(diags[k - 1], sides[k + 1], diags[k], k + 1);
-                }
-                // Last triangle: diag[last], side[n-2], side[n-1]
-                areaSum += heron(diags[neededDiags - 1], sides[sides.length - 2], sides[sides.length - 1], neededDiags + 1);
-                out.grossAreaM2 = areaSum;
-            }
-        }
+function ensureZoneSketch(zone) {
+    if (!zone) return null;
+    if (!zone.survey || typeof zone.survey !== 'object') {
+        zone.survey = { version: 2, updatedAt: Date.now() };
     }
-
-    // Sequential Sections (primary for strip / island / l_shape, and optional sub-elements for polygon/circle)
-    let cumCh = 0;
-    const secs = Array.isArray(sv.sections) ? sv.sections : [];
-    out.sectionCount = secs.length;
-
-    secs.forEach((sec, sIdx) => {
-        const len = parseFloat(sec.lengthM) || 0;
-        const w1 = parseFloat(sec.widthStartM) || 0;
-        const w2 = (sec.widthEndM !== null && sec.widthEndM !== undefined && sec.widthEndM !== '') ? (parseFloat(sec.widthEndM) || 0) : w1;
-        const avgW = (w1 + w2) / 2;
-        const secArea = len * avgW;
-        const secChStart = cumCh;
-        const secChEnd = cumCh + len;
-        const kindDef = getSurveySectionKindDef(sec.kind);
-
-        out.photoCount += ensurePhotosArr(sec).filter(pid => !!getPhotoUrl(pid)).length;
-
-        if (sv.shapeType === 'strip' || sv.shapeType === 'island' || sv.shapeType === 'l_shape') {
-            if (len <= 0) out.warnings.push(`${sec.code || `SEC-${sIdx}`}: الطول غير محدد أو يساوي صفر.`);
-            if (w1 <= 0) out.warnings.push(`${sec.code || `SEC-${sIdx}`}: عرض البداية غير محدد أو يساوي صفر.`);
-            out.grossAreaM2 += secArea;
-            if (kindDef.deduct) out.deductedAreaM2 += secArea;
-            cumCh = secChEnd;
-        }
-
-        out.sectionMeta[sec.id] = {
-            chStart: secChStart,
-            chEnd: secChEnd,
-            lengthM: len,
-            widthStartM: w1,
-            widthEndM: w2,
-            avgWidthM: avgW,
-            areaM2: secArea,
-            isDeducted: kindDef.deduct
+    if (!zone.survey.compass || typeof zone.survey.compass !== 'object') {
+        zone.survey.compass = { azimuthDeg: null, cardinal: '', source: '' };
+    }
+    if (!zone.survey.sketch || typeof zone.survey.sketch !== 'object') {
+        zone.survey.sketch = {
+            lines: [],      // [{ id, x1, y1, x2, y2, label }]
+            strokes: [],    // [{ id, pts: [[x,y], ...] }]
+            labels: [],     // [{ id, x, y, text }]
+            pins: [],       // [{ id, num, typeId, x, y, hasPos, text, photos: [] }]
+            history: [],    // [{ kind: 'line'|'stroke'|'label', id }] for quick sketch undo
+            freeNotes: zone.survey.freeNotes || ''
         };
-
-        // Process Elements inside this section
-        let prevElEndCh = secChStart;
-        const elIntervals = [];
-        (sec.elements || []).forEach(el => {
-            out.elementCount++;
-            out.photoCount += ensurePhotosArr(el).filter(pid => !!getPhotoUrl(pid)).length;
-            const eLen = parseFloat(el.lengthM) || 0;
-            const eWid = parseFloat(el.widthM) || 0;
-            const dist = parseFloat(el.distM) || 0;
-            const tOff = parseFloat(el.transOffsetM) || 0;
-
-            let elChStart = secChStart + dist;
-            if (el.refFrom === 'prev_el_end') elChStart = prevElEndCh + dist;
-            else if (el.refFrom === 'zone_start') elChStart = dist;
-            const elChEnd = elChStart + eLen;
-            prevElEndCh = elChEnd;
-
-            // Interpolate section width at element center
-            let localW = avgW;
-            if (len > 0 && w1 > 0) {
-                const frac = Math.max(0, Math.min(1, ((elChStart + eLen / 2) - secChStart) / len));
-                localW = w1 + (w2 - w1) * frac;
-            }
-
-            // Compute footprint inside planting bed
-            let footprintM2 = eLen * eWid;
-            if (el.transAlign === 'curb_encroach') {
-                const enc = tOff > 0 ? Math.min(tOff, eWid || tOff) : eWid;
-                footprintM2 = eLen * enc;
-            }
-
-            // Deduct from softscape only if section itself is softscape and element deductArea is true
-            if (!kindDef.deduct && el.deductArea !== false && footprintM2 > 0) {
-                out.deductedAreaM2 += footprintM2;
-            }
-
-            // Geometry Validation Checks!
-            const elLabel = `${el.code || getSurveyElementDef(el.typeId).ar} (${sec.code || `SEC-${sIdx}`})`;
-            if (len > 0 && elChEnd > secChEnd + 0.05 && el.refFrom !== 'zone_start') {
-                out.warnings.push(`⚠️ ${elLabel}: المسافة التراكمية (${elChEnd.toFixed(2)}م) تتجاوز نهاية السكشن (${secChEnd.toFixed(2)}م) — راجع القياس.`);
-            }
-            if (localW > 0) {
-                let transSpan = eWid;
-                if (el.transAlign === 'curb_encroach') transSpan = tOff;
-                else if (el.transAlign === 'from_wall' || el.transAlign === 'from_curb') transSpan = tOff + eWid;
-                if (transSpan > localW + 0.05) {
-                    out.warnings.push(`⚠️ ${elLabel}: البُعد العرضي (${transSpan.toFixed(2)}م) يتجاوز عرض السكشن الفعلي (${localW.toFixed(2)}م) — راجع المسافة للحايط/البردورة!`);
-                }
-            }
-            if (eLen > 0) {
-                elIntervals.forEach(prev => {
-                    if (prev.align === el.transAlign && elChStart < prev.end - 0.02 && elChEnd > prev.start + 0.02) {
-                        out.warnings.push(`⚠️ تداخل طولي محتمل بين ${prev.label} و ${elLabel} بنفس الجهة (${elChStart.toFixed(2)}م).`);
-                    }
-                });
-                elIntervals.push({ start: elChStart, end: elChEnd, align: el.transAlign, label: el.code || 'عنصر' });
-            }
-
-            out.elementMeta[el.id] = {
-                chStart: elChStart,
-                chEnd: elChEnd,
-                localWidthM: localW,
-                footprintM2
-            };
-        });
+    }
+    const sk = zone.survey.sketch;
+    if (!Array.isArray(sk.lines)) sk.lines = [];
+    if (!Array.isArray(sk.strokes)) sk.strokes = [];
+    if (!Array.isArray(sk.labels)) sk.labels = [];
+    if (!Array.isArray(sk.pins)) sk.pins = [];
+    if (!Array.isArray(sk.history)) sk.history = [];
+    if (typeof sk.freeNotes !== 'string') sk.freeNotes = '';
+    sk.pins.forEach((pn, i) => {
+        ensurePhotosArr(pn);
+        if (!pn.num) pn.num = i + 1;
     });
+    return sk;
+}
 
-    if (sv.shapeType === 'strip' || sv.shapeType === 'island' || sv.shapeType === 'l_shape') {
-        out.totalLengthM = cumCh;
-    }
+function getZoneSketchSummary(zone) {
+    const sk = zone && zone.survey && zone.survey.sketch;
+    if (!sk) return { hasAny: false, pinsCount: 0, labelsCount: 0, photosCount: 0 };
+    const pinsCount = (sk.pins || []).length;
+    const lineLabels = (sk.lines || []).filter(l => l.label && l.label.trim()).length;
+    const labelsCount = (sk.labels || []).length + lineLabels;
+    const photosCount = (sk.pins || []).reduce((s, pn) => s + ensurePhotosArr(pn).filter(pid => !!getPhotoUrl(pid)).length, 0);
+    const hasDraw = (sk.lines || []).length > 0 || (sk.strokes || []).length > 0 || (sk.freeNotes || '').trim().length > 0;
+    return { hasAny: hasDraw || pinsCount > 0 || labelsCount > 0, pinsCount, labelsCount, photosCount };
+}
 
-    // Add End Curve approximate semi-ellipse/arc area if enabled on strip
-    if (sv.edges && sv.edges.endCurve && sv.shapeType === 'strip' && secs.length > 0) {
-        const lastSec = secs[secs.length - 1];
-        const lastW = parseFloat(lastSec.widthEndM || lastSec.widthStartM) || 0;
-        const rCurve = parseFloat(sv.edges.endCurveRadiusM) || (lastW / 2);
-        if (rCurve > 0 && lastW > 0) {
-            out.grossAreaM2 += (Math.PI * (lastW / 2) * rCurve) / 2;
-        }
-    }
-
-    out.netAreaM2 = Math.max(0, out.grossAreaM2 - out.deductedAreaM2);
-    out.donumNet = out.netAreaM2 / 2500;
-    out.olkNet = out.netAreaM2 / 100;
-    return out;
+function getNextSketchPinNum(sk) {
+    if (!sk || !Array.isArray(sk.pins) || !sk.pins.length) return 1;
+    const maxNum = sk.pins.reduce((mx, p) => Math.max(mx, parseInt(p.num, 10) || 0), 0);
+    return maxNum + 1;
 }
 
 function buildZoneSurveyStudioHtml(site, zone) {
-    const sv = ensureZoneSurvey(zone, site);
-    const m = computeZoneSurveyMetrics(zone);
-    const totalPlants = (zone.plants || []).reduce((s, p) => s + Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0), 0);
-    const densityStr = (totalPlants > 0 && m.netAreaM2 > 0) ? `1 نبتة / ${(m.netAreaM2 / totalPlants).toFixed(1)} م²` : '—';
-    const shapeDef = SURVEY_SHAPE_TYPES.find(x => x.id === sv.shapeType) || SURVEY_SHAPE_TYPES[0];
-    const otherZones = (site.inventory || []).filter(z => z.id !== zone.id);
+    const sk = ensureZoneSketch(zone);
+    const cp = zone.survey.compass || {};
+    const compassTxt = (cp.azimuthDeg !== null && cp.azimuthDeg !== undefined && cp.azimuthDeg !== '')
+        ? `🧭 ${Math.round(cp.azimuthDeg)}° (${cp.cardinal || azimuthToCardinal(cp.azimuthDeg)})`
+        : '🧭 البوصلة';
 
-    const compassTxt = sv.compass && sv.compass.azimuthDeg !== null && sv.compass.azimuthDeg !== ''
-        ? `🧭 ${Math.round(sv.compass.azimuthDeg)}° (${sv.compass.cardinal || azimuthToCardinal(sv.compass.azimuthDeg)})`
-        : '🧭 الاتجاه غير محدد';
+    const toolHints = {
+        corner: _skChainAnchor
+            ? '📐 انقر الزاوية التالية لإكمال الضلع — أو اضغط «إغلاق الشكل»'
+            : '📐 انقر مكان أول زاوية بالحديقة ثم الزاوية التالية لرسم حدودها بسرعة',
+        free: '✏️ ارسم حدود الحديقة أو الأقواس بإصبعك بحرية مثل الورقة والقلم',
+        label: '📏 انقر على أي ضلع (أو أي مكان بالرسمة) لكتابة طوله (مثلاً: 5.75 م)',
+        pin: `📍 انقر على مكان «${getSketchPinTypeDef(_skActivePinType).shortAr}» داخل الرسمة لتنزيل دبوس مرقّم`
+    };
+    const movingPin = _skMovingPinId ? sk.pins.find(p => p.id === _skMovingPinId) : null;
+    const hintText = movingPin
+        ? `🎯 انقر على المكان الجديد للدبوس #${movingPin.num} داخل السبورة`
+        : (toolHints[_skTool] || '');
 
-    const validatorHtml = m.warnings.length > 0
-        ? `<div class="sv-warn-box">
-                <b style="display:block;margin-bottom:4px;">⚠️ المدقّق الهندسي رصد ${m.warnings.length} ملاحظة للمراجعة الميدانية:</b>
-                ${m.warnings.map(w => `<div style="margin-bottom:2px;">• ${esc(w)}</div>`).join('')}
-           </div>`
-        : (m.grossAreaM2 > 0 ? `<div class="sv-ok-box">✅ المدقّق الهندسي: جميع القياسات والأبعاد متوافقة هندسياً بدون تعارض</div>` : '');
+    return `
+        <div class="sv-card" style="border-top:4px solid #0f766e;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                <b style="font-size:14px;color:#0f766e;">📐 كروكي وملاحظات ${esc(zone.name)}</b>
+                <span class="sv-compass-dial" onclick="openSurveyCompassModal()" title="تحديد اتجاه الشمال (اختياري)">${compassTxt}</span>
+            </div>
 
-    // Shape-specific geometry body
-    let shapeBodyHtml = '';
-    if (sv.shapeType === 'circle') {
-        shapeBodyHtml = `
-            <div class="sv-card">
-                <div class="card-head" style="margin-bottom:8px;padding-bottom:6px;">
-                    <h3 class="card-title" style="font-size:13.5px;">⭕ أبعاد المنطقة الدائرية / الدوار (بالمتر)</h3>
+            <!-- 4 Clear Tools -->
+            <div class="sk-tool-bar">
+                <button type="button" class="sk-tool-btn ${_skTool === 'corner' && !movingPin ? 'active' : ''}" onclick="setSketchTool('corner')">
+                    <span style="font-size:15px;">📐</span><span>زوايا/أضلاع</span>
+                </button>
+                <button type="button" class="sk-tool-btn ${_skTool === 'free' && !movingPin ? 'active' : ''}" onclick="setSketchTool('free')">
+                    <span style="font-size:15px;">✏️</span><span>رسم حر</span>
+                </button>
+                <button type="button" class="sk-tool-btn ${_skTool === 'label' && !movingPin ? 'active' : ''}" onclick="setSketchTool('label')">
+                    <span style="font-size:15px;">📏</span><span>اكتب طول</span>
+                </button>
+                <button type="button" class="sk-tool-btn ${_skTool === 'pin' && !movingPin ? 'active' : ''}" onclick="setSketchTool('pin')">
+                    <span style="font-size:15px;">📍</span><span>حط دبوس</span>
+                </button>
+            </div>
+
+            <!-- Quick Pin Type Bar (shown when Pin tool is active) -->
+            ${_skTool === 'pin' && !movingPin ? `
+            <div class="sk-pin-types">
+                ${SKETCH_PIN_TYPES.map(t => `
+                    <button type="button" class="sk-pin-chip ${_skActivePinType === t.id ? 'active' : ''}" style="--pin-c:${t.color};" onclick="setSketchPinType('${t.id}')">
+                        ${t.icon} ${t.shortAr}
+                    </button>
+                `).join('')}
+            </div>` : ''}
+
+            <!-- Contextual Helper Strip -->
+            <div class="sk-hint-bar ${movingPin ? 'is-move' : ''}">
+                <span>${esc(hintText)}</span>
+                <div style="display:flex;gap:4px;">
+                    ${movingPin ? `<button type="button" class="btn btn-outline btn-sm" onclick="cancelMoveSketchPin()">إلغاء</button>` : ''}
+                    ${_skTool === 'corner' && _skChainAnchor && !movingPin ? `
+                        <button type="button" class="btn btn-green btn-sm" onclick="closeSketchCornerShape()">🔗 إغلاق الشكل</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="finishSketchCornerChain()">✓ إنهاء</button>
+                    ` : ''}
                 </div>
-                <div class="grid-2">
-                    <div>
-                        <label class="lbl">القطر الخارجي (m):</label>
-                        <input type="text" inputmode="decimal" class="inp" style="direction:ltr;text-align:center;font-weight:bold;" value="${sv.circle.outerDiamM != null ? esc(String(sv.circle.outerDiamM)) : ''}" placeholder="مثلاً: 12.5" onchange="updateSurveyCircleField('outerDiamM', this.value)">
-                    </div>
-                    <div>
-                        <label class="lbl">القطر الداخلي الفارغ (اختياري m):</label>
-                        <input type="text" inputmode="decimal" class="inp" style="direction:ltr;text-align:center;font-weight:bold;" value="${sv.circle.innerDiamM ? esc(String(sv.circle.innerDiamM)) : ''}" placeholder="0" onchange="updateSurveyCircleField('innerDiamM', this.value)">
-                    </div>
-                </div>
-            </div>`;
-    } else if (sv.shapeType === 'polygon') {
-        const sides = sv.polygonSides || [];
-        const diags = sv.polygonDiagonals || [];
-        const neededDiags = Math.max(0, sides.length - 3);
-        shapeBodyHtml = `
-            <div class="sv-card">
-                <div class="card-head" style="margin-bottom:8px;padding-bottom:6px;">
-                    <h3 class="card-title" style="font-size:13.5px;">⬡ أضلاع المضلع وأقطار التثليث (بالمتر)</h3>
-                    <button class="btn btn-green btn-sm" onclick="addSurveyPolygonSide()">+ ضلع</button>
-                </div>
-                <div style="font-size:11px;color:var(--muted);margin-bottom:7px;">أدخل أطوال الأضلاع بالترتيب باتجاه عقارب الساعة (متر)، ثم أدخل أقطار التثليث من الركن #1 لإقفال الشكل بدقة.</div>
-                ${sides.length === 0 ? `<div style="text-align:center;color:var(--muted);padding:10px;font-size:12px;">اضغط «+ ضلع» لإضافة أضلاع المنطقة</div>` :
-                `<div class="grid-2" style="margin-bottom:8px;">
-                    ${sides.map((sd, idx) => `
-                        <div style="display:flex;align-items:center;gap:4px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:4px 6px;">
-                            <b style="font-size:11px;white-space:nowrap;">ضلع ${idx + 1}:</b>
-                            <input type="text" inputmode="decimal" class="inp" style="margin:0;padding:4px;text-align:center;direction:ltr;font-weight:bold;" value="${sd.lenM != null ? esc(String(sd.lenM)) : ''}" placeholder="m" onchange="updateSurveyPolygonSide(${idx}, this.value)">
-                            <button class="btn btn-outline btn-sm" style="color:var(--red);padding:3px 6px;" onclick="deleteSurveyPolygonSide(${idx})">✕</button>
-                        </div>
-                    `).join('')}
-                </div>`}
-                ${neededDiags > 0 ? `
-                <div style="border-top:1px dashed var(--border);padding-top:7px;">
-                    <b style="font-size:11.5px;display:block;margin-bottom:5px;color:#0f766e;">📏 أقطار التثليث المطلوبة (${neededDiags} قطر من الركن 1):</b>
-                    <div class="grid-2">
-                        ${Array.from({ length: neededDiags }, (_, k) => {
-                            const dVal = diags[k] && diags[k].lenM != null ? String(diags[k].lenM) : '';
-                            return `
-                            <div style="display:flex;align-items:center;gap:4px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:4px 6px;">
-                                <b style="font-size:11px;white-space:nowrap;">قطر (1→${k + 3}):</b>
-                                <input type="text" inputmode="decimal" class="inp" style="margin:0;padding:4px;text-align:center;direction:ltr;font-weight:bold;" value="${esc(dVal)}" placeholder="m" onchange="updateSurveyPolygonDiag(${k}, this.value)">
-                            </div>`;
-                        }).join('')}
-                    </div>
-                </div>` : ''}
-            </div>`;
-    }
+            </div>
 
-    // Sections List (primary for strip/island/l_shape, and also available for polygon/circle to log internal elements)
-    const sectionsTitle = (sv.shapeType === 'polygon' || sv.shapeType === 'circle')
-        ? `🏗️ قطاعات وعناصر داخلية (${sv.sections.length})`
-        : `📐 السكتشنات المتسلسلة (${sv.sections.length})`;
+            <!-- Finger-Friendly Graph Canvas -->
+            <div class="sk-canvas-wrap ${movingPin ? 'is-moving' : ''}">
+                <canvas id="tffSketchCanvas" class="sk-canvas ${_skTallMode ? 'is-tall' : ''}"></canvas>
+            </div>
 
-    const sectionsHtml = `
+            <!-- Canvas Utility Row -->
+            <div class="sk-actions-row">
+                <button type="button" class="btn btn-outline btn-sm" onclick="undoSketchStep()">↩️ تراجع رسم</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleSketchTallMode()">${_skTallMode ? '🗕 تصغير' : '⛶ تكبير السبورة'}</button>
+                <button type="button" class="btn btn-outline btn-sm" style="color:var(--red);" onclick="clearSketchDrawingOnly()">🧹 مسح الخطوط</button>
+                <button type="button" class="btn btn-outline btn-sm" style="margin-right:auto;" onclick="downloadSketchPng()">🖼️ حفظ صورة</button>
+            </div>
+
+            <!-- Export Row -->
+            <div class="grid-2" style="gap:6px;margin-top:9px;">
+                <button type="button" class="btn btn-green btn-sm" style="padding:10px;font-size:12px;" onclick="exportZoneSurveyPdf()">📄 تصدير PDF للرسم والطباعة</button>
+                <button type="button" class="btn btn-purple btn-sm" style="padding:10px;font-size:12px;" onclick="openZoneSurveyAiBriefModal()">🤖 حزمة للـ AI / AutoCAD</button>
+            </div>
+        </div>
+
+        <!-- Numbered Pins & Photo Notes List (Just like Notes App!) -->
         <div class="sv-card">
             <div class="card-head" style="margin-bottom:8px;padding-bottom:6px;">
-                <h3 class="card-title" style="font-size:13.5px;">${sectionsTitle}</h3>
-                <button class="btn btn-green btn-sm" onclick="openSurveySectionModal(null)">+ سكشن جديد</button>
+                <h3 class="card-title" style="font-size:13.5px;">📌 النقاط، المناهيل، والصور (${sk.pins.length})</h3>
+                <button type="button" class="btn btn-green btn-sm" onclick="openSketchPinModal(null, null, null)">+ ملاحظة وصورة</button>
             </div>
-            ${sv.sections.length === 0 ? `
-                <div style="text-align:center;color:var(--muted);padding:18px 10px;font-size:12px;">
-                    ابدأ بإضافة أول سكشن للمنطقة (مثلاً: SEC-0 منطقة مخصصة أو SEC-1 حوض زراعة)، ثم أضف داخله المناهيل والبلاطات والركائز وصورها.
+            ${sk.pins.length === 0 ? `
+                <div style="text-align:center;color:var(--muted);padding:16px 10px;font-size:12px;line-height:1.6;">
+                    لا توجد نقاط مسجّلة بعد.<br>
+                    اختر <b>📍 حط دبوس</b> وانقر على مكان المنهول أو الصبة بالرسمة، أو اضغط <b>«+ ملاحظة وصورة»</b> مباشرة مثل تطبيق النوتس.
                 </div>` :
-            sv.sections.map((sec, sIdx) => {
-                const sm = m.sectionMeta[sec.id] || { chStart: 0, chEnd: 0, areaM2: 0, widthStartM: 0, widthEndM: 0 };
-                const kindDef = getSurveySectionKindDef(sec.kind);
-                const secPhotos = ensurePhotosArr(sec);
-                const wTxt = (sm.widthStartM !== sm.widthEndM && sm.widthEndM > 0)
-                    ? `عرض متدرّج: ${sm.widthStartM} ← ${sm.widthEndM} م`
-                    : `العرض: ${sm.widthStartM} م`;
+            sk.pins.map(pn => {
+                const pDef = getSketchPinTypeDef(pn.typeId);
+                const photos = ensurePhotosArr(pn);
                 return `
-                <div class="sv-sec-card ${kindDef.deduct ? 'is-nonsoft' : ''}">
-                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:5px;">
-                        <div style="flex:1;min-width:0;">
-                            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px;">
-                                <span class="sv-ch-pill">CH ${sm.chStart.toFixed(2)} → ${sm.chEnd.toFixed(2)} m</span>
-                                <span class="sv-layer-pill">${esc(kindDef.layer)}</span>
-                                ${sec.turnAngleDeg ? `<span class="badge" style="background:#fef3c7;color:#92400e;">↪ زاوية ${sec.turnAngleDeg}°</span>` : ''}
-                            </div>
-                            <b style="font-size:14px;">${esc(sec.code || `SEC-${sIdx}`)} — ${esc(sec.title || kindDef.ar)}</b>
-                            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">
-                                الطول: <b>${sm.lengthM} م</b> | ${wTxt} | المساحة: <b>${sm.areaM2.toFixed(2)} م²</b> ${kindDef.deduct ? '<span style="color:#d97706;">(مخصومة من الزراعة)</span>' : '<span style="color:#16a34a;">(حوض زراعة)</span>'}
+                <div class="sk-pin-card" style="--pin-c:${pDef.color};" id="skPinCard_${pn.id}">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                        <div style="display:flex;align-items:center;gap:7px;flex:1;min-width:0;">
+                            <span class="sk-pin-num">#${pn.num}</span>
+                            <div style="min-width:0;">
+                                <b style="font-size:13px;display:block;">${pDef.icon} ${esc(pDef.ar)}</b>
+                                <span style="font-size:10.5px;color:var(--muted);">${pn.hasPos ? '📍 مثبت على الكروكي' : '📝 ملاحظة حرة (بدون دبوس)'}</span>
                             </div>
                         </div>
                         <div style="display:flex;gap:3px;flex-shrink:0;">
-                            ${sIdx > 0 ? `<button class="btn btn-outline btn-sm" style="padding:3px 6px;" title="تحريك لأعلى" onclick="moveSurveySection(${sIdx}, -1)">↑</button>` : ''}
-                            <button class="btn btn-outline btn-sm" style="padding:3px 6px;" title="تعديل السكشن" onclick="openSurveySectionModal('${sec.id}')">✏️</button>
-                            <button class="btn btn-outline btn-sm" style="padding:3px 6px;color:var(--red);" title="حذف السكشن" onclick="deleteSurveySection('${sec.id}')">✕</button>
+                            <button type="button" class="btn btn-blue btn-sm" style="padding:4px 7px;" title="إضافة صورة لهذه النقطة" onclick="openPhotoSourceChoice('survey_pin', {zoneId:'${zone.id}', pinId:'${pn.id}'})">📸${photos.length ? ' ' + photos.length : ''}</button>
+                            <button type="button" class="btn btn-outline btn-sm" style="padding:4px 6px;" title="${pn.hasPos ? 'نقل مكان الدبوس على الكروكي' : 'تثبيت الدبوس على الكروكي'}" onclick="startMoveSketchPin('${pn.id}')">📍</button>
+                            <button type="button" class="btn btn-outline btn-sm" style="padding:4px 6px;" title="تعديل" onclick="openSketchPinModal('${pn.id}', null, null)">✏️</button>
+                            <button type="button" class="btn btn-outline btn-sm" style="padding:4px 6px;color:var(--red);" title="حذف" onclick="deleteSketchPin('${pn.id}')">✕</button>
                         </div>
                     </div>
-                    ${sec.note ? `<div style="font-size:11.5px;color:var(--text);background:#f8fafc;border-radius:6px;padding:5px 7px;margin-bottom:6px;">📝 ${esc(sec.note)}</div>` : ''}
-                    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">
-                        <button class="btn btn-purple btn-sm" onclick="openSurveyElementModal('${sec.id}', null)">+ عنصر / عائق (${(sec.elements || []).length})</button>
-                        <button class="btn btn-blue btn-sm" onclick="openPhotoSourceChoice('survey_sec', {zoneId:'${zone.id}', secId:'${sec.id}'})">📸 +صورة سكشن (${secPhotos.length})</button>
-                    </div>
-                    ${secPhotos.length > 0 ? `<div class="photo-strip">${secPhotos.map((u, pI) => `<div class="photo-item-wrap"><img src="${getPhotoUrl(u)}" class="photo-thumb" onclick="previewSinglePhoto('${u}')"><button class="photo-del-badge" onclick="removePhotoFromItem('survey_sec', {zoneId:'${zone.id}', secId:'${sec.id}'}, ${pI})">✕</button></div>`).join('')}</div>` : ''}
-                    ${(sec.elements || []).map(el => {
-                        const eDef = getSurveyElementDef(el.typeId);
-                        const em = m.elementMeta[el.id] || { chStart: 0, chEnd: 0, footprintM2: 0 };
-                        const refObj = SURVEY_REF_OPTIONS.find(r => r.id === el.refFrom) || SURVEY_REF_OPTIONS[0];
-                        const trObj = SURVEY_TRANS_OPTIONS.find(t => t.id === el.transAlign) || SURVEY_TRANS_OPTIONS[0];
-                        const elPhotos = ensurePhotosArr(el);
-                        const dispName = el.customName ? el.customName : eDef.ar;
-                        return `
-                        <div class="sv-el-row ${eDef.css}">
-                            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:5px;">
-                                <div style="flex:1;min-width:0;">
-                                    <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:2px;">
-                                        <span class="sv-ch-pill">CH ${em.chStart.toFixed(2)}m</span>
-                                        <span class="sv-layer-pill">${esc(el.layer || eDef.layer)}</span>
-                                        ${el.subType ? `<span class="badge" style="background:#f1f5f9;color:#334155;">${esc(el.subType)}</span>` : ''}
-                                    </div>
-                                    <b style="font-size:12.5px;">${esc(el.code || '')} — ${esc(dispName)}</b>
-                                    <div style="font-size:11px;color:var(--muted);line-height:1.45;margin-top:2px;">
-                                        الأبعاد: <b>${el.lengthM || 0} × ${el.widthM || 0} م</b> | المسافة: <b>${el.distM || 0} م</b> (${refObj.ar})<br>
-                                        التموضع العرضي: <b>${trObj.ar}</b>${el.transOffsetM ? ` (<b>${el.transOffsetM} م</b>)` : ''}${el.deductArea !== false && !kindDef.deduct ? ` | خصم: ${em.footprintM2.toFixed(2)} م²` : ''}
-                                    </div>
-                                    ${el.note ? `<div style="font-size:11px;color:var(--text);margin-top:3px;">📝 ${esc(el.note)}</div>` : ''}
-                                </div>
-                                <div style="display:flex;gap:3px;flex-shrink:0;">
-                                    <button class="btn btn-outline btn-sm" style="padding:3px 6px;" title="إضافة صورة للعنصر" onclick="openPhotoSourceChoice('survey_el', {zoneId:'${zone.id}', secId:'${sec.id}', elId:'${el.id}'})">📸${elPhotos.length || ''}</button>
-                                    <button class="btn btn-outline btn-sm" style="padding:3px 6px;" title="تعديل العنصر" onclick="openSurveyElementModal('${sec.id}', '${el.id}')">✏️</button>
-                                    <button class="btn btn-outline btn-sm" style="padding:3px 6px;color:var(--red);" title="حذف العنصر" onclick="deleteSurveyElement('${sec.id}', '${el.id}')">✕</button>
-                                </div>
-                            </div>
-                            ${elPhotos.length > 0 ? `<div class="photo-strip" style="margin-top:5px;">${elPhotos.map((u, pI) => `<div class="photo-item-wrap"><img src="${getPhotoUrl(u)}" class="photo-thumb" onclick="previewSinglePhoto('${u}')"><button class="photo-del-badge" onclick="removePhotoFromItem('survey_el', {zoneId:'${zone.id}', secId:'${sec.id}', elId:'${el.id}'}, ${pI})">✕</button></div>`).join('')}</div>` : ''}
-                        </div>`;
-                    }).join('')}
+                    ${pn.text ? `<div class="sk-pin-text">${esc(pn.text)}</div>` : `<div style="font-size:11.5px;color:var(--muted);margin-top:4px;font-style:italic;">بدون وصف مكتوب — اضغط ✏️ للكتابة أو الإملاء الصوتي</div>`}
+                    ${photos.length > 0 ? `<div class="photo-strip" style="margin-top:6px;">${photos.map((u, pI) => `<div class="photo-item-wrap"><img src="${getPhotoUrl(u)}" class="photo-thumb" onclick="previewSinglePhoto('${u}')"><button class="photo-del-badge" onclick="removePhotoFromItem('survey_pin', {zoneId:'${zone.id}', pinId:'${pn.id}'}, ${pI})">✕</button></div>`).join('')}</div>` : ''}
                 </div>`;
             }).join('')}
-        </div>`;
-
-    return `
-        <!-- Survey KPI Summary Card -->
-        <div class="sv-card" style="border-top:4px solid #0f766e;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-                <div>
-                    <b style="font-size:14.5px;color:#0f766e;">📐 استوديو المسح الهندسي — ${esc(zone.name)}</b>
-                    <div style="font-size:11px;color:var(--muted);">${shapeDef.icon} ${shapeDef.ar} • الوحدة القياسية: المتر (m)</div>
-                </div>
-                <span class="sv-compass-dial" onclick="openSurveyCompassModal()" style="cursor:pointer;" title="تحديد اتجاه الشمال / البوصلة">${compassTxt}</span>
-            </div>
-            <div class="sv-kpi-grid">
-                <div class="sv-kpi"><b>${m.totalLengthM.toFixed(2)} m</b><span>الطول / المحيط</span></div>
-                <div class="sv-kpi"><b>${m.grossAreaM2.toFixed(1)} m²</b><span>المساحة الكلية</span></div>
-                <div class="sv-kpi" style="background:#f0fdf4;border-color:#86efac;"><b style="color:#166534;">${m.netAreaM2.toFixed(1)} m²</b><span>صافي الزراعة (${m.donumNet.toFixed(3)} دونم)</span></div>
-            </div>
-            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--muted);background:#f8fafc;border-radius:8px;padding:6px 8px;margin-bottom:8px;">
-                <span>🏗️ المخصوم (بلاطات/مناهيل): <b>${m.deductedAreaM2.toFixed(2)} م²</b></span>
-                <span>🌿 كثافة الجرد (${totalPlants} نبتة): <b>${densityStr}</b></span>
-                <span>📸 صور المسح: <b>${m.photoCount}</b></span>
-            </div>
-            <div class="grid-2" style="gap:6px;">
-                <button class="btn btn-green btn-sm" style="padding:9px;" onclick="exportZoneSurveyPdf()">📄 دفتر المسح المصوّر (PDF)</button>
-                <button class="btn btn-purple btn-sm" style="padding:9px;" onclick="openZoneSurveyAiBriefModal()">🤖 حزمة AutoCAD / AI</button>
-            </div>
         </div>
 
-        ${validatorHtml}
-
-        <!-- Shape, Orientation & Edges Card -->
-        <div class="sv-card">
-            <div class="card-head" style="margin-bottom:8px;padding-bottom:6px;">
-                <h3 class="card-title" style="font-size:13.5px;">🧭 هندسة المنطقة، الحواف، والبوصلة</h3>
-                <button class="btn btn-outline btn-sm" onclick="openSurveyCompassModal()">🧭 البوصلة</button>
-            </div>
-            <div class="grid-2" style="margin-bottom:6px;">
-                <div>
-                    <label class="lbl">نمط شكل المنطقة:</label>
-                    <select class="inp" style="margin-bottom:0;font-size:12px;" onchange="updateSurveyMetaField('shapeType', this.value)">
-                        ${SURVEY_SHAPE_TYPES.map(t => `<option value="${t.id}" ${sv.shapeType === t.id ? 'selected' : ''}>${t.icon} ${t.ar}</option>`).join('')}
-                    </select>
-                </div>
-                <div>
-                    <label class="lbl">رمز المرجع في AutoCAD (اختياري):</label>
-                    <input class="inp" style="margin-bottom:0;font-size:12px;direction:ltr;" value="${esc(sv.cadRef || '')}" placeholder="مثلاً: BLK-C1-SOUTH" onchange="updateSurveyMetaField('cadRef', this.value)">
-                </div>
-            </div>
-            <div class="grid-2" style="margin-bottom:6px;">
-                <div>
-                    <label class="lbl">الحافة الأمامية (جهة الشارع):</label>
-                    <select class="inp" style="margin-bottom:0;font-size:12px;" onchange="updateSurveyEdgeField('frontType', this.value)">
-                        <option value="sidewalk_curb" ${sv.edges.frontType === 'sidewalk_curb' ? 'selected' : ''}>رصيف مشاة خرساني + بردورة</option>
-                        <option value="curb_only" ${sv.edges.frontType === 'curb_only' ? 'selected' : ''}>بردورة مباشرة بدون رصيف</option>
-                        <option value="open" ${sv.edges.frontType === 'open' ? 'selected' : ''}>مفتوح بدون بردورة</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="lbl">الحافة الخلفية:</label>
-                    <select class="inp" style="margin-bottom:0;font-size:12px;" onchange="updateSurveyEdgeField('backType', this.value)">
-                        <option value="wall" ${sv.edges.backType === 'wall' ? 'selected' : ''}>جدار فاصل / سور</option>
-                        <option value="fence" ${sv.edges.backType === 'fence' ? 'selected' : ''}>سياج شبكي / حديدي</option>
-                        <option value="curb" ${sv.edges.backType === 'curb' ? 'selected' : ''}>بردورة رصيف</option>
-                        <option value="open" ${sv.edges.backType === 'open' ? 'selected' : ''}>مفتوح</option>
-                    </select>
-                </div>
-            </div>
-            <div class="grid-3" style="gap:5px;margin-bottom:6px;">
-                <div>
-                    <label class="lbl">عرض الرصيف (m):</label>
-                    <input type="text" inputmode="decimal" class="inp" style="margin-bottom:0;padding:6px;text-align:center;direction:ltr;" value="${sv.edges.frontType === 'sidewalk_curb' ? esc(String(sv.edges.sidewalkWidthM ?? '')) : '0'}" ${sv.edges.frontType !== 'sidewalk_curb' ? 'disabled' : ''} onchange="updateSurveyEdgeField('sidewalkWidthM', this.value)">
-                </div>
-                <div>
-                    <label class="lbl">عرض البردورة (m):</label>
-                    <input type="text" inputmode="decimal" class="inp" style="margin-bottom:0;padding:6px;text-align:center;direction:ltr;" value="${sv.edges.frontType !== 'open' ? esc(String(sv.edges.curbWidthM ?? '')) : '0'}" ${sv.edges.frontType === 'open' ? 'disabled' : ''} onchange="updateSurveyEdgeField('curbWidthM', this.value)">
-                </div>
-                <div>
-                    <label class="lbl">سمك الجدار (m):</label>
-                    <input type="text" inputmode="decimal" class="inp" style="margin-bottom:0;padding:6px;text-align:center;direction:ltr;" value="${sv.edges.backType === 'wall' ? esc(String(sv.edges.wallThickM ?? '')) : '0'}" ${sv.edges.backType !== 'wall' ? 'disabled' : ''} onchange="updateSurveyEdgeField('wallThickM', this.value)">
-                </div>
-            </div>
-            <div class="grid-2" style="gap:6px;align-items:end;">
-                <div>
-                    <label class="lbl">ربط منطقة مجاورة خلف الجدار (مثل C2):</label>
-                    <select class="inp" style="margin-bottom:0;font-size:12px;" onchange="updateSurveyAdjacentZone(this.value)">
-                        <option value="">— لا توجد منطقة ملاصقة —</option>
-                        ${otherZones.map(oz => `<option value="${esc(oz.id)}" ${sv.edges.adjacentZoneId === oz.id ? 'selected' : ''}>📍 ملاصق لمنطقة: ${esc(oz.name)}</option>`).join('')}
-                    </select>
-                </div>
-                <div style="display:flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:6px 8px;">
-                    <input type="checkbox" id="svEndCurveChk" ${sv.edges.endCurve ? 'checked' : ''} onchange="updateSurveyEdgeField('endCurve', this.checked)">
-                    <label for="svEndCurveChk" style="font-size:11.5px;font-weight:bold;cursor:pointer;">قوس نهاية (End Curve)</label>
-                    ${sv.edges.endCurve ? `<input type="text" inputmode="decimal" class="inp" style="width:58px;margin:0;padding:3px;text-align:center;direction:ltr;font-size:11px;" value="${sv.edges.endCurveRadiusM != null ? esc(String(sv.edges.endCurveRadiusM)) : ''}" placeholder="R(m)" title="نصف القطر بالمتر (اختياري)" onchange="updateSurveyEdgeField('endCurveRadiusM', this.value)">` : ''}
-                </div>
-            </div>
-        </div>
-
-        ${shapeBodyHtml}
-        ${sectionsHtml}
-
-        <!-- Free Engineering Notes with Dictation -->
+        <!-- General Notes Box (Sidewalk, Wall, Adjacent Zone, Anything Extra) -->
         <div class="sv-card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-                <b style="font-size:12.5px;">📝 ملاحظات هندسية حرة للمنطقة (للمصمم / AutoCAD)</b>
-                <button class="btn btn-outline btn-sm" onclick="startDictation('svFreeNotesBox', () => updateSurveyMetaField('freeNotes', document.getElementById('svFreeNotesBox').value))">🎤 إملاء</button>
+                <b style="font-size:12.5px;">📝 ملاحظات عامة للحديقة (الرصيف، الجدار، المنطقة المجاورة...)</b>
+                <button type="button" class="btn btn-outline btn-sm" onclick="startDictation('skFreeNotesBox', () => updateSketchFreeNotes(document.getElementById('skFreeNotesBox').value))">🎤 إملاء</button>
             </div>
-            <textarea id="svFreeNotesBox" class="inp auto-grow" style="margin-bottom:0;font-size:12px;" placeholder="أي تفاصيل إضافية عن الميول، القنوات، التداخلات، أو الربط مع المناطق المجاورة..." onchange="updateSurveyMetaField('freeNotes', this.value)">${esc(sv.freeNotes || '')}</textarea>
+            <textarea id="skFreeNotesBox" class="inp auto-grow" style="margin-bottom:0;font-size:12.5px;" placeholder="مثلاً: عرض الرصيف 1.10م، البردورة 15 سم، خلف الجدار منطقة C2، يوجد قوس بالنهاية..." onchange="updateSketchFreeNotes(this.value)">${esc(sk.freeNotes || '')}</textarea>
         </div>
     `;
 }
@@ -14127,181 +13757,662 @@ function renderSurveyStudioOnly() {
     const host = document.getElementById('invSurveyStudioHost');
     if (!zone || !host) { renderInventory(site); return; }
     host.innerHTML = buildZoneSurveyStudioHtml(site, zone);
-    setTimeout(triggerAllAutoGrows, 20);
+    setTimeout(() => {
+        initSketchCanvasDom(zone);
+        triggerAllAutoGrows();
+    }, 20);
 }
 
-function updateSurveyMetaField(key, val) {
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
-    if (!zone) return;
-    const sv = ensureZoneSurvey(zone, site);
-    sv[key] = val;
-    sv.updatedAt = Date.now();
-    saveState();
-    if (key === 'shapeType') renderSurveyStudioOnly();
+function setSketchTool(tool) {
+    _skTool = tool;
+    _skMovingPinId = null;
+    if (tool !== 'corner') _skChainAnchor = null;
+    renderSurveyStudioOnly();
 }
 
-function updateSurveyEdgeField(key, val) {
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
-    if (!zone) return;
-    const sv = ensureZoneSurvey(zone, site);
-    if (key === 'endCurve') {
-        sv.edges.endCurve = !!val;
-    } else if (key === 'frontType' || key === 'backType') {
-        sv.edges[key] = val;
-    } else {
-        const num = parseFloat(parseLocalizedDecimal(val));
-        sv.edges[key] = (!isNaN(num) && num >= 0) ? num : null;
+function setSketchPinType(typeId) {
+    _skActivePinType = typeId;
+    renderSurveyStudioOnly();
+}
+
+function toggleSketchTallMode() {
+    _skTallMode = !_skTallMode;
+    renderSurveyStudioOnly();
+}
+
+function finishSketchCornerChain() {
+    _skChainAnchor = null;
+    renderSurveyStudioOnly();
+}
+
+function closeSketchCornerShape() {
+    const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone || !_skChainAnchor || !_skChainAnchor.chainStart) { _skChainAnchor = null; renderSurveyStudioOnly(); return; }
+    const sk = ensureZoneSketch(zone);
+    const a = _skChainAnchor;
+    const st = a.chainStart;
+    if (Math.hypot(a.x - st.x, a.y - st.y) > 8) {
+        const lid = 'ln_' + Date.now();
+        sk.lines.push({ id: lid, x1: a.x, y1: a.y, x2: st.x, y2: st.y, label: '' });
+        sk.history.push({ kind: 'line', id: lid });
+        zone.survey.updatedAt = Date.now();
+        saveState();
+        showToast('🔗 تم إغلاق شكل الحديقة');
     }
-    sv.updatedAt = Date.now();
-    saveState();
+    _skChainAnchor = null;
     renderSurveyStudioOnly();
 }
 
-function updateSurveyAdjacentZone(adjId) {
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+function startMoveSketchPin(pinId) {
+    _skMovingPinId = pinId;
+    _skChainAnchor = null;
+    renderSurveyStudioOnly();
+    const c = document.getElementById('tffSketchCanvas');
+    if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showToast('🎯 انقر على المكان المطلوب داخل السبورة');
+}
+
+function cancelMoveSketchPin() {
+    _skMovingPinId = null;
+    renderSurveyStudioOnly();
+}
+
+function updateSketchFreeNotes(val) {
+    const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
     if (!zone) return;
-    const sv = ensureZoneSurvey(zone, site);
-    const adj = (site.inventory || []).find(z => z.id === adjId);
-    sv.edges.adjacentZoneId = adj ? adj.id : '';
-    sv.edges.adjacentZoneName = adj ? adj.name : '';
-    sv.updatedAt = Date.now();
+    const sk = ensureZoneSketch(zone);
+    sk.freeNotes = String(val || '').trim();
+    zone.survey.freeNotes = sk.freeNotes;
+    zone.survey.updatedAt = Date.now();
     saveState();
-    renderSurveyStudioOnly();
 }
 
-function updateSurveyCircleField(key, val) {
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+function undoSketchStep() {
+    const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
     if (!zone) return;
-    const sv = ensureZoneSurvey(zone, site);
-    const num = parseFloat(parseLocalizedDecimal(val));
-    sv.circle[key] = (!isNaN(num) && num >= 0) ? num : null;
-    sv.updatedAt = Date.now();
+    const sk = ensureZoneSketch(zone);
+    if (_skChainAnchor) {
+        // If mid-chain and last item is a line, remove it and move anchor back
+        if (sk.history.length && sk.history[sk.history.length - 1].kind === 'line') {
+            const last = sk.history.pop();
+            const ln = sk.lines.find(x => x.id === last.id);
+            sk.lines = sk.lines.filter(x => x.id !== last.id);
+            if (ln) _skChainAnchor = { x: ln.x1, y: ln.y1, chainStart: _skChainAnchor.chainStart };
+            zone.survey.updatedAt = Date.now();
+            saveState();
+            renderSurveyStudioOnly();
+            return;
+        }
+        _skChainAnchor = null;
+        renderSurveyStudioOnly();
+        return;
+    }
+    if (!sk.history.length) {
+        if (sk.lines.length) sk.lines.pop();
+        else if (sk.strokes.length) sk.strokes.pop();
+        else if (sk.labels.length) sk.labels.pop();
+        else { showToast('السبورة فارغة بالفعل'); return; }
+    } else {
+        const last = sk.history.pop();
+        if (last.kind === 'line') sk.lines = sk.lines.filter(x => x.id !== last.id);
+        else if (last.kind === 'stroke') sk.strokes = sk.strokes.filter(x => x.id !== last.id);
+        else if (last.kind === 'label') sk.labels = sk.labels.filter(x => x.id !== last.id);
+    }
+    zone.survey.updatedAt = Date.now();
     saveState();
     renderSurveyStudioOnly();
 }
 
-function addSurveyPolygonSide() {
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+function clearSketchDrawingOnly() {
+    const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
     if (!zone) return;
-    const sv = ensureZoneSurvey(zone, site);
-    sv.polygonSides.push({ id: 'ps_' + Date.now(), lenM: '' });
-    sv.updatedAt = Date.now();
+    if (!confirm('مسح جميع خطوط وأطوال السبورة؟ (ستبقى بطاقات النقاط والصور محفوظة بالأسفل)')) return;
+    pushUndo('مسح خطوط الكروكي');
+    const sk = ensureZoneSketch(zone);
+    sk.lines = [];
+    sk.strokes = [];
+    sk.labels = [];
+    sk.history = [];
+    _skChainAnchor = null;
+    zone.survey.updatedAt = Date.now();
     saveState();
     renderSurveyStudioOnly();
+    showToast('🧹 تم مسح خطوط السبورة مع الحفاظ على النقاط والصور');
 }
 
-function updateSurveyPolygonSide(idx, val) {
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
-    if (!zone) return;
-    const sv = ensureZoneSurvey(zone, site);
-    if (!sv.polygonSides[idx]) return;
-    const num = parseFloat(parseLocalizedDecimal(val));
-    sv.polygonSides[idx].lenM = (!isNaN(num) && num > 0) ? num : '';
-    sv.updatedAt = Date.now();
-    saveState();
-    renderSurveyStudioOnly();
+// ---------------- Vector Canvas Renderer (Live & High-Res Export) ----------------
+function drawSketchToContext(ctx, w, h, zone, livePreview = true) {
+    const sk = ensureZoneSketch(zone);
+    const sx = w / SKETCH_LOGICAL_W;
+    const sy = h / SKETCH_LOGICAL_H;
+    const scale = Math.min(sx, sy);
+
+    // Background + Engineering Graph Grid
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    const step = 40 * sx;
+    ctx.strokeStyle = '#eef2f6';
+    ctx.lineWidth = Math.max(1, 0.9 * scale);
+    ctx.beginPath();
+    for (let x = step; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    for (let y = step; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    ctx.stroke();
+
+    // Subtle major grid every 5 cells
+    ctx.strokeStyle = '#dde5ee';
+    ctx.lineWidth = Math.max(1, 1.1 * scale);
+    ctx.beginPath();
+    for (let x = step * 5; x < w; x += step * 5) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    for (let y = step * 5; y < h; y += step * 5) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    ctx.stroke();
+
+    // Optional North Arrow badge in top-left corner if Compass is set
+    const cp = zone.survey && zone.survey.compass;
+    if (cp && cp.azimuthDeg != null && cp.azimuthDeg !== '') {
+        const cx = 42 * sx, cy = 42 * sy, rad = 22 * scale;
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5 * scale; ctx.stroke();
+        ctx.translate(cx, cy);
+        ctx.rotate(((-Number(cp.azimuthDeg)) * Math.PI) / 180);
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.moveTo(0, -rad * 0.72); ctx.lineTo(rad * 0.3, 0); ctx.lineTo(-rad * 0.3, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(0, rad * 0.72); ctx.lineTo(rad * 0.3, 0); ctx.lineTo(-rad * 0.3, 0); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `bold ${Math.max(10, Math.round(12 * scale))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(`N (${Math.round(cp.azimuthDeg)}°)`, cx, cy + rad + 13 * scale);
+    }
+
+    // Helper to draw an orange measurement pill
+    const drawDimPill = (lx, ly, txt) => {
+        if (!txt) return;
+        const px = lx * sx, py = ly * sy;
+        const fs = Math.max(11, Math.round(15 * scale));
+        ctx.font = `800 ${fs}px Tahoma, sans-serif`;
+        const tw = ctx.measureText(txt).width;
+        const padX = 8 * scale, padY = 4 * scale;
+        const bw = tw + padX * 2, bh = fs + padY * 2;
+        ctx.fillStyle = '#fff7ed';
+        ctx.strokeStyle = '#ea580c';
+        ctx.lineWidth = Math.max(1.2, 1.5 * scale);
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(px - bw / 2, py - bh / 2, bw, bh, 6 * scale) : ctx.rect(px - bw / 2, py - bh / 2, bw, bh);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#9a3412';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(txt, px, py + 0.5);
+    };
+
+    // 1. Freehand strokes
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const allStrokes = livePreview && _skCurStroke ? [...sk.strokes, _skCurStroke] : sk.strokes;
+    allStrokes.forEach(st => {
+        if (!st.pts || st.pts.length < 2) return;
+        ctx.strokeStyle = '#15803d';
+        ctx.lineWidth = Math.max(2.5, 3.8 * scale);
+        ctx.beginPath();
+        ctx.moveTo(st.pts[0][0] * sx, st.pts[0][1] * sy);
+        for (let i = 1; i < st.pts.length; i++) {
+            ctx.lineTo(st.pts[i][0] * sx, st.pts[i][1] * sy);
+        }
+        ctx.stroke();
+    });
+
+    // 2. Corner-to-corner straight boundary lines
+    sk.lines.forEach(ln => {
+        ctx.strokeStyle = '#0f766e';
+        ctx.lineWidth = Math.max(2.8, 4.2 * scale);
+        ctx.beginPath();
+        ctx.moveTo(ln.x1 * sx, ln.y1 * sy);
+        ctx.lineTo(ln.x2 * sx, ln.y2 * sy);
+        ctx.stroke();
+        // Corner dots
+        ctx.fillStyle = '#0f766e';
+        [[ln.x1, ln.y1], [ln.x2, ln.y2]].forEach(([px, py]) => {
+            ctx.beginPath(); ctx.arc(px * sx, py * sy, Math.max(3, 4.5 * scale), 0, Math.PI * 2); ctx.fill();
+        });
+        if (ln.label) {
+            drawDimPill((ln.x1 + ln.x2) / 2, (ln.y1 + ln.y2) / 2, ln.label);
+        }
+    });
+
+    // Active corner anchor highlight (live only)
+    if (livePreview && _skChainAnchor) {
+        const ax = _skChainAnchor.x * sx, ay = _skChainAnchor.y * sy;
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath(); ctx.arc(ax, ay, Math.max(6, 8 * scale), 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * scale; ctx.stroke();
+        if (_skChainAnchor.chainStart) {
+            const sx0 = _skChainAnchor.chainStart.x * sx, sy0 = _skChainAnchor.chainStart.y * sy;
+            ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2 * scale;
+            ctx.beginPath(); ctx.arc(sx0, sy0, Math.max(7, 9 * scale), 0, Math.PI * 2); ctx.stroke();
+        }
+    }
+
+    // 3. Free-placed measurement labels
+    sk.labels.forEach(lb => drawDimPill(lb.x, lb.y, lb.text));
+
+    // 4. Numbered Pins (#1, #2, #3...)
+    sk.pins.forEach(pn => {
+        if (!pn.hasPos || pn.x == null || pn.y == null) return;
+        const pDef = getSketchPinTypeDef(pn.typeId);
+        const px = pn.x * sx, py = pn.y * sy;
+        const r = Math.max(13, 18 * scale);
+        // Drop shadow
+        ctx.fillStyle = 'rgba(15,23,42,0.22)';
+        ctx.beginPath(); ctx.arc(px + 1.5 * scale, py + 2.5 * scale, r, 0, Math.PI * 2); ctx.fill();
+        // Pin body
+        ctx.fillStyle = pDef.color;
+        ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(2, 2.8 * scale);
+        ctx.stroke();
+        // Number label
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 ${Math.max(11, Math.round(15 * scale))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`#${pn.num}`, px, py + 0.5);
+    });
 }
 
-function deleteSurveyPolygonSide(idx) {
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
-    if (!zone) return;
-    const sv = ensureZoneSurvey(zone, site);
-    sv.polygonSides.splice(idx, 1);
-    const maxDiags = Math.max(0, sv.polygonSides.length - 3);
-    if (sv.polygonDiagonals.length > maxDiags) sv.polygonDiagonals.length = maxDiags;
-    sv.updatedAt = Date.now();
-    saveState();
-    renderSurveyStudioOnly();
+function renderSketchCanvasLive(zone) {
+    const c = document.getElementById('tffSketchCanvas');
+    if (!c || !zone) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = c.getBoundingClientRect();
+    const cssW = Math.max(280, Math.round(rect.width || 340));
+    const cssH = Math.max(220, Math.round(rect.height || (_skTallMode ? 420 : 270)));
+    if (c.width !== Math.round(cssW * dpr) || c.height !== Math.round(cssH * dpr)) {
+        c.width = Math.round(cssW * dpr);
+        c.height = Math.round(cssH * dpr);
+    }
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawSketchToContext(ctx, cssW, cssH, zone, true);
 }
 
-function updateSurveyPolygonDiag(idx, val) {
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
-    if (!zone) return;
-    const sv = ensureZoneSurvey(zone, site);
-    while (sv.polygonDiagonals.length <= idx) sv.polygonDiagonals.push({ lenM: '' });
-    const num = parseFloat(parseLocalizedDecimal(val));
-    sv.polygonDiagonals[idx].lenM = (!isNaN(num) && num > 0) ? num : '';
-    sv.updatedAt = Date.now();
-    saveState();
-    renderSurveyStudioOnly();
+function renderSurveySketchToDataUrl(zone) {
+    const off = document.createElement('canvas');
+    off.width = 1400;
+    off.height = 868;
+    const ctx = off.getContext('2d');
+    drawSketchToContext(ctx, off.width, off.height, zone, false);
+    return off.toDataURL('image/png');
 }
 
-function openSiteCadDefaultsModal() {
-    const site = getSite();
-    const defs = getSiteCadDefaults(site);
+function distPointToSeg(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function initSketchCanvasDom(zone) {
+    const c = document.getElementById('tffSketchCanvas');
+    if (!c || !zone) return;
+    renderSketchCanvasLive(zone);
+    if (c.dataset.bound === '1') return;
+    c.dataset.bound = '1';
+
+    const getLogicalPt = (ev) => {
+        const rect = c.getBoundingClientRect();
+        const src = (ev.touches && ev.touches[0]) || (ev.changedTouches && ev.changedTouches[0]) || ev;
+        const x = ((src.clientX - rect.left) / rect.width) * SKETCH_LOGICAL_W;
+        const y = ((src.clientY - rect.top) / rect.height) * SKETCH_LOGICAL_H;
+        return {
+            x: Math.max(8, Math.min(SKETCH_LOGICAL_W - 8, Math.round(x))),
+            y: Math.max(8, Math.min(SKETCH_LOGICAL_H - 8, Math.round(y)))
+        };
+    };
+
+    const getCurZone = () => (getSite().inventory || []).find(z => z.id === activeInvZoneId);
+
+    const onPointerDown = (ev) => {
+        ev.preventDefault();
+        const curZ = getCurZone();
+        if (!curZ) return;
+        const sk = ensureZoneSketch(curZ);
+        const pt = getLogicalPt(ev);
+
+        // Moving an existing pin?
+        if (_skMovingPinId) {
+            const pn = sk.pins.find(p => p.id === _skMovingPinId);
+            if (pn) {
+                pn.x = pt.x; pn.y = pt.y; pn.hasPos = true;
+                curZ.survey.updatedAt = Date.now();
+                saveState();
+                showToast(`📍 تم تثبيت الدبوس #${pn.num} في مكانه الجديد`);
+            }
+            _skMovingPinId = null;
+            renderSurveyStudioOnly();
+            return;
+        }
+
+        // Freehand mode starts stroke
+        if (_skTool === 'free') {
+            _skIsDrawing = true;
+            _skCurStroke = { id: 'st_' + Date.now(), pts: [[pt.x, pt.y]] };
+            renderSketchCanvasLive(curZ);
+            return;
+        }
+
+        // Check if tapped directly on an existing pin (except when actively tapping corners)
+        if (_skTool === 'pin' || _skTool === 'label') {
+            const hitPin = sk.pins.find(p => p.hasPos && Math.hypot(p.x - pt.x, p.y - pt.y) < 34);
+            if (hitPin && _skTool === 'pin') {
+                openSketchPinModal(hitPin.id, null, null);
+                return;
+            }
+        }
+
+        // Corner-to-corner line drawing mode
+        if (_skTool === 'corner') {
+            // Snap to start point if close enough to auto-close polygon
+            if (_skChainAnchor && _skChainAnchor.chainStart && sk.lines.length >= 2 &&
+                Math.hypot(pt.x - _skChainAnchor.chainStart.x, pt.y - _skChainAnchor.chainStart.y) < 32) {
+                closeSketchCornerShape();
+                return;
+            }
+            if (!_skChainAnchor) {
+                // Snap to any existing corner endpoint if tapped nearby
+                let snapPt = pt;
+                for (const ln of sk.lines) {
+                    if (Math.hypot(pt.x - ln.x1, pt.y - ln.y1) < 28) { snapPt = { x: ln.x1, y: ln.y1 }; break; }
+                    if (Math.hypot(pt.x - ln.x2, pt.y - ln.y2) < 28) { snapPt = { x: ln.x2, y: ln.y2 }; break; }
+                }
+                _skChainAnchor = { x: snapPt.x, y: snapPt.y, chainStart: { x: snapPt.x, y: snapPt.y } };
+                renderSurveyStudioOnly();
+            } else {
+                if (Math.hypot(pt.x - _skChainAnchor.x, pt.y - _skChainAnchor.y) < 12) return;
+                const lid = 'ln_' + Date.now();
+                sk.lines.push({ id: lid, x1: _skChainAnchor.x, y1: _skChainAnchor.y, x2: pt.x, y2: pt.y, label: '' });
+                sk.history.push({ kind: 'line', id: lid });
+                _skChainAnchor = { x: pt.x, y: pt.y, chainStart: _skChainAnchor.chainStart };
+                curZ.survey.updatedAt = Date.now();
+                saveState();
+                renderSurveyStudioOnly();
+            }
+            return;
+        }
+
+        // Write length label mode (snaps to line midpoint OR edits existing label OR places free label)
+        if (_skTool === 'label') {
+            // 1. Existing free label hit?
+            const hitLbl = sk.labels.find(lb => Math.hypot(lb.x - pt.x, lb.y - pt.y) < 42);
+            if (hitLbl) {
+                openSketchLengthModal({ kind: 'free', id: hitLbl.id, current: hitLbl.text });
+                return;
+            }
+            // 2. Nearest straight line?
+            let bestLine = null, bestDist = 36;
+            sk.lines.forEach(ln => {
+                const d = distPointToSeg(pt.x, pt.y, ln.x1, ln.y1, ln.x2, ln.y2);
+                if (d < bestDist) { bestDist = d; bestLine = ln; }
+            });
+            if (bestLine) {
+                openSketchLengthModal({ kind: 'line', id: bestLine.id, current: bestLine.label || '' });
+            } else {
+                openSketchLengthModal({ kind: 'new', x: pt.x, y: pt.y, current: '' });
+            }
+            return;
+        }
+
+        // Drop new numbered Pin
+        if (_skTool === 'pin') {
+            openSketchPinModal(null, pt.x, pt.y);
+        }
+    };
+
+    const onPointerMove = (ev) => {
+        if (!_skIsDrawing || !_skCurStroke) return;
+        ev.preventDefault();
+        const curZ = getCurZone();
+        if (!curZ) return;
+        const pt = getLogicalPt(ev);
+        const last = _skCurStroke.pts[_skCurStroke.pts.length - 1];
+        if (!last || Math.hypot(pt.x - last[0], pt.y - last[1]) >= 4) {
+            _skCurStroke.pts.push([pt.x, pt.y]);
+            renderSketchCanvasLive(curZ);
+        }
+    };
+
+    const onPointerUp = () => {
+        if (!_skIsDrawing || !_skCurStroke) return;
+        _skIsDrawing = false;
+        const curZ = getCurZone();
+        if (curZ && _skCurStroke.pts.length >= 2) {
+            const sk = ensureZoneSketch(curZ);
+            sk.strokes.push(_skCurStroke);
+            sk.history.push({ kind: 'stroke', id: _skCurStroke.id });
+            curZ.survey.updatedAt = Date.now();
+            saveState();
+        }
+        _skCurStroke = null;
+        if (curZ) renderSketchCanvasLive(curZ);
+    };
+
+    c.addEventListener('touchstart', onPointerDown, { passive: false });
+    c.addEventListener('touchmove', onPointerMove, { passive: false });
+    c.addEventListener('touchend', onPointerUp);
+    c.addEventListener('touchcancel', onPointerUp);
+    c.addEventListener('mousedown', onPointerDown);
+    c.addEventListener('mousemove', onPointerMove);
+    c.addEventListener('mouseup', onPointerUp);
+    c.addEventListener('mouseleave', onPointerUp);
+}
+
+// ---------------- Quick Length Label Modal ----------------
+let _pendingLenCtx = null;
+function openSketchLengthModal(ctx) {
+    _pendingLenCtx = ctx;
+    const isEdit = ctx.kind === 'line' || ctx.kind === 'free';
     openModal(`
-        <h3 class="card-title">⚙️ الإعدادات الإنشائية الافتراضية للموقع</h3>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">تُطبّق هذه القياسات تلقائياً عند بدء مسح هندسي لأي منطقة جديدة في موقع <b>${esc(site.name.split('/')[0].trim())}</b> (بالمتر).</div>
-        <label class="lbl">عرض بردورة الرصيف القياسي (Curbstone — m):</label>
-        <input id="cadDefCurb" type="text" inputmode="decimal" class="inp" style="direction:ltr;" value="${esc(String(defs.curbWidthM ?? 0.15))}">
-        <label class="lbl">عرض رصيف المشاة الخرساني القياسي (Sidewalk — m):</label>
-        <input id="cadDefSidewalk" type="text" inputmode="decimal" class="inp" style="direction:ltr;" value="${esc(String(defs.sidewalkWidthM ?? 1.10))}">
-        <label class="lbl">سمك الجدار الفاصل القياسي (Divider Wall — m):</label>
-        <input id="cadDefWall" type="text" inputmode="decimal" class="inp" style="direction:ltr;" value="${esc(String(defs.wallThickM ?? 0.22))}">
-        <div class="grid-2" style="margin-top:8px;">
-            <button class="btn btn-green" onclick="saveSiteCadDefaults()">💾 حفظ افتراضيات الموقع</button>
-            <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+        <h3 class="card-title">📏 اكتب الطول / القياس على الرسمة</h3>
+        <div class="inp-wrap">
+            <input id="skLenInp" class="inp" style="font-size:15px;font-weight:bold;text-align:center;" value="${esc(ctx.current || '')}" placeholder="مثلاً: 5.75 م أو 18 م" onkeydown="if(event.key==='Enter'){event.preventDefault();saveSketchLengthModal();}">
+            <button class="clr-btn" onclick="quickClearField('skLenInp')">✕</button>
+        </div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;">
+            ${['م', 'سم'].map(u => `<button type="button" class="chip" onclick="appendSketchLenUnit('${u}')">+ ${u}</button>`).join('')}
+        </div>
+        <div class="grid-2">
+            <button class="btn btn-green" onclick="saveSketchLengthModal()">✓ تثبيت الطول</button>
+            ${isEdit && ctx.current ? `<button class="btn btn-red" onclick="deleteSketchLengthModal()">🗑️ حذف الطول</button>` : `<button class="btn btn-outline" onclick="closeModal()">إلغاء</button>`}
         </div>
     `);
+    setTimeout(() => { const el = document.getElementById('skLenInp'); if (el) { el.focus(); el.select(); } }, 50);
 }
 
-function saveSiteCadDefaults() {
-    const site = getSite();
-    const defs = getSiteCadDefaults(site);
-    const c = parseFloat(parseLocalizedDecimal(document.getElementById('cadDefCurb')?.value || ''));
-    const sw = parseFloat(parseLocalizedDecimal(document.getElementById('cadDefSidewalk')?.value || ''));
-    const w = parseFloat(parseLocalizedDecimal(document.getElementById('cadDefWall')?.value || ''));
-    if (!isNaN(c) && c >= 0) defs.curbWidthM = c;
-    if (!isNaN(sw) && sw >= 0) defs.sidewalkWidthM = sw;
-    if (!isNaN(w) && w >= 0) defs.wallThickM = w;
+function appendSketchLenUnit(u) {
+    const el = document.getElementById('skLenInp');
+    if (!el) return;
+    const v = el.value.trim();
+    if (v && !v.endsWith(u)) el.value = v + ' ' + u;
+    el.focus();
+}
+
+function saveSketchLengthModal() {
+    const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone || !_pendingLenCtx) { closeModal(); return; }
+    const sk = ensureZoneSketch(zone);
+    let txt = (document.getElementById('skLenInp')?.value || '').trim();
+    // Auto-append "م" if user typed a pure number like "5.75"
+    if (/^[0-9٠-٩.,٫]+$/.test(txt)) txt = parseLocalizedDecimal(txt) + ' م';
+    if (!txt) { deleteSketchLengthModal(); return; }
+
+    if (_pendingLenCtx.kind === 'line') {
+        const ln = sk.lines.find(x => x.id === _pendingLenCtx.id);
+        if (ln) ln.label = txt;
+    } else if (_pendingLenCtx.kind === 'free') {
+        const lb = sk.labels.find(x => x.id === _pendingLenCtx.id);
+        if (lb) lb.text = txt;
+    } else {
+        const lid = 'lb_' + Date.now();
+        sk.labels.push({ id: lid, x: _pendingLenCtx.x, y: _pendingLenCtx.y, text: txt });
+        sk.history.push({ kind: 'label', id: lid });
+    }
+    zone.survey.updatedAt = Date.now();
+    _pendingLenCtx = null;
     saveState();
     closeModal();
-    showToast('✅ تم حفظ الإعدادات الإنشائية الافتراضية للموقع');
+    renderSurveyStudioOnly();
 }
 
-// ---------------- Compass / Orientation Modal ----------------
-let _svCompassListener = null;
+function deleteSketchLengthModal() {
+    const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone || !_pendingLenCtx) { closeModal(); return; }
+    const sk = ensureZoneSketch(zone);
+    if (_pendingLenCtx.kind === 'line') {
+        const ln = sk.lines.find(x => x.id === _pendingLenCtx.id);
+        if (ln) ln.label = '';
+    } else if (_pendingLenCtx.kind === 'free') {
+        sk.labels = sk.labels.filter(x => x.id !== _pendingLenCtx.id);
+    }
+    zone.survey.updatedAt = Date.now();
+    _pendingLenCtx = null;
+    saveState();
+    closeModal();
+    renderSurveyStudioOnly();
+}
+
+// ---------------- Numbered Pin Modal (1-Tap Note + Mic + Photo!) ----------------
+let _pendingPinModalCtx = null;
+function openSketchPinModal(pinId, x, y) {
+    const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone) return;
+    const sk = ensureZoneSketch(zone);
+    const existing = pinId ? sk.pins.find(p => p.id === pinId) : null;
+    const curType = existing ? existing.typeId : _skActivePinType;
+    const pinNum = existing ? existing.num : getNextSketchPinNum(sk);
+    const hasPos = existing ? !!existing.hasPos : (x != null && y != null);
+    _pendingPinModalCtx = { pinId: existing ? existing.id : null, num: pinNum, typeId: curType, x: existing ? existing.x : x, y: existing ? existing.y : y, hasPos };
+
+    openModal(`
+        <h3 class="card-title">📌 النقطة #${pinNum} ${hasPos ? '(على الكروكي)' : '(ملاحظة وصورة)'}</h3>
+        <label class="lbl">نوع العنصر (التسمية الرسمية):</label>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;">
+            ${SKETCH_PIN_TYPES.map(t => `
+                <button type="button" class="sk-pin-chip sk-modal-type-chip ${t.id === curType ? 'active' : ''}" data-tid="${t.id}" style="--pin-c:${t.color};" onclick="pickSketchPinModalType('${t.id}', this)">
+                    ${t.icon} ${t.shortAr}
+                </button>
+            `).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <label class="lbl" style="margin:0;">اكتب أو احجي القياس والتفاصيل (مثل النوتس):</label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="startDictation('skPinTextInp')">🎤 إملاء صوتي</button>
+        </div>
+        <textarea id="skPinTextInp" class="inp" rows="4" style="font-size:13.5px;" placeholder="مثلاً: منهول 48×48 سم، يبعد 4.70م عن الركن، داخل 20 سم على الحديقة...">${esc(existing ? (existing.text || '') : '')}</textarea>
+        <button type="button" class="btn btn-blue btn-full" style="padding:11px;margin-bottom:7px;" onclick="saveSketchPinModal(true)">📸 حفظ + إرفاق صورة الآن</button>
+        <div class="grid-2">
+            <button type="button" class="btn btn-green" onclick="saveSketchPinModal(false)">💾 حفظ فقط</button>
+            <button type="button" class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+        </div>
+    `);
+    setTimeout(() => document.getElementById('skPinTextInp')?.focus(), 60);
+}
+
+function pickSketchPinModalType(typeId, btnEl) {
+    if (_pendingPinModalCtx) _pendingPinModalCtx.typeId = typeId;
+    _skActivePinType = typeId;
+    document.querySelectorAll('.sk-modal-type-chip').forEach(b => b.classList.toggle('active', b === btnEl));
+}
+
+function saveSketchPinModal(launchPhotoAfter = false) {
+    const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone || !_pendingPinModalCtx) { closeModal(); return; }
+    const sk = ensureZoneSketch(zone);
+    const text = (document.getElementById('skPinTextInp')?.value || '').trim();
+    const ctx = _pendingPinModalCtx;
+    _pendingPinModalCtx = null;
+
+    let savedPin = null;
+    if (ctx.pinId) {
+        savedPin = sk.pins.find(p => p.id === ctx.pinId);
+        if (savedPin) {
+            savedPin.typeId = ctx.typeId;
+            savedPin.text = text;
+        }
+    } else {
+        pushUndo(`إضافة نقطة كروكي #${ctx.num}`);
+        savedPin = {
+            id: 'pn_' + Date.now(),
+            num: ctx.num,
+            typeId: ctx.typeId,
+            x: ctx.hasPos ? ctx.x : null,
+            y: ctx.hasPos ? ctx.y : null,
+            hasPos: !!ctx.hasPos,
+            text,
+            photos: []
+        };
+        sk.pins.push(savedPin);
+    }
+    zone.survey.updatedAt = Date.now();
+    saveState();
+    closeModal();
+    renderSurveyStudioOnly();
+
+    if (launchPhotoAfter && savedPin) {
+        openPhotoSourceChoice('survey_pin', { zoneId: zone.id, pinId: savedPin.id });
+    } else {
+        showToast(`✅ تم حفظ النقطة #${savedPin ? savedPin.num : ''}`);
+    }
+}
+
+function deleteSketchPin(pinId) {
+    const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
+    if (!zone || !zone.survey || !zone.survey.sketch) return;
+    const sk = zone.survey.sketch;
+    const pn = sk.pins.find(p => p.id === pinId);
+    if (!pn) return;
+    if (!confirm(`حذف النقطة #${pn.num} وصورها؟`)) return;
+    pushUndo(`حذف نقطة كروكي #${pn.num}`);
+    sk.pins = sk.pins.filter(p => p.id !== pinId);
+    zone.survey.updatedAt = Date.now();
+    saveState();
+    renderSurveyStudioOnly();
+    showToast('🗑️ تم حذف النقطة');
+}
+
+// ---------------- Compass / Orientation Modal (Optional 1-Tap) ----------------
 function stopSurveyCompassSensor() {
-    if (_svCompassListener) {
-        window.removeEventListener('deviceorientationabsolute', _svCompassListener, true);
-        window.removeEventListener('deviceorientation', _svCompassListener, true);
-        _svCompassListener = null;
+    if (_skCompassListener) {
+        window.removeEventListener('deviceorientationabsolute', _skCompassListener, true);
+        window.removeEventListener('deviceorientation', _skCompassListener, true);
+        _skCompassListener = null;
     }
 }
 
 function openSurveyCompassModal() {
     stopSurveyCompassSensor();
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
     if (!zone) return;
-    const sv = ensureZoneSurvey(zone, site);
-    const curDeg = sv.compass.azimuthDeg != null ? String(Math.round(sv.compass.azimuthDeg)) : '';
+    ensureZoneSketch(zone);
+    const cp = zone.survey.compass;
+    const curDeg = cp.azimuthDeg != null ? String(Math.round(cp.azimuthDeg)) : '';
     openModal(`
-        <h3 class="card-title">🧭 اتجاه امتداد المنطقة والشمال (Orientation)</h3>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.5;">
-            وجّه الهاتف باتجاه امتداد الحديقة من البداية (CH 0) إلى النهاية والتقط الاتجاه، أو اختره يدوياً (يفيد لرسم سهم الشمال في AutoCAD وربط عدة مناطق بدون دوران يدوي).
-        </div>
-        <div style="text-align:center;background:#0f172a;color:#38bdf8;border-radius:10px;padding:12px;margin-bottom:9px;">
-            <div id="svCompassReadout" style="font-size:26px;font-weight:900;direction:ltr;">${curDeg ? `${curDeg}° (${azimuthToCardinal(curDeg)})` : '—°'}</div>
-            <div id="svCompassStatus" style="font-size:11px;color:#94a3b8;margin-top:3px;">${sv.compass.source === 'sensor' ? 'مُلتقط من حساس البوصلة' : (curDeg ? 'إدخال يدوي' : 'اختر اتجاهاً أو شغّل الحساس')}</div>
+        <h3 class="card-title">🧭 اتجاه الحديقة والشمال (اختياري)</h3>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">لتثبيت سهم الشمال على الكروكي عند الطباعة أو الرسم بالـ AutoCAD.</div>
+        <div style="text-align:center;background:#0f172a;color:#38bdf8;border-radius:10px;padding:11px;margin-bottom:8px;">
+            <div id="svCompassReadout" style="font-size:24px;font-weight:900;direction:ltr;">${curDeg ? `${curDeg}° (${azimuthToCardinal(curDeg)})` : '—°'}</div>
+            <div id="svCompassStatus" style="font-size:11px;color:#94a3b8;margin-top:2px;">اختر اتجاهاً سريعاً أو شغّل بوصلة الهاتف</div>
         </div>
         <button class="btn btn-blue btn-full" style="margin-bottom:8px;" onclick="startSurveyCompassSensor()">📡 التقاط مباشر من بوصلة الهاتف</button>
-        <label class="lbl">أو اختر اتجاهاً سريعاً (بديل مضمون قرب الحديد والأسوار):</label>
         <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;">
-            ${SURVEY_COMPASS_DIRS.map(d => `<button type="button" class="chip" onclick="setSurveyCompassInput(${d.deg}, 'manual')">${d.ar} (${d.deg}°)</button>`).join('')}
+            ${SURVEY_COMPASS_DIRS.map(d => `<button type="button" class="chip" onclick="setSurveyCompassInput(${d.deg}, 'manual')">${d.ar}</button>`).join('')}
         </div>
-        <label class="lbl">الزاوية الدقيقة بالدرجات (0° – 359°):</label>
-        <input id="svCompassDegInp" type="number" inputmode="numeric" min="0" max="359" class="inp" style="direction:ltr;text-align:center;font-weight:bold;" value="${esc(curDeg)}" placeholder="مثلاً: 90" oninput="previewSurveyCompassInput(this.value)">
+        <input id="svCompassDegInp" type="number" inputmode="numeric" min="0" max="359" class="inp" style="direction:ltr;text-align:center;font-weight:bold;" value="${esc(curDeg)}" placeholder="الزاوية (0 - 359)" oninput="previewSurveyCompassInput(this.value)">
         <div class="grid-2" style="margin-top:6px;">
-            <button class="btn btn-green" onclick="saveSurveyCompassValue()">✓ اعتماد الاتجاه</button>
+            <button class="btn btn-green" onclick="saveSurveyCompassValue()">✓ اعتماد</button>
             <button class="btn btn-outline" onclick="stopSurveyCompassSensor();closeModal()">إلغاء</button>
         </div>
     `);
@@ -14319,7 +14430,7 @@ function setSurveyCompassInput(deg, src) {
     if (inp) { inp.value = String(Math.round(deg)); inp.dataset.src = src || 'manual'; }
     previewSurveyCompassInput(deg);
     const st = document.getElementById('svCompassStatus');
-    if (st) st.textContent = src === 'sensor' ? '📡 تم الالتقاط من بوصلة الهاتف' : '✍️ إدخال يدوي';
+    if (st) st.textContent = '✍️ إدخال يدوي';
 }
 
 async function startSurveyCompassSensor() {
@@ -14327,521 +14438,127 @@ async function startSurveyCompassSensor() {
     try {
         if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
             const perm = await DeviceOrientationEvent.requestPermission();
-            if (perm !== 'granted') {
-                if (st) st.textContent = '⚠️ لم يتم منح إذن البوصلة — استخدم الأزرار اليدوية بالأسفل';
-                return;
-            }
+            if (perm !== 'granted') { if (st) st.textContent = '⚠️ لم يُمنح إذن البوصلة — اختر الاتجاه يدوياً'; return; }
         }
-    } catch (err) {
-        if (st) st.textContent = '⚠️ البوصلة تتطلب HTTPS أو إذن Safari — استخدم الإدخال اليدوي';
+    } catch {
+        if (st) st.textContent = '⚠️ البوصلة تتطلب HTTPS — اختر الاتجاه يدوياً';
         return;
     }
-
     stopSurveyCompassSensor();
-    if (st) st.textContent = '📡 جاري قراءة البوصلة... ثبّت الهاتف باتجاه امتداد المنطقة';
-    let gotReading = false;
-    _svCompassListener = (ev) => {
+    if (st) st.textContent = '📡 جاري القراءة... وجّه الهاتف باتجاه امتداد الحديقة';
+    let got = false;
+    _skCompassListener = (ev) => {
         let heading = null;
-        if (typeof ev.webkitCompassHeading === 'number' && !isNaN(ev.webkitCompassHeading)) {
-            heading = ev.webkitCompassHeading;
-        } else if (typeof ev.alpha === 'number' && !isNaN(ev.alpha)) {
-            heading = (360 - ev.alpha) % 360;
-        }
+        if (typeof ev.webkitCompassHeading === 'number' && !isNaN(ev.webkitCompassHeading)) heading = ev.webkitCompassHeading;
+        else if (typeof ev.alpha === 'number' && !isNaN(ev.alpha)) heading = (360 - ev.alpha) % 360;
         if (heading !== null) {
-            gotReading = true;
-            const rounded = Math.round(((heading % 360) + 360) % 360);
+            got = true;
+            const r = Math.round(((heading % 360) + 360) % 360);
             const inp = document.getElementById('svCompassDegInp');
-            if (inp) { inp.value = String(rounded); inp.dataset.src = 'sensor'; }
-            previewSurveyCompassInput(rounded);
-            if (st) st.textContent = '📡 قراءة حية — اضغط «اعتماد الاتجاه» لتثبيتها';
+            if (inp) { inp.value = String(r); inp.dataset.src = 'sensor'; }
+            previewSurveyCompassInput(r);
+            if (st) st.textContent = '📡 قراءة حية — اضغط «اعتماد» للتثبيت';
         }
     };
-    window.addEventListener('deviceorientationabsolute', _svCompassListener, true);
-    window.addEventListener('deviceorientation', _svCompassListener, true);
-    setTimeout(() => {
-        if (!gotReading && _svCompassListener) {
-            if (st) st.textContent = '⚠️ لا يتوفر حساس بوصلة على هذا الجهاز — اختر الاتجاه يدوياً بالأسفل';
-        }
-    }, 2200);
+    window.addEventListener('deviceorientationabsolute', _skCompassListener, true);
+    window.addEventListener('deviceorientation', _skCompassListener, true);
+    setTimeout(() => { if (!got && _skCompassListener && st) st.textContent = '⚠️ لا يتوفر حساس بوصلة — اختر يدوياً بالأسفل'; }, 2200);
 }
 
 function saveSurveyCompassValue() {
     stopSurveyCompassSensor();
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
     if (!zone) return;
-    const sv = ensureZoneSurvey(zone, site);
+    ensureZoneSketch(zone);
     const inp = document.getElementById('svCompassDegInp');
     const raw = (inp ? inp.value : '').trim();
-    if (raw === '') {
-        sv.compass = { azimuthDeg: null, cardinal: '', source: '' };
+    if (!raw) {
+        zone.survey.compass = { azimuthDeg: null, cardinal: '', source: '' };
     } else {
         const n = Math.round(((parseFloat(raw) % 360) + 360) % 360);
-        if (isNaN(n)) { showToast('⚠️ أدخل زاوية صحيحة من 0 إلى 359'); return; }
-        sv.compass = { azimuthDeg: n, cardinal: azimuthToCardinal(n), source: (inp && inp.dataset.src) || 'manual' };
+        if (isNaN(n)) { showToast('⚠️ أدخل زاوية صحيحة'); return; }
+        zone.survey.compass = { azimuthDeg: n, cardinal: azimuthToCardinal(n), source: (inp && inp.dataset.src) || 'manual' };
     }
-    sv.updatedAt = Date.now();
+    zone.survey.updatedAt = Date.now();
     saveState();
     closeModal();
     renderSurveyStudioOnly();
-    showToast('🧭 تم حفظ اتجاه المنطقة');
+    showToast('🧭 تم تثبيت اتجاه الشمال على الكروكي');
 }
 
-// ---------------- Section CRUD Modal ----------------
-function openSurveySectionModal(secId = null) {
+// ---------------- Export 1: Save / Share High-Res Sketch PNG ----------------
+async function downloadSketchPng() {
     const site = getSite();
     const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
     if (!zone) return;
-    const sv = ensureZoneSurvey(zone, site);
-    const existing = secId ? sv.sections.find(s => s.id === secId) : null;
-    const nextIdx = sv.sections.length;
-    const prevSec = !existing && nextIdx > 0 ? sv.sections[nextIdx - 1] : null;
-    const defW = existing ? existing.widthStartM : (prevSec ? (prevSec.widthEndM || prevSec.widthStartM || '') : '');
-
-    openModal(`
-        <h3 class="card-title">${existing ? '✏️ تعديل سكشن' : '📐 إضافة سكشن جديد'} — ${esc(zone.name)}</h3>
-        <div class="grid-2" style="margin-bottom:6px;">
-            <div>
-                <label class="lbl">رمز السكشن:</label>
-                <input id="svSecCode" class="inp" style="margin-bottom:0;direction:ltr;font-weight:bold;" value="${esc(existing ? existing.code : `SEC-${nextIdx}`)}" placeholder="SEC-1">
-            </div>
-            <div>
-                <label class="lbl">نوع السكشن (طبقة CAD):</label>
-                <select id="svSecKind" class="inp" style="margin-bottom:0;">
-                    ${SURVEY_SECTION_KINDS.map(k => `<option value="${k.id}" ${(existing ? existing.kind : 'softscape') === k.id ? 'selected' : ''}>${k.ar}</option>`).join('')}
-                </select>
-            </div>
-        </div>
-        <label class="lbl">الوصف الرسمي للسكشن:</label>
-        <div class="inp-wrap">
-            <input id="svSecTitle" class="inp" value="${esc(existing ? existing.title : '')}" placeholder="مثلاً: حوض الزراعة الرئيسي / لوحة المتحدة / منطقة الاستراحة">
-            <button class="clr-btn" onclick="quickClearField('svSecTitle')">✕</button>
-        </div>
-        <div class="grid-3" style="gap:5px;margin-bottom:6px;">
-            <div>
-                <label class="lbl">الطول (m):</label>
-                <input id="svSecLen" type="text" inputmode="decimal" class="inp" style="margin-bottom:0;direction:ltr;text-align:center;font-weight:bold;" value="${existing && existing.lengthM != null ? esc(String(existing.lengthM)) : ''}" placeholder="مثلاً: 18">
-            </div>
-            <div>
-                <label class="lbl">عرض البداية (m):</label>
-                <input id="svSecW1" type="text" inputmode="decimal" class="inp" style="margin-bottom:0;direction:ltr;text-align:center;font-weight:bold;" value="${defW !== '' && defW != null ? esc(String(defW)) : ''}" placeholder="مثلاً: 3.70">
-            </div>
-            <div>
-                <label class="lbl">عرض النهاية (تدرّج m):</label>
-                <input id="svSecW2" type="text" inputmode="decimal" class="inp" style="margin-bottom:0;direction:ltr;text-align:center;" value="${existing && existing.widthEndM != null && existing.widthEndM !== '' ? esc(String(existing.widthEndM)) : ''}" placeholder="نفس البداية">
-            </div>
-        </div>
-        ${sv.shapeType === 'l_shape' ? `
-        <label class="lbl">زاوية انعطاف هذا السكشن عن السابق (درجة — 0 مستقيم، 90 يمين، -90 يسار):</label>
-        <input id="svSecTurn" type="number" inputmode="numeric" class="inp" style="direction:ltr;text-align:center;" value="${existing && existing.turnAngleDeg ? esc(String(existing.turnAngleDeg)) : '0'}">` : ''}
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <label class="lbl" style="margin:0;">ملاحظة السكشن (اختياري):</label>
-            <button type="button" class="btn btn-outline btn-sm" onclick="startDictation('svSecNote')">🎤 إملاء</button>
-        </div>
-        <textarea id="svSecNote" class="inp" rows="2" placeholder="أي تفاصيل إضافية لهذا السكشن...">${esc(existing ? (existing.note || '') : '')}</textarea>
-        <div class="grid-2" style="margin-top:6px;">
-            <button class="btn btn-green" onclick="saveSurveySection('${secId || ''}')">💾 حفظ السكشن</button>
-            <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
-        </div>
-    `);
-}
-
-function saveSurveySection(secId) {
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
-    if (!zone) return;
-    const sv = ensureZoneSurvey(zone, site);
-
-    const code = (document.getElementById('svSecCode')?.value || '').trim() || `SEC-${sv.sections.length}`;
-    const kind = document.getElementById('svSecKind')?.value || 'softscape';
-    const title = (document.getElementById('svSecTitle')?.value || '').trim() || getSurveySectionKindDef(kind).ar;
-    const len = parseFloat(parseLocalizedDecimal(document.getElementById('svSecLen')?.value || ''));
-    const w1 = parseFloat(parseLocalizedDecimal(document.getElementById('svSecW1')?.value || ''));
-    const w2Raw = parseLocalizedDecimal(document.getElementById('svSecW2')?.value || '');
-    const w2 = w2Raw ? parseFloat(w2Raw) : null;
-    const turnEl = document.getElementById('svSecTurn');
-    const turnAngleDeg = turnEl ? (parseFloat(turnEl.value) || 0) : 0;
-    const note = (document.getElementById('svSecNote')?.value || '').trim();
-
-    if (isNaN(len) || len <= 0) { showToast('⚠️ أدخل طول السكشن بالمتر (أكبر من 0)'); return; }
-    if (isNaN(w1) || w1 <= 0) { showToast('⚠️ أدخل عرض البداية بالمتر (أكبر من 0)'); return; }
-
-    pushUndo(secId ? `تعديل سكشن ${code}` : `إضافة سكشن ${code}`);
-    if (secId) {
-        const sec = sv.sections.find(s => s.id === secId);
-        if (sec) {
-            sec.code = code; sec.kind = kind; sec.title = title;
-            sec.lengthM = len; sec.widthStartM = w1;
-            sec.widthEndM = (!isNaN(w2) && w2 > 0) ? w2 : null;
-            sec.turnAngleDeg = turnAngleDeg;
-            sec.note = note;
+    const dataUrl = renderSurveySketchToDataUrl(zone);
+    const safeSlug = String(zone.name || 'Zone').replace(/[^\w\u0600-\u06FF-]+/g, '_');
+    const fileName = `TFF_Sketch_${site.id}_${safeSlug}_${state.activeDate}.png`;
+    try {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        const fObj = new File([blob], fileName, { type: 'image/png' });
+        if (navigator.canShare && navigator.share && navigator.canShare({ files: [fObj] })) {
+            await navigator.share({ files: [fObj], title: fileName, text: `كروكي منطقة ${zone.name}` });
+            showToast('✅ تمت مشاركة صورة الكروكي!');
+            return;
         }
-    } else {
-        sv.sections.push({
-            id: 'sec_' + Date.now(),
-            code, kind, title,
-            lengthM: len, widthStartM: w1,
-            widthEndM: (!isNaN(w2) && w2 > 0) ? w2 : null,
-            turnAngleDeg, note, photos: [], elements: []
-        });
+    } catch (err) {
+        if (err && err.name === 'AbortError') return;
     }
-    sv.updatedAt = Date.now();
-    saveState();
-    closeModal();
-    renderSurveyStudioOnly();
-    showToast(`✅ تم حفظ السكشن ${code}`);
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = fileName;
+    a.click();
+    showToast(`🖼️ تم تنزيل صورة الكروكي (${fileName})`);
 }
 
-function deleteSurveySection(secId) {
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
-    if (!zone || !zone.survey) return;
-    if (!confirm('حذف هذا السكشن وجميع العناصر بداخله؟')) return;
-    pushUndo('حذف سكشن مسح هندسي');
-    zone.survey.sections = (zone.survey.sections || []).filter(s => s.id !== secId);
-    zone.survey.updatedAt = Date.now();
-    saveState();
-    renderSurveyStudioOnly();
-    showToast('🗑️ تم حذف السكشن');
-}
-
-function moveSurveySection(idx, delta) {
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
-    if (!zone || !zone.survey) return;
-    const arr = zone.survey.sections;
-    const tgt = idx + delta;
-    if (tgt < 0 || tgt >= arr.length) return;
-    const tmp = arr[idx]; arr[idx] = arr[tgt]; arr[tgt] = tmp;
-    zone.survey.updatedAt = Date.now();
-    saveState();
-    renderSurveyStudioOnly();
-}
-
-// ---------------- Element / Obstacle CRUD Modal (with cm -> m instant toggle) ----------------
-let _svElInputUnit = 'm';
-
-function openSurveyElementModal(secId, elId = null) {
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
-    if (!zone || !zone.survey) return;
-    const sec = (zone.survey.sections || []).find(s => s.id === secId);
-    if (!sec) return;
-    const existing = elId ? (sec.elements || []).find(x => x.id === elId) : null;
-    const initType = existing ? existing.typeId : 'manhole_sub';
-    const def = getSurveyElementDef(initType);
-    _svElInputUnit = 'm';
-
-    const groups = [...new Set(SURVEY_ELEMENT_CATALOG.map(x => x.group))];
-    const customList = Array.isArray(site.customSurveyElements) ? site.customSurveyElements : [];
-    const nextNum = (sec.elements || []).length + 1;
-    const defaultCode = existing ? existing.code : `${def.prefix}-${(sec.code || 'S').replace(/^SEC-/i, 'S')}-${nextNum}`;
-    const initRef = existing ? existing.refFrom : ((sec.elements || []).length > 0 ? 'prev_el_end' : 'sec_start');
-    const initTrans = existing ? existing.transAlign : 'curb_encroach';
-    const trObj = SURVEY_TRANS_OPTIONS.find(t => t.id === initTrans) || SURVEY_TRANS_OPTIONS[0];
-
-    openModal(`
-        <h3 class="card-title">${existing ? '✏️ تعديل عنصر' : '➕ إضافة عنصر / عائق'} (${esc(sec.code)})</h3>
-        <label class="lbl">نوع العنصر (التسمية الهندسية الرسمية):</label>
-        <select id="svElType" class="inp" style="margin-bottom:6px;" onchange="onSurveyElTypeChange(this.value, '${secId}', ${existing ? 'true' : 'false'})">
-            ${groups.map(g => `<optgroup label="${esc(g)}">${SURVEY_ELEMENT_CATALOG.filter(x => x.group === g).map(x => `<option value="${x.id}" ${x.id === initType ? 'selected' : ''}>${esc(x.ar)} — ${esc(x.en)}</option>`).join('')}</optgroup>`).join('')}
-        </select>
-
-        <div id="svElCustomWrap" style="display:${initType === 'custom' ? 'block' : 'none'};margin-bottom:6px;">
-            <label class="lbl">اسم العنصر المخصص الرسمي:</label>
-            <input id="svElCustomName" list="svCustomElsDatalist" class="inp" style="margin-bottom:0;" value="${esc(existing ? (existing.customName || '') : '')}" placeholder="مثلاً: خزان وقود / غرفة حارس...">
-            <datalist id="svCustomElsDatalist">${customList.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-        </div>
-
-        <div class="grid-2" style="margin-bottom:6px;">
-            <div>
-                <label class="lbl">الرمز الهندسي (Code):</label>
-                <input id="svElCode" class="inp" style="margin-bottom:0;direction:ltr;font-weight:bold;" value="${esc(defaultCode)}">
-            </div>
-            <div id="svElSubTypeWrap" style="display:${def.hasSubType ? 'block' : 'none'};">
-                <label class="lbl">تصنيف المنهول:</label>
-                <select id="svElSubType" class="inp" style="margin-bottom:0;">
-                    ${['تصريف / مجاري', 'كهرباء', 'ري', 'اتصالات'].map(st => `<option value="${st}" ${(existing && existing.subType === st) ? 'selected' : ''}>${st}</option>`).join('')}
-                </select>
-            </div>
-        </div>
-
-        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:8px;margin-bottom:7px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <b style="font-size:12px;color:#0f766e;">📏 أبعاد العنصر والتموضع العرضي</b>
-                <div class="sv-unit-toggle">
-                    <button type="button" id="svUnitBtnM" class="sv-unit-btn active" onclick="setSurveyElUnit('m')">متر (m)</button>
-                    <button type="button" id="svUnitBtnCm" class="sv-unit-btn" onclick="setSurveyElUnit('cm')">سم (cm → m)</button>
-                </div>
-            </div>
-            <div class="grid-2" style="margin-bottom:6px;">
-                <div>
-                    <label class="lbl">الطول الموازي للشارع (<span class="svUnitLbl">m</span>):</label>
-                    <input id="svElLen" type="text" inputmode="decimal" class="inp" style="margin-bottom:0;direction:ltr;text-align:center;font-weight:bold;" value="${existing && existing.lengthM != null ? esc(String(existing.lengthM)) : String(def.defL)}">
-                </div>
-                <div>
-                    <label class="lbl">العرض باتجاه الحوض (<span class="svUnitLbl">m</span>):</label>
-                    <input id="svElWid" type="text" inputmode="decimal" class="inp" style="margin-bottom:0;direction:ltr;text-align:center;font-weight:bold;" value="${existing && existing.widthM != null ? esc(String(existing.widthM)) : String(def.defW)}">
-                </div>
-            </div>
-            <label class="lbl">التموضع العرضي داخل السكشن:</label>
-            <select id="svElTrans" class="inp" style="margin-bottom:5px;" onchange="onSurveyElTransChange(this.value)">
-                ${SURVEY_TRANS_OPTIONS.map(t => `<option value="${t.id}" ${t.id === initTrans ? 'selected' : ''}>${t.ar}</option>`).join('')}
-            </select>
-            <div id="svElTransOffWrap" style="display:${trObj.needsOffset ? 'block' : 'none'};">
-                <label class="lbl"><span id="svElTransOffLbl">${esc(trObj.offsetLbl || 'المسافة العرضية')}</span> (<span class="svUnitLbl">m</span>):</label>
-                <input id="svElTransOff" type="text" inputmode="decimal" class="inp" style="margin-bottom:0;direction:ltr;text-align:center;font-weight:bold;" value="${existing && existing.transOffsetM != null ? esc(String(existing.transOffsetM)) : ''}" placeholder="مثلاً: 0.20 أو 20 بالسم">
-            </div>
-        </div>
-
-        <div class="grid-2" style="margin-bottom:6px;">
-            <div>
-                <label class="lbl">مرجع قياس المسافة الطولية:</label>
-                <select id="svElRef" class="inp" style="margin-bottom:0;">
-                    ${SURVEY_REF_OPTIONS.map(r => `<option value="${r.id}" ${r.id === initRef ? 'selected' : ''}>${r.ar}</option>`).join('')}
-                </select>
-            </div>
-            <div>
-                <label class="lbl">المسافة الطولية (دائماً بالمتر m):</label>
-                <input id="svElDist" type="text" inputmode="decimal" class="inp" style="margin-bottom:0;direction:ltr;text-align:center;font-weight:bold;" value="${existing && existing.distM != null ? esc(String(existing.distM)) : ''}" placeholder="مثلاً: 4.70">
-            </div>
-        </div>
-
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:7px;">
-            <input type="checkbox" id="svElDeduct" ${(existing ? existing.deductArea !== false : def.deduct) ? 'checked' : ''}>
-            <label for="svElDeduct" style="font-size:11.5px;font-weight:bold;cursor:pointer;">خصم مساحة هذا العنصر من «صافي مساحة الزراعة»</label>
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <label class="lbl" style="margin:0;">ملاحظة ميدانية للعنصر (اختياري):</label>
-            <button type="button" class="btn btn-outline btn-sm" onclick="startDictation('svElNote')">🎤 إملاء</button>
-        </div>
-        <input id="svElNote" class="inp" value="${esc(existing ? (existing.note || '') : '')}" placeholder="مثلاً: غطاء خرساني مكسور / ملاصق لأنبوب التنقيط...">
-
-        <div class="grid-2" style="margin-top:6px;">
-            <button class="btn btn-green" onclick="saveSurveyElement('${secId}', '${elId || ''}')">💾 حفظ العنصر</button>
-            <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
-        </div>
-    `);
-}
-
-function setSurveyElUnit(unit) {
-    if (unit === _svElInputUnit) return;
-    const factor = unit === 'cm' ? 100 : 0.01;
-    ['svElLen', 'svElWid', 'svElTransOff'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el || !el.value.trim()) return;
-        const n = parseFloat(parseLocalizedDecimal(el.value));
-        if (!isNaN(n) && n > 0) {
-            const conv = n * factor;
-            el.value = unit === 'cm' ? String(Math.round(conv * 10) / 10) : String(Number(conv.toFixed(3)));
-        }
-    });
-    _svElInputUnit = unit;
-    document.getElementById('svUnitBtnM')?.classList.toggle('active', unit === 'm');
-    document.getElementById('svUnitBtnCm')?.classList.toggle('active', unit === 'cm');
-    document.querySelectorAll('.svUnitLbl').forEach(sp => { sp.textContent = unit; });
-}
-
-function onSurveyElTypeChange(typeId, secId, isEdit) {
-    const def = getSurveyElementDef(typeId);
-    const cWrap = document.getElementById('svElCustomWrap');
-    const sWrap = document.getElementById('svElSubTypeWrap');
-    if (cWrap) cWrap.style.display = typeId === 'custom' ? 'block' : 'none';
-    if (sWrap) sWrap.style.display = def.hasSubType ? 'block' : 'none';
-    const dChk = document.getElementById('svElDeduct');
-    if (dChk) dChk.checked = !!def.deduct;
-    if (!isEdit) {
-        const mult = _svElInputUnit === 'cm' ? 100 : 1;
-        const lEl = document.getElementById('svElLen');
-        const wEl = document.getElementById('svElWid');
-        if (lEl) lEl.value = String(Number((def.defL * mult).toFixed(2)));
-        if (wEl) wEl.value = String(Number((def.defW * mult).toFixed(2)));
-        const zone = (getSite().inventory || []).find(z => z.id === activeInvZoneId);
-        const sec = zone && zone.survey ? (zone.survey.sections || []).find(s => s.id === secId) : null;
-        const cEl = document.getElementById('svElCode');
-        if (cEl && sec) {
-            const nextNum = (sec.elements || []).length + 1;
-            cEl.value = `${def.prefix}-${(sec.code || 'S').replace(/^SEC-/i, 'S')}-${nextNum}`;
-        }
-    }
-}
-
-function onSurveyElTransChange(transId) {
-    const trObj = SURVEY_TRANS_OPTIONS.find(t => t.id === transId) || SURVEY_TRANS_OPTIONS[0];
-    const wrap = document.getElementById('svElTransOffWrap');
-    const lbl = document.getElementById('svElTransOffLbl');
-    if (wrap) wrap.style.display = trObj.needsOffset ? 'block' : 'none';
-    if (lbl && trObj.offsetLbl) lbl.textContent = trObj.offsetLbl;
-}
-
-function saveSurveyElement(secId, elId) {
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
-    const sec = zone && zone.survey ? (zone.survey.sections || []).find(s => s.id === secId) : null;
-    if (!sec) return;
-
-    const typeId = document.getElementById('svElType')?.value || 'custom';
-    const def = getSurveyElementDef(typeId);
-    const customName = typeId === 'custom' ? (document.getElementById('svElCustomName')?.value || '').trim() : '';
-    if (typeId === 'custom' && !customName) { showToast('⚠️ اكتب اسم العنصر المخصص'); return; }
-    if (customName) {
-        if (!Array.isArray(site.customSurveyElements)) site.customSurveyElements = [];
-        if (!site.customSurveyElements.includes(customName)) site.customSurveyElements.push(customName);
-    }
-
-    const scaleToM = _svElInputUnit === 'cm' ? 0.01 : 1;
-    const toM = (id) => {
-        const raw = parseLocalizedDecimal(document.getElementById(id)?.value || '');
-        const n = parseFloat(raw);
-        return (!isNaN(n) && n >= 0) ? Number((n * scaleToM).toFixed(3)) : 0;
-    };
-    const lengthM = toM('svElLen');
-    const widthM = toM('svElWid');
-    const transAlign = document.getElementById('svElTrans')?.value || 'curb_encroach';
-    const trObj = SURVEY_TRANS_OPTIONS.find(t => t.id === transAlign) || SURVEY_TRANS_OPTIONS[0];
-    const transOffsetM = trObj.needsOffset ? toM('svElTransOff') : 0;
-    const refFrom = document.getElementById('svElRef')?.value || 'sec_start';
-    const distRaw = parseFloat(parseLocalizedDecimal(document.getElementById('svElDist')?.value || ''));
-    const distM = (!isNaN(distRaw) && distRaw >= 0) ? Number(distRaw.toFixed(3)) : 0;
-    const code = (document.getElementById('svElCode')?.value || '').trim() || `${def.prefix}-${(sec.elements || []).length + 1}`;
-    const subType = def.hasSubType ? (document.getElementById('svElSubType')?.value || '') : '';
-    const deductArea = !!document.getElementById('svElDeduct')?.checked;
-    const note = (document.getElementById('svElNote')?.value || '').trim();
-
-    pushUndo(elId ? `تعديل عنصر ${code}` : `إضافة عنصر ${code}`);
-    if (!Array.isArray(sec.elements)) sec.elements = [];
-    if (elId) {
-        const el = sec.elements.find(x => x.id === elId);
-        if (el) {
-            Object.assign(el, { typeId, customName, code, subType, layer: def.layer, lengthM, widthM, transAlign, transOffsetM, refFrom, distM, deductArea, note });
-        }
-    } else {
-        sec.elements.push({
-            id: 'el_' + Date.now(),
-            typeId, customName, code, subType, layer: def.layer,
-            lengthM, widthM, transAlign, transOffsetM, refFrom, distM,
-            deductArea, note, photos: []
-        });
-    }
-    zone.survey.updatedAt = Date.now();
-    saveState();
-    closeModal();
-    renderSurveyStudioOnly();
-    showToast(`✅ تم حفظ العنصر ${code} بالمتر (${lengthM}×${widthM}m)`);
-}
-
-function deleteSurveyElement(secId, elId) {
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
-    const sec = zone && zone.survey ? (zone.survey.sections || []).find(s => s.id === secId) : null;
-    if (!sec) return;
-    if (!confirm('حذف هذا العنصر؟')) return;
-    pushUndo('حذف عنصر مسح هندسي');
-    sec.elements = (sec.elements || []).filter(x => x.id !== elId);
-    zone.survey.updatedAt = Date.now();
-    saveState();
-    renderSurveyStudioOnly();
-    showToast('🗑️ تم حذف العنصر');
-}
-
-// ---------------- Phase 1 Export A: Illustrated A4 PDF Survey Notebook ----------------
+// ---------------- Export 2: Illustrated A4 PDF (Sketch + Numbered Pin Cards + Photos) ----------------
 function exportZoneSurveyPdf() {
     const site = getSite();
     const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
     if (!zone) return;
-    const sv = ensureZoneSurvey(zone, site);
-    const m = computeZoneSurveyMetrics(zone);
-    const shapeDef = SURVEY_SHAPE_TYPES.find(x => x.id === sv.shapeType) || SURVEY_SHAPE_TYPES[0];
+    const sk = ensureZoneSketch(zone);
+    const sketchImgUrl = renderSurveySketchToDataUrl(zone);
+    const cp = zone.survey.compass || {};
+    const compassStr = cp.azimuthDeg != null ? `${Math.round(cp.azimuthDeg)}° (${cp.cardinal || azimuthToCardinal(cp.azimuthDeg)})` : 'غير محدد';
     const totalPlants = (zone.plants || []).reduce((s, p) => s + Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0), 0);
-    const compassStr = sv.compass && sv.compass.azimuthDeg != null ? `${Math.round(sv.compass.azimuthDeg)}° (${sv.compass.cardinal || azimuthToCardinal(sv.compass.azimuthDeg)})` : 'غير محدد';
+    const zPanos = ensurePhotosArr(zone).map(pid => getPhotoUrl(pid)).filter(Boolean);
+    const hasDrawing = sk.lines.length > 0 || sk.strokes.length > 0 || sk.labels.length > 0 || sk.pins.some(p => p.hasPos);
 
-    const renderPhotoGrid = (pids, capPrefix) => {
-        const urls = (pids || []).map(pid => getPhotoUrl(pid)).filter(Boolean);
-        if (!urls.length) return '';
-        return `<div class="pgrid">${urls.map((u, idx) => `<figure><img src="${u}"><figcaption>${esc(capPrefix)} — صورة ${idx + 1}</figcaption></figure>`).join('')}</div>`;
-    };
-
-    const zPanos = ensurePhotosArr(zone);
-    const frontTxt = sv.edges.frontType === 'sidewalk_curb'
-        ? `رصيف مشاة خرساني (${sv.edges.sidewalkWidthM || 0} م) + بردورة (${sv.edges.curbWidthM || 0} م)`
-        : (sv.edges.frontType === 'curb_only' ? `بردورة مباشرة (${sv.edges.curbWidthM || 0} م) بدون رصيف` : 'مفتوح بدون بردورة');
-    const backTxt = sv.edges.backType === 'wall'
-        ? `جدار فاصل / سور (سمك ${sv.edges.wallThickM || 0} م)${sv.edges.adjacentZoneName ? ` — ملاصق لمنطقة ${sv.edges.adjacentZoneName}` : ''}`
-        : (sv.edges.backType === 'fence' ? 'سياج شبكي / حديدي' : (sv.edges.backType === 'curb' ? 'بردورة رصيف' : 'مفتوح'));
-
-    const sectionsBlocks = (sv.sections || []).map((sec, sIdx) => {
-        const sm = m.sectionMeta[sec.id] || { chStart: 0, chEnd: 0, lengthM: 0, widthStartM: 0, widthEndM: 0, areaM2: 0 };
-        const kindDef = getSurveySectionKindDef(sec.kind);
-        const els = sec.elements || [];
+    const pinBlocks = sk.pins.map(pn => {
+        const pDef = getSketchPinTypeDef(pn.typeId);
+        const imgs = ensurePhotosArr(pn).map(pid => getPhotoUrl(pid)).filter(Boolean);
         return `
-        <div class="sec-box">
-            <div class="sec-hd">
-                <div><b>${esc(sec.code || `SEC-${sIdx}`)} — ${esc(sec.title || kindDef.ar)}</b> <span class="tag">${esc(kindDef.en)} | ${esc(kindDef.layer)}</span></div>
-                <div class="ch">CH ${sm.chStart.toFixed(2)} → ${sm.chEnd.toFixed(2)} m</div>
+        <div class="pin-box" style="border-right:5px solid ${pDef.color};">
+            <div class="pin-hd">
+                <span class="pin-badge" style="background:${pDef.color};">#${pn.num}</span>
+                <b>${pDef.icon} ${esc(pDef.ar)}</b>
+                <span class="pin-en">${esc(pDef.en)} | ${esc(pDef.layer)}</span>
             </div>
-            <div class="sec-meta">
-                الطول: <b>${sm.lengthM} م</b> | عرض البداية: <b>${sm.widthStartM} م</b> | عرض النهاية: <b>${sm.widthEndM} م</b> | المساحة: <b>${sm.areaM2.toFixed(2)} م²</b>
-                ${sec.turnAngleDeg ? ` | زاوية الانعطاف: <b>${sec.turnAngleDeg}°</b>` : ''}
-            </div>
-            ${sec.note ? `<div class="note-line"><b>ملاحظة السكشن:</b> ${esc(sec.note)}</div>` : ''}
-            ${renderPhotoGrid(sec.photos, sec.code || `SEC-${sIdx}`)}
-            ${els.length ? `
-            <table>
-                <thead>
-                    <tr>
-                        <th>الرمز</th><th>العنصر (Official / CAD)</th><th>الطبقة</th><th>CH البداية</th>
-                        <th>المرجع والمسافة</th><th>الأبعاد (L×W)</th><th>التموضع العرضي</th><th>الملاحظات</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    ${els.map(el => {
-                        const eDef = getSurveyElementDef(el.typeId);
-                        const em = m.elementMeta[el.id] || { chStart: 0 };
-                        const refObj = SURVEY_REF_OPTIONS.find(r => r.id === el.refFrom) || SURVEY_REF_OPTIONS[0];
-                        const trObj = SURVEY_TRANS_OPTIONS.find(t => t.id === el.transAlign) || SURVEY_TRANS_OPTIONS[0];
-                        return `<tr>
-                            <td style="direction:ltr;font-weight:bold;">${esc(el.code)}</td>
-                            <td><b>${esc(el.customName || eDef.ar)}</b><br><span style="color:#64748b;font-size:9.5px;">${esc(eDef.en)}${el.subType ? ' — ' + esc(el.subType) : ''}</span></td>
-                            <td style="direction:ltr;font-family:monospace;font-size:9.5px;">${esc(el.layer || eDef.layer)}</td>
-                            <td style="direction:ltr;font-weight:bold;">${em.chStart.toFixed(2)} m</td>
-                            <td>${el.distM || 0} م<br><span style="font-size:9.5px;color:#475569;">${esc(refObj.ar)}</span></td>
-                            <td style="direction:ltr;">${el.lengthM || 0} × ${el.widthM || 0} m</td>
-                            <td>${esc(trObj.ar)}${el.transOffsetM ? ` (${el.transOffsetM} م)` : ''}</td>
-                            <td>${esc(el.note || '—')}</td>
-                        </tr>`;
-                    }).join('')}
-                </tbody>
-            </table>
-            ${els.map(el => renderPhotoGrid(el.photos, `${el.code} (${el.customName || getSurveyElementDef(el.typeId).ar})`)).join('')}
-            ` : ''}
+            <div class="pin-txt">${pn.text ? esc(pn.text) : '—'}</div>
+            ${imgs.length ? `<div class="pgrid">${imgs.map((u, idx) => `<figure><img src="${u}"><figcaption>#${pn.num} (${esc(pDef.shortAr)}) — صورة ${idx + 1}</figcaption></figure>`).join('')}</div>` : ''}
         </div>`;
     }).join('');
 
     const docHtml = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
-    <title>Field_Survey_${esc(zone.name)}_${state.activeDate}</title>
+    <title>TFF_Sketch_${esc(zone.name)}_${state.activeDate}</title>
     <style>
         @page { size: A4; margin: 10mm; }
-        body { font-family: Tahoma, Arial, sans-serif; font-size: 11px; color: #0f172a; margin: 0; padding: 10px; }
-        .hd { background: #0f766e; color: white; padding: 12px 14px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-        .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-        .kpi { border: 1px solid #cbd5e1; border-radius: 7px; padding: 7px; text-align: center; background: #f8fafc; }
-        .kpi b { display: block; font-size: 13px; color: #0f766e; direction: ltr; }
-        .meta-box { border: 1px solid #cbd5e1; border-radius: 7px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.6; }
-        .sec-box { border: 1px solid #94a3b8; border-radius: 8px; padding: 9px; margin-bottom: 10px; page-break-inside: avoid; }
-        .sec-hd { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 5px; }
-        .tag { background: #e0f2fe; color: #0369a1; font-size: 9.5px; padding: 2px 6px; border-radius: 5px; font-family: monospace; }
-        .ch { background: #0f172a; color: #fde047; font-family: monospace; font-size: 10px; padding: 2px 7px; border-radius: 5px; direction: ltr; }
-        .sec-meta { font-size: 11px; margin-bottom: 5px; color: #334155; }
-        .note-line { background: #f8fafc; padding: 5px 8px; border-radius: 5px; margin-bottom: 6px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 10px; }
-        th, td { border: 1px solid #cbd5e1; padding: 4px 5px; text-align: right; vertical-align: middle; }
-        th { background: #f1f5f9; font-weight: bold; }
+        body { font-family: Tahoma, Arial, sans-serif; font-size: 11.5px; color: #0f172a; margin: 0; padding: 10px; }
+        .hd { background: #0f766e; color: white; padding: 11px 14px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .sketch-box { border: 1.5px solid #94a3b8; border-radius: 8px; padding: 6px; margin-bottom: 10px; text-align: center; background: #fff; page-break-inside: avoid; }
+        .sketch-box img { width: 100%; max-height: 410px; object-fit: contain; display: block; margin: 0 auto; }
+        .note-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; white-space: pre-wrap; line-height: 1.6; }
+        .pin-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 11px; margin-bottom: 9px; page-break-inside: avoid; background: #fff; }
+        .pin-hd { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; flex-wrap: wrap; }
+        .pin-badge { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; color: white; font-weight: bold; font-size: 11.5px; direction: ltr; }
+        .pin-en { font-size: 9.5px; color: #475569; background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-family: monospace; direction: ltr; margin-right: auto; }
+        .pin-txt { font-size: 12px; line-height: 1.6; white-space: pre-wrap; margin-bottom: 5px; }
         .pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
         figure { margin: 0; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px; text-align: center; page-break-inside: avoid; }
-        figure img { width: 100%; max-height: 145px; object-fit: cover; border-radius: 4px; }
+        figure img { width: 100%; max-height: 155px; object-fit: cover; border-radius: 4px; }
         figcaption { font-size: 9.5px; color: #334155; margin-top: 3px; font-weight: bold; }
-        .warn { background: #fffbeb; border: 1px solid #f59e0b; padding: 7px 9px; border-radius: 7px; margin-bottom: 10px; color: #92400e; }
         @media print { .no-print { display: none !important; } }
     </style></head><body>
     <div class="no-print" style="margin-bottom:10px;text-align:center;">
@@ -14849,26 +14566,15 @@ function exportZoneSurveyPdf() {
     </div>
     <div class="hd">
         <div>
-            <div style="font-size:16px;font-weight:bold;">📐 دفتر المسح الميداني الهندسي (Field Survey Report)</div>
-            <div style="font-size:11.5px;opacity:0.95;">الموقع: ${esc(site.name)} | المنطقة: <b>${esc(zone.name)}</b> ${sv.cadRef ? `(${esc(sv.cadRef)})` : ''}</div>
+            <div style="font-size:15.5px;font-weight:bold;">📐 كروكي ودفتر المسح الميداني المصوّر</div>
+            <div style="font-size:11.5px;opacity:0.95;">الموقع: ${esc(site.name)} | المنطقة: <b>${esc(zone.name)}</b> | نباتات الجرد: ${totalPlants}</div>
         </div>
-        <div style="text-align:left;font-size:11px;">التاريخ: ${state.activeDate}<br>الوحدة: المتر (Metric - m)<br>الاتجاه: ${esc(compassStr)}</div>
+        <div style="text-align:left;font-size:11px;">التاريخ: ${state.activeDate}<br>الاتجاه: ${esc(compassStr)}</div>
     </div>
-    <div class="kpi-row">
-        <div class="kpi"><b>${m.totalLengthM.toFixed(2)} m</b><span>الطول / المحيط الكلي</span></div>
-        <div class="kpi"><b>${m.grossAreaM2.toFixed(2)} m²</b><span>المساحة الكلية</span></div>
-        <div class="kpi"><b>${m.netAreaM2.toFixed(2)} m²</b><span>صافي الزراعة (${m.donumNet.toFixed(3)} دونم)</span></div>
-        <div class="kpi"><b>${totalPlants}</b><span>إجمالي نباتات الجرد</span></div>
-    </div>
-    <div class="meta-box">
-        <b>النمط الهندسي:</b> ${esc(shapeDef.ar)} (${esc(shapeDef.en)})<br>
-        <b>الحافة الأمامية:</b> ${esc(frontTxt)} | <b>الحافة الخلفية:</b> ${esc(backTxt)}
-        ${sv.edges.endCurve ? `<br><b>قوس النهاية (End Curve):</b> نعم${sv.edges.endCurveRadiusM ? ` (نصف القطر ${sv.edges.endCurveRadiusM} م)` : ''}` : ''}
-        ${sv.freeNotes ? `<br><b>ملاحظات هندسية عامة:</b> ${esc(sv.freeNotes)}` : ''}
-    </div>
-    ${m.warnings.length ? `<div class="warn"><b>⚠️ تنبيهات المدقّق الهندسي (${m.warnings.length}):</b><br>${m.warnings.map(w => `• ${esc(w)}`).join('<br>')}</div>` : ''}
-    ${zPanos.length ? `<div class="sec-box"><b>🖼️ صور البانوراما العامة للمنطقة (${esc(zone.name)})</b>${renderPhotoGrid(zPanos, 'بانوراما ' + zone.name)}</div>` : ''}
-    ${sectionsBlocks || '<div class="meta-box">لم يتم تسجيل سكتشنات تفصيلية بعد.</div>'}
+    ${hasDrawing ? `<div class="sketch-box"><div style="font-size:11px;font-weight:bold;color:#0f766e;margin-bottom:4px;text-align:right;">🗺️ الكروكي الميداني ومواقع الدبابيس المرقّمة (#)</div><img src="${sketchImgUrl}"></div>` : ''}
+    ${sk.freeNotes ? `<div class="note-box"><b>📝 ملاحظات عامة عن المنطقة:</b><br>${esc(sk.freeNotes)}</div>` : ''}
+    ${zPanos.length ? `<div class="pin-box"><b>🖼️ صور البانوراما العامة للمنطقة</b><div class="pgrid">${zPanos.map((u, i) => `<figure><img src="${u}"><figcaption>بانوراما ${esc(zone.name)} — ${i + 1}</figcaption></figure>`).join('')}</div></div>` : ''}
+    ${pinBlocks || '<div class="note-box">لا توجد نقاط تفصيلية مضافة بعد.</div>'}
     </body></html>`;
 
     const w = window.open('', '_blank');
@@ -14884,71 +14590,38 @@ function exportZoneSurveyPdf() {
     }
 }
 
-// ---------------- Phase 1 Export B: Precision AutoCAD / AI Engineering Brief ----------------
+// ---------------- Export 3: AutoCAD / AI Brief Modal ----------------
 function buildZoneSurveyAiBriefText(site, zone) {
-    const sv = ensureZoneSurvey(zone, site);
-    const m = computeZoneSurveyMetrics(zone);
-    const shapeDef = SURVEY_SHAPE_TYPES.find(x => x.id === sv.shapeType) || SURVEY_SHAPE_TYPES[0];
+    const sk = ensureZoneSketch(zone);
+    const cp = zone.survey.compass || {};
     const totalPlants = (zone.plants || []).reduce((s, p) => s + Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0), 0);
-
     const lines = [
-        `# TFF FIELD SURVEY SPECIFICATION (AUTOCAD / DXF METRIC BRIEF)`,
+        `# TFF FIELD SKETCH & AUTOCAD BRIEF (METRIC - METERS)`,
         `- Site: ${site.name}`,
-        `- Zone: ${zone.name}${sv.cadRef ? ` (CAD Ref: ${sv.cadRef})` : ''}`,
-        `- Date: ${state.activeDate} | Units: METERS (1 drawing unit = 1.000 m)`,
-        `- Geometry Template: ${shapeDef.en} (${shapeDef.ar})`,
-        `- Orientation / North Arrow: ${sv.compass && sv.compass.azimuthDeg != null ? `Zone Axis Azimuth = ${Math.round(sv.compass.azimuthDeg)}° (${sv.compass.cardinal || azimuthToCardinal(sv.compass.azimuthDeg)})` : 'Not specified (draw horizontal left-to-right, CH 0 at left)'}`,
-        `- Totals: Length/Perimeter = ${m.totalLengthM.toFixed(2)} m | Gross Area = ${m.grossAreaM2.toFixed(2)} m² | Deducted Structures = ${m.deductedAreaM2.toFixed(2)} m² | Net Softscape = ${m.netAreaM2.toFixed(2)} m² (${m.donumNet.toFixed(4)} Iraqi Donum) | Plant Inventory Total = ${totalPlants}`,
+        `- Zone: ${zone.name} | Date: ${state.activeDate} | Inventory Plants Count: ${totalPlants}`,
+        `- Orientation / North Arrow: ${cp.azimuthDeg != null ? `${Math.round(cp.azimuthDeg)}° (${cp.cardinal || azimuthToCardinal(cp.azimuthDeg)})` : 'Not specified'}`,
         ``,
-        `## BOUNDARY EDGES & ADJACENCY`,
-        `- Front Edge (Road Side): ${sv.edges.frontType} | Concrete Sidewalk Width = ${sv.edges.frontType === 'sidewalk_curb' ? (sv.edges.sidewalkWidthM || 0) : 0} m | Curbstone Width = ${sv.edges.frontType !== 'open' ? (sv.edges.curbWidthM || 0) : 0} m`,
-        `- Back Edge: ${sv.edges.backType}${sv.edges.backType === 'wall' ? ` | Divider Wall Thickness = ${sv.edges.wallThickM || 0} m` : ''}`,
-        `- Adjacent Zone Behind Back Edge: ${sv.edges.adjacentZoneName || 'None'}`,
-        `- End Curve (Arc): ${sv.edges.endCurve ? `YES${sv.edges.endCurveRadiusM ? ` (Radius = ${sv.edges.endCurveRadiusM} m)` : ' (Semi-circular match to end width)'}` : 'NO'}`,
-        ``
+        `## BOUNDARY LENGTH LABELS ON SKETCH`
     ];
+    const lineLbls = sk.lines.filter(l => l.label && l.label.trim());
+    if (lineLbls.length) lineLbls.forEach((l, i) => lines.push(`- Edge ${i + 1}: ${l.label}`));
+    if (sk.labels.length) sk.labels.forEach((lb, i) => lines.push(`- Dimension Label ${i + 1} (at ${Math.round(lb.x / 10)}%, ${Math.round(lb.y / 6.2)}%): ${lb.text}`));
+    if (!lineLbls.length && !sk.labels.length) lines.push(`- (See attached sketch image & pin descriptions below)`);
 
-    if (sv.shapeType === 'circle') {
-        lines.push(`## CIRCULAR GEOMETRY`, `- Outer Diameter: ${sv.circle.outerDiamM || 0} m | Inner Diameter: ${sv.circle.innerDiamM || 0} m`, ``);
-    } else if (sv.shapeType === 'polygon') {
-        lines.push(`## POLYGON SIDES & TRIANGULATION DIAGONALS`);
-        (sv.polygonSides || []).forEach((s, i) => lines.push(`- Side ${i + 1}: ${s.lenM || 0} m`));
-        (sv.polygonDiagonals || []).forEach((d, i) => lines.push(`- Diagonal (V1 -> V${i + 3}): ${d.lenM || 0} m`));
-        lines.push(``);
-    }
-
-    lines.push(`## SEQUENTIAL SECTIONS & ELEMENTS (CANONICAL METERS & CHAINAGE)`);
-    (sv.sections || []).forEach((sec, sIdx) => {
-        const sm = m.sectionMeta[sec.id] || { chStart: 0, chEnd: 0, lengthM: 0, widthStartM: 0, widthEndM: 0, areaM2: 0 };
-        const kDef = getSurveySectionKindDef(sec.kind);
-        lines.push(
-            `### ${sec.code || `SEC-${sIdx}`}: ${sec.title || kDef.en} [Layer: ${kDef.layer}]`,
-            `- Chainage: CH ${sm.chStart.toFixed(2)} m -> CH ${sm.chEnd.toFixed(2)} m (Length = ${sm.lengthM} m)`,
-            `- Width: Start = ${sm.widthStartM} m -> End = ${sm.widthEndM} m (Area = ${sm.areaM2.toFixed(2)} m²)${sec.turnAngleDeg ? ` | Turn Angle = ${sec.turnAngleDeg}°` : ''}`
-        );
-        if (sec.note) lines.push(`- Section Note: ${sec.note}`);
-        (sec.elements || []).forEach(el => {
-            const eDef = getSurveyElementDef(el.typeId);
-            const em = m.elementMeta[el.id] || { chStart: 0, chEnd: 0 };
-            const trObj = SURVEY_TRANS_OPTIONS.find(t => t.id === el.transAlign) || SURVEY_TRANS_OPTIONS[0];
-            lines.push(`  * [${el.code}] ${el.customName || eDef.en}${el.subType ? ` (${el.subType})` : ''} | Layer: ${el.layer || eDef.layer} | CH ${em.chStart.toFixed(2)}..${em.chEnd.toFixed(2)} m | Size: ${el.lengthM || 0}m (L) x ${el.widthM || 0}m (W) | Transverse: ${trObj.en}${el.transOffsetM ? ` (${el.transOffsetM} m)` : ''}${el.note ? ` | Note: ${el.note}` : ''}`);
+    lines.push(``, `## NUMBERED PINS & FIELD NOTES (MATCHING # NUMBERS ON SKETCH)`);
+    if (sk.pins.length) {
+        sk.pins.forEach(pn => {
+            const pDef = getSketchPinTypeDef(pn.typeId);
+            const posStr = pn.hasPos ? `Sketch Pos (${Math.round(pn.x / 10)}% X, ${Math.round(pn.y / 6.2)}% Y)` : 'Unplaced Note';
+            const phCnt = ensurePhotosArr(pn).filter(pid => !!getPhotoUrl(pid)).length;
+            lines.push(`- #${pn.num} [${pDef.en} | Layer: ${pDef.layer}] (${posStr}${phCnt ? `, ${phCnt} photo(s) in PDF` : ''}): ${pn.text || '(no text)'}`);
         });
-    });
-
-    if (sv.edges.adjacentZoneId) {
-        const adjZ = (site.inventory || []).find(z => z.id === sv.edges.adjacentZoneId);
-        if (adjZ && adjZ.survey) {
-            const adjM = computeZoneSurveyMetrics(adjZ);
-            lines.push(``, `## LINKED ADJACENT ZONE SUMMARY (${adjZ.name})`, `- Total Length: ${adjM.totalLengthM.toFixed(2)} m | Gross Area: ${adjM.grossAreaM2.toFixed(2)} m² | Net Softscape: ${adjM.netAreaM2.toFixed(2)} m²`);
-        }
+    } else {
+        lines.push(`- No numbered pins recorded.`);
     }
 
-    if (sv.freeNotes) lines.push(``, `## ENGINEER FREE NOTES`, sv.freeNotes);
-    if (m.warnings.length) {
-        lines.push(``, `## VALIDATOR WARNINGS TO VERIFY`);
-        m.warnings.forEach(w => lines.push(`- ${w}`));
-    }
-    lines.push(``, `## CAD LAYER STANDARDS`, `- TFF_SOFTSCAPE (Green), TFF_HARDSCAPE (Gray), TFF_CURBSTONE (Yellow), TFF_WALLS (Red), TFF_STRUCTURES (Cyan), TFF_DRAINAGE (Blue/Magenta), TFF_IRRIGATION (Dark Green), TFF_UTILITIES (Orange), TFF_LANDMARKS (Cyan Dashed), TFF_DIMENSIONS (Orange), TFF_TEXT (White).`);
+    if (sk.freeNotes) lines.push(``, `## GENERAL GARDEN / ADJACENCY NOTES`, sk.freeNotes);
+    lines.push(``, `## INSTRUCTIONS FOR AUTOCAD / AI`, `1. Use the attached Sketch PNG (or illustrated PDF) together with the numbered #1, #2, #3... field notes above to draft an accurate metric AutoCAD DXF/DWG drawing (1 unit = 1 meter).`, `2. Organize layers cleanly: TFF_SOFTSCAPE, TFF_HARDSCAPE, TFF_CURBSTONE, TFF_WALLS, TFF_STRUCTURES, TFF_DRAINAGE, TFF_IRRIGATION, TFF_DIMENSIONS, TFF_TEXT.`);
     return lines.join('\n');
 }
 
@@ -14958,12 +14631,12 @@ function openZoneSurveyAiBriefModal() {
     if (!zone) return;
     const briefTxt = buildZoneSurveyAiBriefText(site, zone);
     openModal(`
-        <h3 class="card-title">🤖 الحزمة الهندسية للـ AutoCAD / AI (${esc(zone.name)})</h3>
-        <div style="font-size:11.5px;color:var(--muted);margin-bottom:7px;">ملخص هندسي منظم بوحدة المتر وإحداثيات Chainage وأسماء الطبقات (Layers) — انسخه مباشرة للذكاء الاصطناعي أو للرسام الهندسي لرسم مطابق 99%.</div>
-        <textarea id="svAiBriefTxt" class="inp" rows="11" readonly style="font-size:11px;direction:ltr;text-align:left;font-family:monospace;">${esc(briefTxt)}</textarea>
+        <h3 class="card-title">🤖 حزمة الرسم للـ AI / AutoCAD (${esc(zone.name)})</h3>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:7px;">ارفع <b>صورة الكروكي</b> أو <b>ملف الـ PDF</b> ويا هذا النص للذكاء الاصطناعي حتى يرسمها إلك بالـ AutoCAD بدقة عالية.</div>
+        <textarea id="svAiBriefTxt" class="inp" rows="10" readonly style="font-size:11px;direction:ltr;text-align:left;font-family:monospace;">${esc(briefTxt)}</textarea>
         <div class="grid-2" style="margin-bottom:7px;">
-            <button class="btn btn-green" onclick="copyZoneSurveyAiBrief()">📋 نسخ الحزمة الهندسية</button>
-            <button class="btn btn-blue" onclick="shareZoneSurveyJsonFile()">📤 مشاركة ملف المسح (.json)</button>
+            <button class="btn btn-green" onclick="copyZoneSurveyAiBrief()">📋 نسخ النص</button>
+            <button class="btn btn-blue" onclick="downloadSketchPng()">🖼️ حفظ صورة الكروكي</button>
         </div>
         <button class="btn btn-outline btn-full" style="margin-bottom:0;" onclick="closeModal()">إغلاق</button>
     `);
@@ -14972,45 +14645,8 @@ function openZoneSurveyAiBriefModal() {
 function copyZoneSurveyAiBrief() {
     const txt = document.getElementById('svAiBriefTxt')?.value || '';
     navigator.clipboard.writeText(txt)
-        .then(() => showToast('📋 تم نسخ الحزمة الهندسية الجاهزة للـ AutoCAD / AI!'))
-        .catch(() => showToast('⚠️ تعذر النسخ التلقائي — حدد النص وانسخه يدوياً'));
-}
-
-async function shareZoneSurveyJsonFile() {
-    const site = getSite();
-    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
-    if (!zone) return;
-    const sv = ensureZoneSurvey(zone, site);
-    const payload = {
-        format: 'TFF_FIELD_SURVEY_V1',
-        siteId: site.id,
-        siteName: site.name,
-        zoneId: zone.id,
-        zoneName: zone.name,
-        exportDate: state.activeDate,
-        metrics: computeZoneSurveyMetrics(zone),
-        survey: sv
-    };
-    const safeSlug = String(zone.name || 'Zone').replace(/[^\w\u0600-\u06FF-]+/g, '_');
-    const fileName = `TFF_Survey_${site.id}_${safeSlug}_${state.activeDate}.json`;
-    const jsonStr = JSON.stringify(payload, null, 2);
-    const blob = new Blob([jsonStr], { type: 'application/json' });
-    try {
-        const fObj = new File([blob], fileName, { type: 'text/plain' });
-        if (navigator.canShare && navigator.share && navigator.canShare({ files: [fObj] })) {
-            await navigator.share({ files: [fObj], title: fileName, text: `ملف المسح الهندسي — ${zone.name}` });
-            showToast('✅ تمت مشاركة ملف المسح!');
-            return;
-        }
-    } catch (err) {
-        if (err && err.name === 'AbortError') return;
-    }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = fileName;
-    a.click();
-    setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch {} }, 8000);
-    showToast(`✅ تم تنزيل ${fileName}`);
+        .then(() => showToast('📋 تم نسخ الحزمة الجاهزة للـ AI / AutoCAD!'))
+        .catch(() => showToast('⚠️ تعذر النسخ التلقائي'));
 }
 
 /* ================= V20.2: Standalone 2-Layer Inventory Excel Export (Scope Choice + Zone Overview Photos) ================= */
@@ -18668,6 +18304,14 @@ function resolvePhotoStampLocation(photoCtx) {
         const eObj = sObj ? (sObj.elements || []).find(el => el.id === ctx.elId) : null;
         if (zObj && sObj && eObj) return `Zone: ${zObj.name.trim()} | ${sObj.code || 'SEC'} | ${eObj.code || eObj.customName || 'EL'}`;
     }
+    if (type === 'survey_pin' && ctx) {
+        const zObj = (site.inventory || []).find(x => x.id === ctx.zoneId);
+        const pn = zObj && zObj.survey && zObj.survey.sketch ? (zObj.survey.sketch.pins || []).find(p => p.id === ctx.pinId) : null;
+        if (zObj && pn) {
+            const pDef = getSketchPinTypeDef(pn.typeId);
+            return `Zone: ${zObj.name.trim()} | #${pn.num} ${pDef.enShort}`;
+        }
+    }
     if (type === 'issue' && site.issues && site.issues[ctx]) {
         const z = (site.issues[ctx].zone || '').trim();
         return z ? `Zone: ${z}` : '';
@@ -18914,6 +18558,10 @@ async function onPhotoSelected(e) {
         const sec = z && z.survey ? (z.survey.sections || []).find(s => s.id === ctx.secId) : null;
         const el = sec ? (sec.elements || []).find(x => x.id === ctx.elId) : null;
         if (el) { ensurePhotosArr(el).push(...stampedUrls); z.survey.updatedAt = Date.now(); }
+    } else if (type === 'survey_pin' && ctx) {
+        const z = (getSite().inventory || []).find(x => x.id === ctx.zoneId);
+        const pn = z && z.survey && z.survey.sketch ? (z.survey.sketch.pins || []).find(p => p.id === ctx.pinId) : null;
+        if (pn) { ensurePhotosArr(pn).push(...stampedUrls); z.survey.updatedAt = Date.now(); }
     }
     saveState(); renderAll(); showToast(withWm ? `📸 تم حفظ وختم ${stampedUrls.length} صورة بنجاح` : `🖼️ تم حفظ ${stampedUrls.length} صورة نظيفة بدون شريط معلومات`);
 }
@@ -18947,6 +18595,10 @@ function removePhotoFromItem(type, idx, photoIdx) {
         const sec = z && z.survey ? (z.survey.sections || []).find(s => s.id === idx.secId) : null;
         const el = sec ? (sec.elements || []).find(x => x.id === idx.elId) : null;
         if (el) { popOnly(ensurePhotosArr(el)); z.survey.updatedAt = Date.now(); }
+    } else if (type === 'survey_pin' && idx) {
+        const z = (getSite().inventory || []).find(x => x.id === idx.zoneId);
+        const pn = z && z.survey && z.survey.sketch ? (z.survey.sketch.pins || []).find(p => p.id === idx.pinId) : null;
+        if (pn) { popOnly(ensurePhotosArr(pn)); z.survey.updatedAt = Date.now(); }
     }
     saveState(); renderAll(); showToast('🗑️ تم حذف الصورة (يمكنك التراجع ↩️)');
 }
@@ -19402,7 +19054,7 @@ function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
 async function downloadCompressedBackupWithPhotos() {
     showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
     const cloneState = JSON.parse(JSON.stringify(state));
-    cloneState.schemaVersion = 'V20.3';
+    cloneState.schemaVersion = 'V20.4';
     cloneState.exportScope = 'full_with_photos';
     const compressArr = async arr => {
         if (!Array.isArray(arr) || !arr.length) return [];
@@ -19420,10 +19072,13 @@ async function downloadCompressedBackupWithPhotos() {
             for (const p of (z.plants || [])) {
                 for (const e of (p.entries || [])) e.photos = await compressArr(e.photos);
             }
-            if (z.survey && Array.isArray(z.survey.sections)) {
-                for (const sec of z.survey.sections) {
+            if (z.survey) {
+                for (const sec of (z.survey.sections || [])) {
                     sec.photos = await compressArr(sec.photos);
                     for (const el of (sec.elements || [])) el.photos = await compressArr(el.photos);
+                }
+                if (z.survey.sketch && Array.isArray(z.survey.sketch.pins)) {
+                    for (const pn of z.survey.sketch.pins) pn.photos = await compressArr(pn.photos);
                 }
             }
         }
@@ -19465,7 +19120,7 @@ function purgeOldPhotos() {
     const collectPids = arr => (arr || []).forEach(pid => { if (pid && !String(pid).startsWith('data:')) referencedPids.add(pid); });
     Object.values(state.sites || {}).forEach(s => {
         (s.issues || []).forEach(iss => collectPids(iss.photos));
-        (s.inventory || []).forEach(z => { collectPids(z.photos); (z.plants || []).forEach(p => (p.entries || []).forEach(e => collectPids(e.photos))); if (z.survey && Array.isArray(z.survey.sections)) { z.survey.sections.forEach(sec => { collectPids(sec.photos); (sec.elements || []).forEach(el => collectPids(el.photos)); }); } });
+        (s.inventory || []).forEach(z => { collectPids(z.photos); (z.plants || []).forEach(p => (p.entries || []).forEach(e => collectPids(e.photos))); if (z.survey) { (z.survey.sections || []).forEach(sec => { collectPids(sec.photos); (sec.elements || []).forEach(el => collectPids(el.photos)); }); if (z.survey.sketch && Array.isArray(z.survey.sketch.pins)) z.survey.sketch.pins.forEach(pn => collectPids(pn.photos)); } });
         Object.values(s.logs || {}).forEach(dl => {
             (dl.tasks || []).forEach(t => collectPids(t.photos));
             (dl.meters || []).forEach(m => collectPids(m.photos));
@@ -19577,7 +19232,7 @@ function buildBackupExportPayload(scope = 'light') {
     cloneState.exportScope = includePhotos ? 'full_with_photos' : 'full_light';
     Object.values(cloneState.sites || {}).forEach(s => {
         (s.issues || []).forEach(iss => iss.photos = resArr(iss.photos));
-        (s.inventory || []).forEach(z => { z.photos = resArr(z.photos); (z.plants || []).forEach(p => (p.entries || []).forEach(e => e.photos = resArr(e.photos))); if (z.survey && Array.isArray(z.survey.sections)) { z.survey.sections.forEach(sec => { sec.photos = resArr(sec.photos); (sec.elements || []).forEach(el => el.photos = resArr(el.photos)); }); } });
+        (s.inventory || []).forEach(z => { z.photos = resArr(z.photos); (z.plants || []).forEach(p => (p.entries || []).forEach(e => e.photos = resArr(e.photos))); if (z.survey) { (z.survey.sections || []).forEach(sec => { sec.photos = resArr(sec.photos); (sec.elements || []).forEach(el => el.photos = resArr(el.photos)); }); if (z.survey.sketch && Array.isArray(z.survey.sketch.pins)) z.survey.sketch.pins.forEach(pn => pn.photos = resArr(pn.photos)); } });
         Object.values(s.logs || {}).forEach(dl => {
             (dl.tasks || []).forEach(t => t.photos = resArr(t.photos));
             (dl.meters || []).forEach(m => m.photos = resArr(m.photos));
@@ -21708,7 +21363,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             navigator.serviceWorker.register('./sw.js').then(reg => {
                 reg.update().catch(() => {});
                 const pill = document.getElementById('savePill');
-                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V20.3 أوفلاين';
+                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V20.4 أوفلاين';
             }).catch(() => {});
         }
     } catch (e) {}
@@ -21725,7 +21380,7 @@ function openHeaderMoreMenuModal() {
     const mode = (state.company && state.company.themeMode) || 'light';
     const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
     openModal(`
-        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V20.3)</h3>
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V20.4)</h3>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
