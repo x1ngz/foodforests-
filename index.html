@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V20.0</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V20.1</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -268,16 +268,68 @@
         .gauge-box.low { background: #fef2f2; border-color: #ef4444; }
         .irrigated-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 9px; padding: 9px; margin-bottom: 8px; }
 
-        /* Inventory */
+        /* Inventory (V20.1 Upgraded Ergonomic UI) */
         .inv-filter-bar { display: flex; gap: 4px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 4px; }
-        .alpha-bar { position: fixed; left: 2px; top: 55%; transform: translateY(-50%); z-index: 950; background: rgba(255,255,255,0.94); border: 1px solid var(--border); border-radius: 12px; padding: 3px 1px; display: flex; flex-direction: column; align-items: center; touch-action: none; user-select: none; max-height: 68vh; overflow: hidden; }
-        .alpha-ch { width: 20px; height: 15px; font-size: 10px; font-weight: bold; color: #94a3b8; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-        .alpha-ch.has { color: #1d4ed8; }
-        .plant-box { background: white; border: 1px solid var(--border); border-radius: 11px; padding: 12px; margin-bottom: 12px; }
-        .cond-box { border-radius: 9px; padding: 8px; color: #000; display: flex; flex-direction: column; justify-content: space-between; }
-        .cnt-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.68); border-radius: 7px; padding: 3px; margin-top: 5px; }
-        .cnt-btn { width: 36px; height: 36px; border: none; border-radius: 6px; background: white; font-size: 20px; font-weight: bold; cursor: pointer; }
-        .quick-entry-bar { grid-column: 1 / -1; background: #f8fafc; border: 2px dashed var(--blue); border-radius: 9px; padding: 8px; margin-top: 4px; }
+        .inv-sticky-bar {
+            position: sticky; top: var(--header-h, 84px); z-index: 90;
+            background: rgba(240, 244, 248, 0.96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--border); border-radius: 11px; padding: 7px 8px; margin-bottom: 10px;
+            box-shadow: 0 3px 10px rgba(15,23,42,0.08);
+        }
+        .inv-sticky-row { display: flex; align-items: center; gap: 5px; }
+        .inv-sticky-row + .inv-sticky-row { margin-top: 6px; }
+        .inv-zone-select {
+            flex: 1; min-width: 0; padding: 5px 8px; border-radius: 8px;
+            border: 1.5px solid #93c5fd; background: white; color: var(--text);
+            font-weight: bold; font-size: 13px;
+        }
+        .alpha-bar {
+            position: fixed; left: 3px; top: 56%; transform: translateY(-50%); z-index: 950;
+            background: rgba(255,255,255,0.94); border: 1px solid var(--border); border-radius: 14px;
+            padding: 5px 2px; display: flex; flex-direction: column; align-items: center; gap: 1px;
+            touch-action: none; user-select: none; -webkit-user-select: none;
+            max-height: 64vh; overflow: hidden; box-shadow: 0 3px 10px rgba(15,23,42,0.12);
+        }
+        .alpha-ch {
+            width: 24px; min-height: 20px; font-size: 11px; font-weight: 800; color: #1d4ed8;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            border-radius: 8px; transition: background 0.1s, transform 0.1s;
+        }
+        .alpha-ch.scrub-active { background: var(--blue); color: #ffffff !important; transform: scale(1.18); }
+        .alpha-bubble {
+            position: fixed; left: 50%; top: 44%; transform: translate(-50%, -50%) scale(0.85);
+            width: 68px; height: 68px; border-radius: 50%; background: rgba(15, 23, 42, 0.9);
+            color: #ffffff; font-size: 30px; font-weight: 900; display: flex; align-items: center;
+            justify-content: center; z-index: 1800; pointer-events: none; opacity: 0;
+            transition: opacity 0.14s ease, transform 0.14s ease;
+            box-shadow: 0 8px 24px rgba(15,23,42,0.35); border: 2px solid #38bdf8;
+        }
+        .alpha-bubble.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        body.alpha-pad { padding-left: 34px; }
+        body.alpha-pad .scroll-top-fab { left: 36px; }
+        .plant-box { background: white; border: 1px solid var(--border); border-radius: 11px; padding: 10px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(15,23,42,0.04); }
+        .plant-box.is-stop-marked { border-color: #f87171; border-right: 4px solid var(--red); }
+        .plant-box.is-compact { padding: 8px 10px; cursor: pointer; }
+        .plant-head-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 6px; }
+        .plant-name-label { font-weight: 800; font-size: 14.5px; color: var(--text); flex: 1; min-width: 0; word-break: break-word; line-height: 1.3; }
+        .inv-cond-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .cond-box {
+            border-radius: 9px; padding: 6px 4px 5px 4px; background: #f8fafc; color: var(--text);
+            border: 1.5px solid #e2e8f0; border-top: 4px solid var(--c-accent, #81c784);
+            display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+            transition: box-shadow 0.15s, border-color 0.15s;
+        }
+        .cond-box.is-active-cond { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(2,132,199,0.22); background: #eff6ff; }
+        .cond-title { font-size: 11px; font-weight: 800; text-align: center; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cnt-row { display: flex; justify-content: space-between; align-items: center; background: white; border: 1px solid #e2e8f0; border-radius: 7px; padding: 2px; gap: 2px; }
+        .cnt-btn { width: 28px; height: 28px; border: none; border-radius: 6px; background: #f1f5f9; color: var(--text); font-size: 17px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
+        .cnt-btn.plus-btn { background: #dcfce7; color: #166534; }
+        .cnt-btn:active { transform: scale(0.92); }
+        .cnt-val { font-size: 15px; font-weight: 800; min-width: 18px; text-align: center; }
+        .quick-entry-bar { background: #eff6ff; border: 1.5px solid #60a5fa; border-radius: 9px; padding: 8px; margin-top: 8px; }
+        .inv-mini-badges { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+        .inv-mini-badge { font-size: 10px; font-weight: bold; padding: 1px 6px; border-radius: 99px; color: #0f172a; border: 1px solid rgba(0,0,0,0.1); }
+        .stop-btn-active { background: #fee2e2 !important; color: #dc2626 !important; border-color: #fca5a5 !important; }
 
         /* Floating Scroll-to-Top Button */
         .scroll-top-fab {
@@ -371,10 +423,16 @@
         body.dark-mode .att-pill.st-half { background: #0c4a6e; color: #7dd3fc; border-color: #0284c7; }
         body.dark-mode .att-pill.st-ot { background: #3b0764; color: #d8b4fe; border-color: #7c3aed; }
         body.dark-mode .att-pill.st-absent { background: #450a0a; color: #fca5a5; border-color: #dc2626; }
+        body.dark-mode .inv-sticky-bar { background: rgba(17,24,39,0.95); border-color: #334155; }
+        body.dark-mode .inv-zone-select { background: #0f172a; color: #f1f5f9; border-color: #38bdf8; }
         body.dark-mode .alpha-bar { background: rgba(17,24,39,0.95); border-color: #334155; }
-        body.dark-mode .alpha-ch.has { color: #38bdf8; }
-        body.dark-mode .cnt-row { background: rgba(15,23,42,0.72); }
+        body.dark-mode .alpha-ch { color: #38bdf8; }
+        body.dark-mode .cond-box { background: #172033; border-color: #2d3c56; color: #f1f5f9; }
+        body.dark-mode .cond-box.is-active-cond { background: #0c2238; border-color: #38bdf8; }
+        body.dark-mode .cnt-row { background: #0f172a; border-color: #334155; }
         body.dark-mode .cnt-btn { background: #1e293b; color: #f1f5f9; }
+        body.dark-mode .cnt-btn.plus-btn { background: #064e3b; color: #86efac; }
+        body.dark-mode .quick-entry-bar { background: #0c2238 !important; border-color: #0284c7 !important; }
         body.dark-mode [style*="background:white"], body.dark-mode [style*="background:#fff"],
         body.dark-mode [style*="background:#f8fafc"], body.dark-mode [style*="background:#f1f5f9"] {
             background: #172033 !important; color: #e2e8f0 !important; border-color: #334155 !important;
@@ -446,7 +504,7 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
                 <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
-                <span id="savePill" class="save-pill" style="display:none;">✓ V20.0</span>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V20.1</span>
             </div>
         </div>
         <div class="header-row2">
@@ -708,12 +766,13 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                 <span class="chip active" id="f_all" onclick="setInvFilter('all')">الكل</span>
                 <span class="chip" id="f_warn" onclick="setInvFilter('warn')">⚠️ متضرر</span>
                 <span class="chip" id="f_today" onclick="setInvFilter('today')">📅 اليوم</span>
-                <span class="chip" id="invStopMarkerChip" onclick="setStopMarker()" style="background:#fef2f2;color:var(--red);border-color:#fca5a5;">🎀 علامة توقف</span>
+                <span class="chip" id="invStopMarkerChip" onclick="handleStopMarkerChipClick()" style="background:#fef2f2;color:var(--red);border-color:#fca5a5;">🎀 علامة توقف</span>
                 <span class="chip" style="margin-right:auto;background:var(--primary);color:white;border:none;" onclick="exportInventoryStandaloneExcel()">📥 إكسيل الجرد</span>
             </div>
 
             <div id="invContainer"></div>
             <div id="alphaScroller"></div>
+            <div id="alphaBubble" class="alpha-bubble"></div>
         </div>
 
         <!-- TAB 5: Issues, IR/SDL, OAR & Export -->
@@ -915,6 +974,14 @@ let redoStack = [];
 let _lastInvTap = { key: '', ts: 0 };
 let tempModalPhotos = [];
 let invFilterState = 'all';
+let invSearchQuery = '';
+let invCompactMode = false;
+let _expandedInvPlants = new Set();
+let _navTabStack = [];
+let _lastBackPressTs = 0;
+let _navGuardInstalled = false;
+let _alphaScrubActive = false;
+let _alphaBubbleTimer = null;
 let lastUsedHeight = null;
 let radarExpanded = false;
 let latestPayrollWaText = '';
@@ -4659,14 +4726,14 @@ function saveState(immediate = false) {
     try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (lsErr) { if (!db) showToast(uiTr('⚠️ مساحة المتصفح ممتلئة — احفظ نسخة احتياطية ونظّف الصور القديمة!', '⚠️ Storage full — export backup & purge old photos!')); }
     const flushIdb = () => {
         if (!db) {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.0'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.1'; }
             return;
         }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(state, 'root');
-            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.0'; } };
+            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.1'; } };
         } catch {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.0'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.1'; }
         }
     };
     clearTimeout(saveTimer);
@@ -8596,7 +8663,14 @@ function renderAll() {
     setTimeout(triggerAllAutoGrows, 20);
 }
 
-function switchTab(tabId) {
+function switchTab(tabId, fromBack = false) {
+    const prevTab = state.activeTab;
+    if (!fromBack && prevTab && prevTab !== tabId) {
+        if (_navTabStack[_navTabStack.length - 1] !== prevTab) {
+            _navTabStack.push(prevTab);
+            if (_navTabStack.length > 15) _navTabStack.shift();
+        }
+    }
     state.activeTab = tabId;
     if (tabId === 'tools') syncIrrigatedZonesFromTasks(false);
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
@@ -8605,6 +8679,7 @@ function switchTab(tabId) {
     document.body.classList.toggle('alpha-pad', tabId === 'inv' && activeInvZoneId !== null);
     if (tabId === 'tools') renderReadingsAndTools(getDayLog());
     if (tabId === 'tasks') { renderTasks(getDayLog()); checkTaskTimers(); }
+    if (tabId === 'inv') { syncHeaderHeightVar(); renderInventory(getSite()); }
     updateStickyMiniTimerBar(getDayLog());
     setTimeout(triggerAllAutoGrows, 20);
 }
@@ -12372,14 +12447,204 @@ function setInvFilter(val) {
     renderInventory(getSite());
 }
 
+function syncHeaderHeightVar() {
+    const hdr = document.querySelector('.app-header');
+    if (hdr) {
+        document.documentElement.style.setProperty('--header-h', (hdr.offsetHeight + 4) + 'px');
+    }
+}
+
+function normalizeArabicAlpha(name) {
+    const s = String(name || '').trim();
+    if (!s) return '#';
+    const ch = s.charAt(0);
+    if ('أإآاٱ'.includes(ch)) return 'أ';
+    if ('هة'.includes(ch)) return 'هـ';
+    if (ch === 'ى') return 'ي';
+    if (/[a-zA-Z]/.test(ch)) return ch.toUpperCase();
+    if (/[\u0600-\u06FF]/.test(ch)) return ch;
+    return '#';
+}
+
+function parseLocalizedDecimal(rawVal) {
+    const str = String(rawVal == null ? '' : rawVal)
+        .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+        .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0))
+        .replace(/[٫,،]/g, '.')
+        .replace(/[^0-9.]/g, '');
+    return str;
+}
+
+function showAlphaBubble(ch) {
+    const b = document.getElementById('alphaBubble');
+    if (!b) return;
+    b.textContent = ch;
+    b.classList.add('show');
+    clearTimeout(_alphaBubbleTimer);
+    if (!_alphaScrubActive) {
+        _alphaBubbleTimer = setTimeout(() => b.classList.remove('show'), 480);
+    }
+}
+
+function hideAlphaBubble() {
+    const b = document.getElementById('alphaBubble');
+    clearTimeout(_alphaBubbleTimer);
+    _alphaBubbleTimer = setTimeout(() => { if (b) b.classList.remove('show'); }, 220);
+}
+
+function buildInvPlantCardsHtml(site, zone) {
+    const unit = state.company.heightUnit || 'م';
+    const chips = unit === 'م' ? [0.5, 1, 1.5, 2] : [50, 100, 150, 200];
+    const q = (invSearchQuery || '').trim().toLowerCase();
+
+    let filteredPlants = zone.plants || [];
+    if (invFilterState === 'warn') {
+        filteredPlants = filteredPlants.filter(p => Object.keys(p.counts || {}).some(k => k !== 'c1' && p.counts[k] > 0));
+    } else if (invFilterState === 'today') {
+        filteredPlants = filteredPlants.filter(p => (p.entries || []).some(e => e.date === state.activeDate));
+    }
+    if (q) {
+        filteredPlants = filteredPlants.filter(p =>
+            (p.name || '').toLowerCase().includes(q) ||
+            (p.note || '').toLowerCase().includes(q)
+        );
+    }
+
+    // Build scrubber with ONLY existing letters in the current visible list
+    const alphaBox = document.getElementById('alphaScroller');
+    const seenLetters = [];
+    const seenSet = new Set();
+    filteredPlants.forEach(p => {
+        const ch = normalizeArabicAlpha(p.name);
+        if (!seenSet.has(ch)) {
+            seenSet.add(ch);
+            seenLetters.push(ch);
+        }
+    });
+    if (alphaBox) {
+        if (seenLetters.length > 1) {
+            alphaBox.innerHTML = `<div class="alpha-bar" id="alphaBarEl">${seenLetters.map(l => `<div class="alpha-ch" data-ch="${esc(l)}">${esc(l)}</div>`).join('')}</div>`;
+            bindAlphaScrubberEvents();
+        } else {
+            alphaBox.innerHTML = '';
+        }
+    }
+    document.body.classList.toggle('alpha-pad', state.activeTab === 'inv' && activeInvZoneId !== null && seenLetters.length > 1);
+
+    if (filteredPlants.length === 0) {
+        return `<div style="text-align:center;color:var(--muted);padding:24px 12px;background:var(--card);border:1px solid var(--border);border-radius:11px;margin-bottom:10px;">لا توجد نباتات تطابق الفلتر أو البحث الحالي</div>`;
+    }
+
+    return filteredPlants.map(p => {
+        const pIdx = zone.plants.findIndex(x => x.id === p.id);
+        const total = Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0);
+        const hArr = (p.entries || []).map(e => parseFloat(e.height)).filter(n => !isNaN(n) && n > 0);
+        const avgH = hArr.length ? (hArr.reduce((a, b) => a + b, 0) / hArr.length).toFixed(2) : null;
+        const todayPhotoCnt = (p.entries || []).filter(e => e.date === state.activeDate).reduce((s, e) => s + ensurePhotosArr(e).length, 0);
+        const isStopMarked = Boolean(
+            (site.stopMarkerRef && site.stopMarkerRef.zoneId === zone.id && site.stopMarkerRef.plantId === p.id) ||
+            (site.stopMarker && site.stopMarker === `${zone.name} — ${p.name}`)
+        );
+        const isPromptHere = Boolean(activeEntryPrompt && activeEntryPrompt.plantId === p.id);
+        const isExpanded = !invCompactMode || _expandedInvPlants.has(p.id) || isPromptHere;
+
+        if (!isExpanded) {
+            const nonZeroBadges = HEALTH_CONDITIONS
+                .filter(c => (p.counts && p.counts[c.id] > 0))
+                .map(c => `<span class="inv-mini-badge" style="background:${c.color};">${c.name}: ${p.counts[c.id]}</span>`)
+                .join('');
+            return `
+            <div class="plant-box is-compact ${isStopMarked ? 'is-stop-marked' : ''}" id="pbox_${p.id}" data-alpha="${esc(normalizeArabicAlpha(p.name))}" onclick="toggleInvPlantExpand('${p.id}')">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-weight:800;font-size:14px;color:var(--text);">${isStopMarked ? '🎀 ' : ''}${esc(p.name)}</div>
+                        ${nonZeroBadges ? `<div class="inv-mini-badges">${nonZeroBadges}</div>` : `<div style="font-size:11px;color:var(--muted);">لم يُجرد بعد</div>`}
+                    </div>
+                    <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                        <span class="badge" style="background:#dcfce7;color:#166534;font-size:12px;">${total}</span>
+                        <span style="color:var(--muted);font-size:13px;">▾</span>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        const activeEnt = isPromptHere ? (p.entries || []).find(x => x.id === activeEntryPrompt.entryId) : null;
+        const activeCondObj = isPromptHere ? HEALTH_CONDITIONS.find(c => c.id === activeEntryPrompt.condId) : null;
+        const activeHeightStr = (activeEnt && activeEnt.height !== null && activeEnt.height !== undefined) ? String(activeEnt.height) : '';
+
+        return `
+        <div class="plant-box ${isStopMarked ? 'is-stop-marked' : ''}" id="pbox_${p.id}" data-alpha="${esc(normalizeArabicAlpha(p.name))}">
+            <div class="plant-head-row">
+                <div class="plant-name-label" ${invCompactMode ? `style="cursor:pointer;" onclick="toggleInvPlantExpand('${p.id}')"` : ''}>
+                    ${invCompactMode ? '▴ ' : ''}${isStopMarked ? '🎀 ' : ''}${esc(p.name)}
+                </div>
+                <div style="display:flex;gap:3px;flex-shrink:0;">
+                    <button class="btn btn-outline btn-sm" style="padding:4px 6px;" title="تعديل اسم النبات" onclick="openRenamePlantModal(${pIdx})">✏️</button>
+                    <button class="btn btn-outline btn-sm ${isStopMarked ? 'stop-btn-active' : ''}" style="padding:4px 6px;" title="تثبيت علامة التوقف هنا" onclick="setPlantStopMarker(${pIdx})">🎀</button>
+                    <button class="btn btn-outline btn-sm" style="padding:4px 7px;color:var(--purple);border-color:#c4b5fd;" title="إضافة كمية دفعة واحدة" onclick="openBulkPlantQtyModal(${pIdx})">⚡+كمية</button>
+                    <button class="btn btn-outline btn-sm" style="padding:4px 7px;" title="سجل القيود والتعديل" onclick="openPlantSeqLogModal(${pIdx})">📜${(p.entries || []).length}</button>
+                    <button class="btn btn-outline btn-sm" style="padding:4px 6px;color:var(--red);" title="حذف الصنف" onclick="deleteInvPlant(${pIdx})">✕</button>
+                </div>
+            </div>
+            <div id="plantMeta_${p.id}" style="font-size:11.5px;color:var(--blue);font-weight:bold;margin-bottom:7px;">
+                الإجمالي: ${total}${avgH ? ` | 📏 متوسط الطول: ${avgH} ${unit}` : ''} | 📸 صور اليوم: ${todayPhotoCnt}
+            </div>
+            <div class="inv-cond-grid">
+                ${HEALTH_CONDITIONS.map(c => {
+                    const isAct = isPromptHere && activeEntryPrompt.condId === c.id;
+                    return `
+                    <div class="cond-box ${isAct ? 'is-active-cond' : ''}" style="--c-accent:${c.color};">
+                        <div class="cond-title">${c.name}</div>
+                        <div class="cnt-row">
+                            <button class="cnt-btn" onclick="changePlantCount(${pIdx},'${c.id}',-1)">−</button>
+                            <span class="cnt-val">${p.counts[c.id] || 0}</span>
+                            <button class="cnt-btn plus-btn" onclick="changePlantCount(${pIdx},'${c.id}',1)">+</button>
+                        </div>
+                    </div>`;
+                }).join('')}
+            </div>
+            ${isPromptHere ? `
+            <div class="quick-entry-bar">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:4px;flex-wrap:wrap;">
+                    <b style="font-size:12px;color:var(--blue);">📏 #${activeEntryPrompt.seq} (${activeCondObj ? activeCondObj.name : ''}) — الطول (${unit}):</b>
+                    <div style="display:flex;gap:4px;">
+                        <button class="btn btn-blue btn-sm" onclick="openPhotoSourceChoice('plant', {pIdx:${pIdx}, entryId:'${activeEntryPrompt.entryId}'})">📸 +صورة</button>
+                        <button class="btn btn-green btn-sm" onclick="closeQuickEntryBar()">✓ تم</button>
+                    </div>
+                </div>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+                    <input id="quickHeightInp_${activeEntryPrompt.entryId}" type="text" inputmode="decimal" autocomplete="off" class="inp" style="width:86px;margin:0;padding:5px 7px;text-align:center;font-weight:bold;direction:ltr;" value="${esc(activeHeightStr)}" placeholder="اكتب (${unit})" oninput="setPlantEntryHeight(${pIdx},'${activeEntryPrompt.entryId}',this.value,false)">
+                    ${lastUsedHeight ? `<button class="chip" style="color:var(--purple);border-color:var(--purple);" onclick="setPlantEntryHeight(${pIdx},'${activeEntryPrompt.entryId}',${lastUsedHeight},true)">تكرار ${lastUsedHeight}</button>` : ''}
+                    ${chips.map(v => `<button class="chip" onclick="setPlantEntryHeight(${pIdx},'${activeEntryPrompt.entryId}',${v},true)">${v}</button>`).join('')}
+                </div>
+                <input class="inp" style="margin-top:6px;margin-bottom:0;font-size:11.5px;padding:5px 8px;" value="${esc((activeEnt && activeEnt.note) || '')}" placeholder="ملاحظة خاصة لهذا القيد #${activeEntryPrompt.seq} (اختياري)..." onchange="setPlantEntryNote(${pIdx},'${activeEntryPrompt.entryId}',this.value)">
+            </div>` : ''}
+            <input class="inp" style="margin-top:7px;margin-bottom:0;font-size:12px;padding:6px 8px;" value="${esc(p.note || '')}" placeholder="ملاحظة عامة للصنف..." onchange="updateInvPlantNote(${pIdx}, this.value)">
+        </div>`;
+    }).join('');
+}
+
+function renderInventoryPlantsOnly() {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    const listHost = document.getElementById('invPlantsListHost');
+    if (!zone || !listHost) {
+        renderInventory(site);
+        return;
+    }
+    listHost.innerHTML = buildInvPlantCardsHtml(site, zone);
+}
+
 function renderInventory(site) {
+    syncHeaderHeightVar();
     const smChip = document.getElementById('invStopMarkerChip');
     if (smChip) smChip.textContent = site.stopMarker ? `🎀 توقف: ${site.stopMarker}` : '🎀 علامة توقف';
     const invBox = document.getElementById('invContainer');
     const alphaBox = document.getElementById('alphaScroller');
 
     if (!activeInvZoneId) {
-        alphaBox.innerHTML = '';
+        if (alphaBox) alphaBox.innerHTML = '';
+        document.body.classList.remove('alpha-pad');
         invBox.innerHTML = `
             <div class="card">
                 <div class="card-head">
@@ -12391,10 +12656,11 @@ function renderInventory(site) {
                 </div>
                 ${site.inventory.length === 0 ? `<div style="text-align:center;color:var(--muted);padding:20px;">اضغط + منطقة لبدء جرد النباتات</div>` :
                 site.inventory.map(z => {
-                    const tot = z.plants.reduce((s, p) => s + Object.values(p.counts).reduce((a, b) => a + (b || 0), 0), 0);
+                    const tot = z.plants.reduce((s, p) => s + Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0), 0);
+                    const hasStop = site.stopMarkerRef && site.stopMarkerRef.zoneId === z.id;
                     return `
-                    <div class="card" style="display:flex;justify-content:space-between;align-items:center;border-right:5px solid var(--blue);cursor:pointer;" onclick="enterInvZone('${z.id}')">
-                        <div><b style="font-size:16px;">📍 ${esc(z.name)}</b><div style="font-size:12px;color:var(--muted);">الأصناف: ${z.plants.length} | الإجمالي: ${tot}</div></div>
+                    <div class="card" style="display:flex;justify-content:space-between;align-items:center;border-right:5px solid ${hasStop ? 'var(--red)' : 'var(--blue)'};cursor:pointer;" onclick="enterInvZone('${z.id}')">
+                        <div><b style="font-size:16px;">${hasStop ? '🎀 ' : '📍 '}${esc(z.name)}</b><div style="font-size:12px;color:var(--muted);">الأصناف: ${z.plants.length} | الإجمالي: ${tot}</div></div>
                         <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="event.stopPropagation();deleteInvZone('${z.id}')">حذف</button>
                     </div>`;
                 }).join('')}
@@ -12405,79 +12671,130 @@ function renderInventory(site) {
     const zone = site.inventory.find(z => z.id === activeInvZoneId);
     if (!zone) { activeInvZoneId = null; renderInventory(site); return; }
 
-    const unit = state.company.heightUnit || 'م';
-    const chips = unit === 'م' ? [0.5, 1, 1.5, 2] : [50, 100, 150, 200];
-    const letters = ['أ','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','هـ','و','ي'];
-    alphaBox.innerHTML = `<div class="alpha-bar">${letters.map(l => `<div class="alpha-ch has" onclick="jumpAlpha('${l}')">${l}</div>`).join('')}</div>`;
-
-    let filteredPlants = zone.plants;
-    if (invFilterState === 'warn') {
-        filteredPlants = zone.plants.filter(p => Object.keys(p.counts).some(k => k !== 'c1' && p.counts[k] > 0));
-    } else if (invFilterState === 'today') {
-        filteredPlants = zone.plants.filter(p => (p.entries||[]).some(e => e.date === state.activeDate));
-    }
-
     invBox.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:4px;flex-wrap:wrap;">
-            <button class="btn btn-blue btn-sm" onclick="exitInvZone()">➡️ المناطق</button>
-            <b>📍 ${esc(zone.name)} (${zone.plants.length})</b>
-            <div style="display:flex;gap:4px;">
-                <button class="btn btn-outline btn-sm" onclick="copySpeciesFromZone()">📋 نسخ أصناف</button>
-                <button class="btn btn-outline btn-sm" onclick="sortZonePlants()">🔤</button>
+        <div class="inv-sticky-bar">
+            <div class="inv-sticky-row">
+                <button class="btn btn-blue btn-sm" style="white-space:nowrap;" onclick="exitInvZone()">← المناطق</button>
+                <select class="inv-zone-select" onchange="switchInvZoneDirect(this.value)" title="تبديل سريع بين المناطق">
+                    ${site.inventory.map(z => {
+                        const zTot = z.plants.reduce((s, p) => s + Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0), 0);
+                        return `<option value="${esc(z.id)}" ${z.id === zone.id ? 'selected' : ''}>📍 ${esc(z.name)} (${z.plants.length} صنف | ${zTot})</option>`;
+                    }).join('')}
+                </select>
+                <button class="btn ${invCompactMode ? 'btn-purple' : 'btn-outline'} btn-sm" style="white-space:nowrap;" onclick="toggleInvCompactMode()" title="طي أو توسيع البطاقات">${invCompactMode ? '📋 مفصل' : '📦 مدمج'}</button>
+                <button class="btn btn-green btn-sm" style="white-space:nowrap;" onclick="openAddInvPlantModal()">+ صنف</button>
+            </div>
+            <div class="inv-sticky-row">
+                <div class="inp-wrap" style="flex:1;margin:0;">
+                    <input id="invZoneSearchInp" class="inp" style="margin:0;padding:5px 8px 5px 28px;font-size:12px;" value="${esc(invSearchQuery)}" placeholder="🔍 بحث سريع داخل ${esc(zone.name)}..." oninput="onInvSearchInput(this.value)">
+                    <button id="invSearchClrBtn" class="clr-btn" style="display:${invSearchQuery ? 'flex' : 'none'};top:50%;transform:translateY(-50%);" onclick="clearInvSearch()">✕</button>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="copySpeciesFromZone()" title="نسخ أصناف من منطقة أخرى">📋</button>
+                <button class="btn btn-outline btn-sm" onclick="sortZonePlants()" title="ترتيب أبجدي">🔤</button>
             </div>
         </div>
-        ${filteredPlants.length === 0 ? `<div style="text-align:center;color:var(--muted);padding:20px;">لا توجد نباتات تطابق الفلتر الحالي</div>` : ''}
-        ${filteredPlants.map(p => {
-            const pIdx = zone.plants.findIndex(x => x.id === p.id);
-            const total = Object.values(p.counts).reduce((a, b) => a + (b || 0), 0);
-            const hArr = (p.entries || []).map(e => parseFloat(e.height)).filter(n => !isNaN(n) && n > 0);
-            const avgH = hArr.length ? (hArr.reduce((a, b) => a + b, 0) / hArr.length).toFixed(2) : null;
-            const todayPhotoCnt = (p.entries || []).filter(e => e.date === state.activeDate).reduce((s, e) => s + ensurePhotosArr(e).length, 0);
-            return `
-            <div class="plant-box" id="pbox_${p.id}">
-                <div style="display:flex;gap:4px;margin-bottom:8px;">
-                    <input list="globalPlantsList" class="inp" style="margin:0;font-weight:bold;font-size:15px;" value="${esc(p.name)}" onchange="renameInvPlant(${pIdx}, this.value)">
-                    <button class="btn btn-outline btn-sm" onclick="openPlantSeqLogModal(${pIdx})">📜 (${(p.entries || []).length})</button>
-                    <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="deleteInvPlant(${pIdx})">✕</button>
-                </div>
-                <div style="font-size:12px;color:var(--blue);font-weight:bold;margin-bottom:8px;">
-                    الإجمالي: ${total} ${avgH ? `| 📏 متوسط الطول: ${avgH} ${unit}` : ''} | 📸 صور اليوم: ${todayPhotoCnt}
-                </div>
-                <div class="grid-2">
-                    ${HEALTH_CONDITIONS.map(c => {
-                        const showBar = activeEntryPrompt && activeEntryPrompt.plantId === p.id && activeEntryPrompt.condId === c.id;
-                        return `
-                        <div class="cond-box" style="background:${c.color};">
-                            <div style="font-size:12px;font-weight:bold;text-align:center;">${c.name}</div>
-                            <div class="cnt-row">
-                                <button class="cnt-btn" onclick="changePlantCount(${pIdx},'${c.id}',-1)">-</button>
-                                <b style="font-size:18px;">${p.counts[c.id] || 0}</b>
-                                <button class="cnt-btn" onclick="changePlantCount(${pIdx},'${c.id}',1)">+</button>
-                            </div>
-                        </div>
-                        ${showBar ? `
-                        <div class="quick-entry-bar">
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                                <b style="font-size:12px;">📏 الطول (${unit}) وصور #${activeEntryPrompt.seq}:</b>
-                                <div style="display:flex;gap:4px;">
-                                    <button class="btn btn-blue btn-sm" onclick="openPhotoSourceChoice('plant', {pIdx:${pIdx}, entryId:'${activeEntryPrompt.entryId}'})">📸 +صورة</button>
-                                    <button class="btn btn-outline btn-sm" onclick="activeEntryPrompt=null;renderInventory(getSite())">✕</button>
-                                </div>
-                            </div>
-                            <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                                <input type="number" step="any" class="inp" style="width:75px;margin:0;padding:5px;text-align:center;" placeholder="${unit}" oninput="setPlantEntryHeight(${pIdx},'${activeEntryPrompt.entryId}',this.value)">
-                                ${lastUsedHeight ? `<button class="chip" style="color:var(--purple);border-color:var(--purple);" onclick="setPlantEntryHeight(${pIdx},'${activeEntryPrompt.entryId}',${lastUsedHeight})">تكرار ${lastUsedHeight}</button>` : ''}
-                                ${chips.map(v => `<button class="chip" onclick="setPlantEntryHeight(${pIdx},'${activeEntryPrompt.entryId}',${v})">${v}</button>`).join('')}
-                            </div>
-                            <input class="inp" style="margin-top:6px;margin-bottom:0;font-size:11.5px;padding:5px 8px;" value="${esc(((p.entries || []).find(x => x.id === activeEntryPrompt.entryId)?.note) || '')}" placeholder="ملاحظة خاصة لهذا القيد #${activeEntryPrompt.seq} (اختياري)..." onchange="setPlantEntryNote(${pIdx},'${activeEntryPrompt.entryId}',this.value)">
-                        </div>` : ''}`;
-                    }).join('')}
-                </div>
-                <input class="inp" style="margin-top:8px;margin-bottom:0;font-size:12px;padding:6px;" value="${esc(p.note || '')}" placeholder="ملاحظة ميدانية للنبات..." onchange="updateInvPlantNote(${pIdx}, this.value)">
-            </div>`;
-        }).join('')}
-        <button class="btn btn-blue btn-full" onclick="addInvPlant()">+ إضافة نوع نبات جديد</button>
+        <div id="invPlantsListHost">${buildInvPlantCardsHtml(site, zone)}</div>
+        <button class="btn btn-blue btn-full" style="margin-top:4px;" onclick="openAddInvPlantModal()">+ إضافة نوع نبات جديد</button>
     `;
+}
+
+function onInvSearchInput(val) {
+    invSearchQuery = val || '';
+    const clr = document.getElementById('invSearchClrBtn');
+    if (clr) clr.style.display = invSearchQuery ? 'flex' : 'none';
+    renderInventoryPlantsOnly();
+}
+
+function clearInvSearch() {
+    invSearchQuery = '';
+    const inp = document.getElementById('invZoneSearchInp');
+    if (inp) inp.value = '';
+    const clr = document.getElementById('invSearchClrBtn');
+    if (clr) clr.style.display = 'none';
+    renderInventoryPlantsOnly();
+}
+
+function switchInvZoneDirect(newZoneId) {
+    if (!newZoneId || newZoneId === activeInvZoneId) return;
+    activeInvZoneId = newZoneId;
+    activeEntryPrompt = null;
+    invSearchQuery = '';
+    _expandedInvPlants.clear();
+    renderInventory(getSite());
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleInvCompactMode() {
+    invCompactMode = !invCompactMode;
+    if (!invCompactMode) _expandedInvPlants.clear();
+    renderInventory(getSite());
+}
+
+function toggleInvPlantExpand(plantId) {
+    if (_expandedInvPlants.has(plantId)) _expandedInvPlants.delete(plantId);
+    else _expandedInvPlants.add(plantId);
+    renderInventoryPlantsOnly();
+}
+
+function closeQuickEntryBar() {
+    activeEntryPrompt = null;
+    renderInventoryPlantsOnly();
+}
+
+function bindAlphaScrubberEvents() {
+    const bar = document.getElementById('alphaBarEl');
+    if (!bar) return;
+    let lastJumpedCh = null;
+
+    const pickAtClientY = (clientY, instant) => {
+        const rect = bar.getBoundingClientRect();
+        const clampedY = Math.max(rect.top + 2, Math.min(rect.bottom - 2, clientY));
+        const el = document.elementFromPoint(rect.left + rect.width / 2, clampedY);
+        const item = el && el.closest ? el.closest('.alpha-ch') : null;
+        if (!item) return;
+        const ch = item.dataset.ch;
+        if (!ch || ch === lastJumpedCh) return;
+        lastJumpedCh = ch;
+        bar.querySelectorAll('.alpha-ch').forEach(x => x.classList.toggle('scrub-active', x === item));
+        jumpAlpha(ch, instant);
+    };
+
+    const endScrub = () => {
+        _alphaScrubActive = false;
+        lastJumpedCh = null;
+        bar.querySelectorAll('.alpha-ch').forEach(x => x.classList.remove('scrub-active'));
+        hideAlphaBubble();
+    };
+
+    bar.addEventListener('touchstart', ev => {
+        if (!ev.touches || !ev.touches.length) return;
+        ev.preventDefault();
+        _alphaScrubActive = true;
+        pickAtClientY(ev.touches[0].clientY, true);
+    }, { passive: false });
+
+    bar.addEventListener('touchmove', ev => {
+        if (!ev.touches || !ev.touches.length) return;
+        ev.preventDefault();
+        pickAtClientY(ev.touches[0].clientY, true);
+    }, { passive: false });
+
+    bar.addEventListener('touchend', endScrub);
+    bar.addEventListener('touchcancel', endScrub);
+
+    bar.addEventListener('mousedown', ev => {
+        ev.preventDefault();
+        _alphaScrubActive = true;
+        pickAtClientY(ev.clientY, true);
+        const onMove = mv => pickAtClientY(mv.clientY, true);
+        const onUp = () => {
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+            endScrub();
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+    });
 }
 
 function openInventoryMasterSummary() {
@@ -12489,7 +12806,7 @@ function openInventoryMasterSummary() {
     site.inventory.forEach(z => {
         let zSum = 0;
         const pDetails = z.plants.map(p => {
-            const pSum = Object.values(p.counts).reduce((a, b) => a + (b || 0), 0);
+            const pSum = Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0);
             zSum += pSum;
             grandTotal += pSum;
             HEALTH_CONDITIONS.forEach(c => { condTotals[c.id] += (p.counts[c.id] || 0); });
@@ -12498,22 +12815,16 @@ function openInventoryMasterSummary() {
         if (zSum > 0) zoneLines.push(`📍 ${z.name} (${zSum}): ${pDetails.join(' | ')}`);
     });
 
-    const summaryText = `🌿 ملخص جرد (${site.name.split('/')[0].trim()}) — ${state.activeDate}
-` +
-        `الإجمالي الكلي: ${grandTotal} شجرة/نبتة
-` +
+    const summaryText = `🌿 ملخص جرد (${site.name.split('/')[0].trim()}) — ${state.activeDate}\n` +
+        `الإجمالي الكلي: ${grandTotal} شجرة/نبتة\n` +
         HEALTH_CONDITIONS.map(c => `• ${c.name}: ${condTotals[c.id]}`).join('\n') +
-        (site.stopMarker ? `
-🎀 علامة التوقف: ${site.stopMarker}` : '') +
-        `
-
-تفصيل المناطق:
-` + zoneLines.join('\n');
+        (site.stopMarker ? `\n🎀 علامة التوقف: ${site.stopMarker}` : '') +
+        `\n\nتفصيل المناطق:\n` + zoneLines.join('\n');
 
     openModal(`
         <h3 class="card-title">📊 ملخص الجرد الشامل (${grandTotal})</h3>
         <div class="grid-3" style="margin-bottom:10px;">
-            ${HEALTH_CONDITIONS.map(c => `<div style="background:${c.color};padding:6px;border-radius:8px;text-align:center;font-size:11px;font-weight:bold;">${c.name}<br><span style="font-size:15px;">${condTotals[c.id]}</span></div>`).join('')}
+            ${HEALTH_CONDITIONS.map(c => `<div style="background:${c.color};padding:6px;border-radius:8px;text-align:center;font-size:11px;font-weight:bold;color:#0f172a;">${c.name}<br><span style="font-size:15px;">${condTotals[c.id]}</span></div>`).join('')}
         </div>
         <textarea id="invSumBox" class="inp" rows="7" readonly style="font-size:11.5px;">${esc(summaryText)}</textarea>
         <div class="grid-2">
@@ -12523,7 +12834,101 @@ function openInventoryMasterSummary() {
     `);
 }
 
-function setStopMarker() { const site = getSite(); const m = prompt('مكان علامة التوقف الميداني:', site.stopMarker || ''); if (m !== null) { site.stopMarker = m.trim(); saveState(); renderInventory(site); } }
+function setStopMarker() {
+    const site = getSite();
+    const m = prompt('مكان علامة التوقف الميداني:', site.stopMarker || '');
+    if (m !== null) {
+        site.stopMarker = m.trim();
+        if (!site.stopMarker) delete site.stopMarkerRef;
+        saveState();
+        renderInventory(site);
+    }
+}
+
+function setPlantStopMarker(pIdx) {
+    const site = getSite();
+    const z = (site.inventory || []).find(x => x.id === activeInvZoneId);
+    const p = z ? (z.plants || [])[pIdx] : null;
+    if (!p) return;
+    const isAlready = site.stopMarkerRef && site.stopMarkerRef.zoneId === z.id && site.stopMarkerRef.plantId === p.id;
+    if (isAlready) {
+        site.stopMarker = '';
+        delete site.stopMarkerRef;
+        showToast('🎀 تم إزالة علامة التوقف');
+    } else {
+        site.stopMarker = `${z.name} — ${p.name}`;
+        site.stopMarkerRef = { zoneId: z.id, plantId: p.id };
+        showToast(`🎀 تم تثبيت علامة التوقف عند: ${p.name}`);
+    }
+    saveState();
+    const smChip = document.getElementById('invStopMarkerChip');
+    if (smChip) smChip.textContent = site.stopMarker ? `🎀 توقف: ${site.stopMarker}` : '🎀 علامة توقف';
+    renderInventoryPlantsOnly();
+}
+
+function handleStopMarkerChipClick() {
+    const site = getSite();
+    const ref = site.stopMarkerRef;
+    const refZone = ref ? (site.inventory || []).find(z => z.id === ref.zoneId) : null;
+    const refPlant = refZone ? (refZone.plants || []).find(p => p.id === ref.plantId) : null;
+
+    if (!site.stopMarker && !refPlant) {
+        setStopMarker();
+        return;
+    }
+
+    openModal(`
+        <h3 class="card-title">🎀 علامة التوقف الميداني</h3>
+        <div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:9px;padding:10px;margin-bottom:10px;font-size:13px;font-weight:bold;color:#991b1b;text-align:center;">
+            ${esc(site.stopMarker || (refZone && refPlant ? `${refZone.name} — ${refPlant.name}` : ''))}
+        </div>
+        ${refZone && refPlant ? `<button class="btn btn-green btn-full" style="margin-bottom:7px;" onclick="closeModal();jumpToStopMarker()">🎯 الانتقال مباشرة إلى «${esc(refPlant.name)}» في ${esc(refZone.name)}</button>` : ''}
+        <div class="grid-2" style="margin-bottom:7px;">
+            <button class="btn btn-blue" onclick="closeModal();setStopMarker()">✏️ تعديل النص</button>
+            <button class="btn btn-red" onclick="clearStopMarkerNow()">🗑️ مسح العلامة</button>
+        </div>
+        <button class="btn btn-outline btn-full" style="margin-bottom:0;" onclick="closeModal()">إغلاق</button>
+    `);
+}
+
+function clearStopMarkerNow() {
+    const site = getSite();
+    site.stopMarker = '';
+    delete site.stopMarkerRef;
+    saveState();
+    closeModal();
+    renderInventory(site);
+    showToast('🗑️ تم مسح علامة التوقف');
+}
+
+function jumpToStopMarker() {
+    const site = getSite();
+    const ref = site.stopMarkerRef;
+    if (!ref) return;
+    const z = (site.inventory || []).find(x => x.id === ref.zoneId);
+    if (!z) { showToast('⚠️ المنطقة المحفوظة لم تعد موجودة'); return; }
+    activeInvZoneId = z.id;
+    invSearchQuery = '';
+    invFilterState = 'all';
+    document.querySelectorAll('.inv-filter-bar .chip').forEach(c => c.classList.remove('active'));
+    const fAll = document.getElementById('f_all');
+    if (fAll) fAll.classList.add('active');
+    _expandedInvPlants.add(ref.plantId);
+    renderInventory(site);
+    setTimeout(() => {
+        const el = document.getElementById('pbox_' + ref.plantId);
+        if (el) scrollPlantCardIntoView(el, false);
+    }, 60);
+}
+
+function scrollPlantCardIntoView(el, instant = false) {
+    if (!el) return;
+    const hdrH = document.querySelector('.app-header')?.offsetHeight || 84;
+    const stkH = document.querySelector('.inv-sticky-bar')?.offsetHeight || 82;
+    const targetY = el.getBoundingClientRect().top + window.scrollY - hdrH - stkH - 12;
+    window.scrollTo({ top: Math.max(0, targetY), behavior: instant ? 'auto' : 'smooth' });
+}
+
 function copySpeciesFromZone() {
     const site = getSite();
     const otherZones = site.inventory.filter(z => z.id !== activeInvZoneId && z.plants.length > 0);
@@ -12531,7 +12936,7 @@ function copySpeciesFromZone() {
     openModal(`
         <h3 class="card-title">📋 نسخ قائمة الأصناف من منطقة سابقة</h3>
         <select id="copySrcZone" class="inp">${otherZones.map(z => `<option value="${z.id}">${esc(z.name)} (${z.plants.length})</option>`).join('')}</select>
-        <div class="grid-2"><button class="btn btn-green" onclick="confirmCopySpecies()">نسخ</button><button class="btn btn-outline" onclick="closeModal()">إلغاء</button></div>
+        <div class="grid-2"><button class="btn btn-green" onclick="confirmCopySpecies()">نسخ</button><button class="btn btn-outline" onclick="closeModal()">إغلاق</button></div>
     `);
 }
 function confirmCopySpecies() {
@@ -12547,31 +12952,250 @@ function confirmCopySpecies() {
     }
     closeModal();
 }
+
+function openRenamePlantModal(pIdx) {
+    const z = (getSite().inventory || []).find(x => x.id === activeInvZoneId);
+    const p = z ? (z.plants || [])[pIdx] : null;
+    if (!p) return;
+    openModal(`
+        <h3 class="card-title">✏️ تعديل اسم النبات</h3>
+        <div class="inp-wrap">
+            <input id="renamePlantInp" list="globalPlantsList" class="inp" value="${esc(p.name)}" placeholder="اكتب اسم الصنف...">
+            <button class="clr-btn" onclick="quickClearField('renamePlantInp')">✕</button>
+        </div>
+        <div class="grid-2">
+            <button class="btn btn-green" onclick="confirmRenamePlant(${pIdx})">حفظ الاسم</button>
+            <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+        </div>
+    `);
+    setTimeout(() => { const el = document.getElementById('renamePlantInp'); if (el) { el.focus(); el.select(); } }, 50);
+}
+
+function confirmRenamePlant(pIdx) {
+    const inp = document.getElementById('renamePlantInp');
+    const val = (inp ? inp.value : '').trim();
+    if (!val) { showToast('⚠️ اكتب اسماً صحيحاً'); return; }
+    renameInvPlant(pIdx, val);
+    closeModal();
+    renderInventory(getSite());
+    showToast('✅ تم تحديث اسم النبات');
+}
+
+function openAddInvPlantModal() {
+    const site = getSite();
+    const z = (site.inventory || []).find(x => x.id === activeInvZoneId);
+    if (!z) return;
+    const existingNames = new Set((z.plants || []).map(p => (p.name || '').trim().toLowerCase()));
+    const allKnown = new Set(Object.keys(state.company.speciesDict || {}));
+    (site.inventory || []).forEach(zn => (zn.plants || []).forEach(pl => { if (pl.name) allKnown.add(pl.name.trim()); }));
+    const quickChips = Array.from(allKnown).filter(n => n && !existingNames.has(n.toLowerCase())).slice(0, 14);
+
+    openModal(`
+        <h3 class="card-title">🌱 إضافة صنف نبات جديد إلى ${esc(z.name)}</h3>
+        <div class="inp-wrap">
+            <input id="newPlantNameInp" list="globalPlantsList" class="inp" placeholder="اكتب أو اختر اسم النبات..." onkeydown="if(event.key==='Enter'){event.preventDefault();confirmAddInvPlant();}">
+            <button class="clr-btn" onclick="quickClearField('newPlantNameInp')">✕</button>
+        </div>
+        ${quickChips.length > 0 ? `
+        <div style="font-size:11px;color:var(--muted);margin-bottom:5px;font-weight:bold;">اقتراحات سريعة (غير مضافة بهذه المنطقة):</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;max-height:110px;overflow-y:auto;">
+            ${quickChips.map(n => `<button type="button" class="chip" data-name="${esc(n)}" onclick="pickQuickInvPlant(this.dataset.name)">+ ${esc(n)}</button>`).join('')}
+        </div>` : ''}
+        <div class="grid-2">
+            <button class="btn btn-green" onclick="confirmAddInvPlant()">+ إضافة والانتقال إليه</button>
+            <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+        </div>
+    `);
+    setTimeout(() => document.getElementById('newPlantNameInp')?.focus(), 50);
+}
+
+function pickQuickInvPlant(name) {
+    const inp = document.getElementById('newPlantNameInp');
+    if (inp) inp.value = name || '';
+    confirmAddInvPlant();
+}
+
+function confirmAddInvPlant() {
+    const site = getSite();
+    const z = (site.inventory || []).find(x => x.id === activeInvZoneId);
+    if (!z) return;
+    const inp = document.getElementById('newPlantNameInp');
+    const name = (inp ? inp.value : '').trim();
+    if (!name) { showToast('⚠️ اكتب اسم الصنف أولاً'); return; }
+    const dup = (z.plants || []).find(p => (p.name || '').trim().toLowerCase() === name.toLowerCase());
+    if (dup) {
+        closeModal();
+        invSearchQuery = '';
+        _expandedInvPlants.add(dup.id);
+        renderInventory(site);
+        setTimeout(() => scrollPlantCardIntoView(document.getElementById('pbox_' + dup.id), false), 60);
+        showToast('ℹ️ هذا الصنف موجود مسبقاً — تم الانتقال إليه');
+        return;
+    }
+    pushUndo('إضافة صنف نبات: ' + name);
+    const newPlant = { id: 'p_' + Date.now(), name, counts: { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0 }, entries: [], note: '' };
+    z.plants.push(newPlant);
+    invSearchQuery = '';
+    _expandedInvPlants.add(newPlant.id);
+    saveState();
+    closeModal();
+    renderAll();
+    setTimeout(() => scrollPlantCardIntoView(document.getElementById('pbox_' + newPlant.id), false), 80);
+    showToast(`🌱 تمت إضافة «${name}»`);
+}
+
+function openBulkPlantQtyModal(pIdx) {
+    const z = (getSite().inventory || []).find(x => x.id === activeInvZoneId);
+    const p = z ? (z.plants || [])[pIdx] : null;
+    if (!p) return;
+    const unit = state.company.heightUnit || 'م';
+    openModal(`
+        <h3 class="card-title">⚡ إضافة كمية سريعة: ${esc(p.name)}</h3>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">أضف عدداً من الأشجار/الشتلات دفعة واحدة بدون تكرار الضغط.</div>
+        <label style="font-size:12px;font-weight:bold;display:block;margin-bottom:4px;">الحالة الصحية:</label>
+        <select id="bulkCondSel" class="inp" style="margin-bottom:8px;">
+            ${HEALTH_CONDITIONS.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+        </select>
+        <label style="font-size:12px;font-weight:bold;display:block;margin-bottom:4px;">العدد المراد إضافته:</label>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+            <input id="bulkQtyInp" type="number" inputmode="numeric" min="1" max="500" class="inp" style="width:90px;margin:0;text-align:center;font-weight:bold;" value="5">
+            ${[5, 10, 20, 30, 50].map(n => `<button type="button" class="chip" onclick="document.getElementById('bulkQtyInp').value=${n}">+${n}</button>`).join('')}
+        </div>
+        <label style="font-size:12px;font-weight:bold;display:block;margin-bottom:4px;">الطول التقريبي لكل منها (${unit} — اختياري):</label>
+        <input id="bulkHeightInp" type="text" inputmode="decimal" class="inp" style="margin-bottom:8px;direction:ltr;text-align:right;" value="${lastUsedHeight ? esc(String(lastUsedHeight)) : ''}" placeholder="اتركه فارغاً إن لم يُقَس">
+        <label style="font-size:12px;font-weight:bold;display:block;margin-bottom:4px;">ملاحظة اختيارية للدفعة:</label>
+        <input id="bulkNoteInp" class="inp" style="margin-bottom:10px;" placeholder="مثلاً: صف كامل سليم...">
+        <div class="grid-2">
+            <button class="btn btn-green" onclick="confirmBulkPlantQty(${pIdx})">⚡ إضافة الدفعة</button>
+            <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+        </div>
+    `);
+}
+
+function confirmBulkPlantQty(pIdx) {
+    const site = getSite();
+    const z = (site.inventory || []).find(x => x.id === activeInvZoneId);
+    const p = z ? (z.plants || [])[pIdx] : null;
+    if (!p) return;
+    const cId = document.getElementById('bulkCondSel')?.value || 'c1';
+    const qty = parseInt(document.getElementById('bulkQtyInp')?.value, 10);
+    if (isNaN(qty) || qty < 1 || qty > 500) { showToast('⚠️ أدخل عدداً بين 1 و 500'); return; }
+    const rawH = parseLocalizedDecimal(document.getElementById('bulkHeightInp')?.value || '');
+    const hNum = parseFloat(rawH);
+    const finalH = (!isNaN(hNum) && hNum > 0) ? hNum : null;
+    if (finalH) lastUsedHeight = finalH;
+    const batchNote = (document.getElementById('bulkNoteInp')?.value || '').trim();
+    const cObj = HEALTH_CONDITIONS.find(c => c.id === cId);
+
+    pushUndo(`إضافة دفعة ${p.name} (+${qty})`);
+    const cur = p.counts[cId] || 0;
+    p.counts[cId] = cur + qty;
+    if (!Array.isArray(p.entries)) p.entries = [];
+    const baseTs = Date.now();
+    for (let k = 0; k < qty; k++) {
+        const ent = { id: `e_${baseTs}_${k}`, date: state.activeDate, condId: cId, height: finalH, photos: [] };
+        if (batchNote) ent.note = batchNote;
+        p.entries.push(ent);
+    }
+    recordActivity({
+        sec: 'inv', label: `دفعة جرد ${z.name} — ${p.name} (${cObj ? cObj.name : ''} ×${qty})`,
+        before: String(cur), after: String(cur + qty),
+        jump: { tab: 'inv', zoneId: z.id, plantId: p.id }
+    });
+    activeEntryPrompt = null;
+    _expandedInvPlants.add(p.id);
+    saveState();
+    closeModal();
+    renderInventory(site);
+    showToast(`⚡ تمت إضافة ${qty} (${cObj ? cObj.name : ''}) إلى ${p.name}`);
+}
+
 function openPlantSeqLogModal(pIdx) {
     const z = getSite().inventory.find(x => x.id === activeInvZoneId);
-    const p = z.plants[pIdx];
+    const p = z ? z.plants[pIdx] : null;
+    if (!p) return;
     const entries = p.entries || [];
+    const unit = state.company.heightUnit || 'م';
     openModal(`
-        <h3 class="card-title">📜 سجل الترتيب: ${esc(p.name)} (${entries.length})</h3>
-        <div style="max-height:320px;overflow-y:auto;">
+        <h3 class="card-title">📜 سجل القيود والتعديل: ${esc(p.name)} (${entries.length})</h3>
+        <div style="max-height:58vh;overflow-y:auto;">
             ${entries.length === 0 ? '<div style="text-align:center;color:var(--muted);padding:15px;">لا توجد قيود</div>' :
             entries.map((e, i) => {
-                const cObj = HEALTH_CONDITIONS.find(c => c.id === e.condId);
                 const ePhotos = ensurePhotosArr(e);
                 return `
                 <div class="meter-card" style="padding:8px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <div><b>#${i + 1} — ${cObj ? cObj.name : ''}</b><div style="font-size:11px;color:var(--muted);">${esc(e.date)} ${e.height ? `| ${e.height} ${state.company.heightUnit}` : ''}</div></div>
-                        <button class="btn btn-outline btn-sm" onclick="openPhotoSourceChoice('plant', {pIdx:${pIdx}, entryId:'${e.id}'})">📸 +صورة (${ePhotos.length})</button>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px;">
+                        <b style="font-size:12.5px;">#${i + 1} <span style="font-size:11px;color:var(--muted);font-weight:normal;">(${esc(e.date || '')})</span></b>
+                        <div style="display:flex;gap:4px;">
+                            <button class="btn btn-outline btn-sm" onclick="openPhotoSourceChoice('plant', {pIdx:${pIdx}, entryId:'${e.id}'})">📸 +صورة (${ePhotos.length})</button>
+                            <button class="btn btn-outline btn-sm" style="color:var(--red);" title="حذف هذا القيد" onclick="deleteSpecificPlantEntry(${pIdx}, '${e.id}')">🗑️</button>
+                        </div>
                     </div>
-                    <input class="inp" style="margin-top:6px;margin-bottom:0;font-size:11.5px;padding:5px 8px;" value="${esc(e.note || '')}" placeholder="ملاحظة القيد #${i + 1} (تظهر في الشيت التفصيلي)..." onchange="setPlantEntryNote(${pIdx},'${e.id}',this.value)">
+                    <div style="display:flex;gap:5px;margin-bottom:5px;">
+                        <select class="inp" style="flex:1;margin:0;padding:4px 6px;font-size:11.5px;" onchange="updatePlantEntryCond(${pIdx},'${e.id}',this.value)">
+                            ${HEALTH_CONDITIONS.map(c => `<option value="${c.id}" ${c.id === e.condId ? 'selected' : ''}>${c.name}</option>`).join('')}
+                        </select>
+                        <input type="text" inputmode="decimal" class="inp" style="width:92px;margin:0;padding:4px 6px;font-size:11.5px;text-align:center;direction:ltr;" value="${e.height != null ? esc(String(e.height)) : ''}" placeholder="طول (${unit})" onchange="updatePlantEntryHeightFromLog(${pIdx},'${e.id}',this.value)">
+                    </div>
+                    <input class="inp" style="margin:0;font-size:11.5px;padding:5px 8px;" value="${esc(e.note || '')}" placeholder="ملاحظة القيد #${i + 1} (تظهر في الشيت التفصيلي)..." onchange="setPlantEntryNote(${pIdx},'${e.id}',this.value)">
                     ${ePhotos.length > 0 ? `<div class="photo-strip">${ePhotos.map((u, pI) => `<div class="photo-item-wrap"><img src="${getPhotoUrl(u)}" class="photo-thumb" onclick="previewSinglePhoto('${u}')"><button class="photo-del-badge" onclick="removePhotoFromItem('plant', {pIdx:${pIdx}, entryId:'${e.id}'}, ${pI})">✕</button></div>`).join('')}</div>` : ''}
                 </div>`;
             }).join('')}
         </div>
-        <button class="btn btn-outline btn-full" style="margin-top:10px;" onclick="closeModal()">إغلاق</button>
+        <button class="btn btn-outline btn-full" style="margin-top:10px;margin-bottom:0;" onclick="closeModal()">إغلاق</button>
     `);
 }
+
+function updatePlantEntryCond(pIdx, entryId, newCondId) {
+    const site = getSite();
+    const z = (site.inventory || []).find(x => x.id === activeInvZoneId);
+    const p = z ? (z.plants || [])[pIdx] : null;
+    const ent = p ? (p.entries || []).find(e => e.id === entryId) : null;
+    if (!ent || ent.condId === newCondId) return;
+    pushUndo(`تغيير حالة قيد ${p.name}`);
+    const oldCondId = ent.condId;
+    if (oldCondId && (p.counts[oldCondId] || 0) > 0) p.counts[oldCondId]--;
+    p.counts[newCondId] = (p.counts[newCondId] || 0) + 1;
+    ent.condId = newCondId;
+    saveState();
+    renderInventoryPlantsOnly();
+    showToast('✅ تم تعديل حالة القيد');
+}
+
+function updatePlantEntryHeightFromLog(pIdx, entryId, rawVal) {
+    const site = getSite();
+    const z = (site.inventory || []).find(x => x.id === activeInvZoneId);
+    const p = z ? (z.plants || [])[pIdx] : null;
+    const ent = p ? (p.entries || []).find(e => e.id === entryId) : null;
+    if (!ent) return;
+    const cleaned = parseLocalizedDecimal(rawVal);
+    const num = parseFloat(cleaned);
+    ent.height = (!isNaN(num) && num > 0) ? num : null;
+    if (ent.height) lastUsedHeight = ent.height;
+    saveState();
+    renderInventoryPlantsOnly();
+}
+
+function deleteSpecificPlantEntry(pIdx, entryId) {
+    const site = getSite();
+    const z = (site.inventory || []).find(x => x.id === activeInvZoneId);
+    const p = z ? (z.plants || [])[pIdx] : null;
+    if (!p) return;
+    const eIdx = (p.entries || []).findIndex(e => e.id === entryId);
+    if (eIdx === -1) return;
+    if (!confirm(`حذف القيد #${eIdx + 1} من «${p.name}»؟`)) return;
+    pushUndo(`حذف قيد #${eIdx + 1} من ${p.name}`);
+    const removed = p.entries.splice(eIdx, 1)[0];
+    if (removed && removed.condId && (p.counts[removed.condId] || 0) > 0) {
+        p.counts[removed.condId]--;
+    }
+    if (activeEntryPrompt && activeEntryPrompt.entryId === entryId) activeEntryPrompt = null;
+    saveState();
+    renderInventoryPlantsOnly();
+    openPlantSeqLogModal(pIdx);
+    showToast('🗑️ تم حذف القيد وتحديث العدد');
+}
+
 function addInvZone() {
     openModal(`
         <h3 class="card-title">📍 إضافة منطقة للجرد</h3>
@@ -12584,18 +13208,24 @@ function confirmAddInvZone() {
     if (!name) return;
     pushUndo('إضافة منطقة جرد: ' + name);
     const z = { id: 'z_' + Date.now(), name, plants: [] };
-    getSite().inventory.push(z); activeInvZoneId = z.id;
+    getSite().inventory.push(z); activeInvZoneId = z.id; invSearchQuery = '';
     closeModal(); saveState(); renderAll();
 }
 function deleteInvZone(id) { if (confirm('حذف المنطقة؟')) { pushUndo('حذف منطقة جرد'); getSite().inventory = getSite().inventory.filter(z => z.id !== id); saveState(); renderInventory(getSite()); } }
-function enterInvZone(id) { activeInvZoneId = id; activeEntryPrompt = null; renderAll(); }
-function exitInvZone() { activeInvZoneId = null; activeEntryPrompt = null; renderAll(); }
-function sortZonePlants() { const z = getSite().inventory.find(x => x.id === activeInvZoneId); if (z) { z.plants.sort((a, b) => a.name.localeCompare(b.name, 'ar')); saveState(); renderInventory(getSite()); } }
-function jumpAlpha(ch) { const z = getSite().inventory.find(x => x.id === activeInvZoneId); if (!z) return; const t = z.plants.find(p => (p.name || '').trim().startsWith(ch)); if (t) document.getElementById('pbox_' + t.id)?.scrollIntoView({ behavior: 'smooth' }); }
-function addInvPlant() { const z = getSite().inventory.find(x => x.id === activeInvZoneId); if (!z) return; pushUndo('إضافة صنف نبات'); z.plants.push({ id: 'p_' + Date.now(), name: 'نبات ' + (z.plants.length + 1), counts: { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0 }, entries: [], note: '' }); saveState(); renderInventory(getSite()); }
-function renameInvPlant(pIdx, val) { const z = getSite().inventory.find(x => x.id === activeInvZoneId); if (z) { z.plants[pIdx].name = val; saveState(); } }
+function enterInvZone(id) { activeInvZoneId = id; activeEntryPrompt = null; invSearchQuery = ''; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+function exitInvZone() { activeInvZoneId = null; activeEntryPrompt = null; invSearchQuery = ''; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+function sortZonePlants() { const z = getSite().inventory.find(x => x.id === activeInvZoneId); if (z) { z.plants.sort((a, b) => a.name.localeCompare(b.name, 'ar')); saveState(); renderInventory(getSite()); showToast('🔤 تم الترتيب الأبجدي'); } }
+function jumpAlpha(ch, instant = false) {
+    showAlphaBubble(ch);
+    const targetCard = document.querySelector(`#invPlantsListHost .plant-box[data-alpha="${ch.replace(/"/g, '\\"')}"]`);
+    if (targetCard) {
+        scrollPlantCardIntoView(targetCard, instant);
+    }
+}
+function addInvPlant() { openAddInvPlantModal(); }
+function renameInvPlant(pIdx, val) { const z = getSite().inventory.find(x => x.id === activeInvZoneId); if (z && z.plants[pIdx]) { z.plants[pIdx].name = val; saveState(); } }
 function deleteInvPlant(pIdx) { const z = getSite().inventory.find(x => x.id === activeInvZoneId); if (z && confirm('حذف النبات؟')) { pushUndo('حذف صنف نبات'); z.plants.splice(pIdx, 1); saveState(); renderInventory(getSite()); } }
-function updateInvPlantNote(pIdx, val) { const z = getSite().inventory.find(x => x.id === activeInvZoneId); if (z) { z.plants[pIdx].note = val; saveState(); } }
+function updateInvPlantNote(pIdx, val) { const z = getSite().inventory.find(x => x.id === activeInvZoneId); if (z && z.plants[pIdx]) { z.plants[pIdx].note = val; saveState(); } }
 
 function changePlantCount(pIdx, cId, delta) {
     const site = getSite();
@@ -12628,6 +13258,7 @@ function changePlantCount(pIdx, cId, delta) {
         });
         if (isDoubleTap) showToast('⚡ تنبيه: ضغطتان سريعتان متتاليتان على نفس الصنف — تأكد من العدد!');
         activeEntryPrompt = { plantId: p.id, condId: cId, entryId, seq: p.entries.length };
+        _expandedInvPlants.add(p.id);
     } else {
         let removedEntry = null;
         for (let i = p.entries.length - 1; i >= 0; i--) {
@@ -12641,24 +13272,50 @@ function changePlantCount(pIdx, cId, delta) {
         });
         activeEntryPrompt = null;
     }
-    saveState(); renderInventory(site);
+    saveState(); renderInventoryPlantsOnly();
 }
-function setPlantEntryHeight(pIdx, entryId, val) {
+
+function setPlantEntryHeight(pIdx, entryId, val, fromChip = false) {
     const site = getSite();
-    const z = site.inventory.find(x => x.id === activeInvZoneId);
-    const p = z.plants[pIdx];
-    const ent = (p.entries || []).find(e => e.id === entryId);
-    const num = parseFloat(val);
-    if (ent) {
-        ent.height = (!isNaN(num) && num > 0) ? num : null;
-        if (ent.height) lastUsedHeight = ent.height;
+    const z = (site.inventory || []).find(x => x.id === activeInvZoneId);
+    const p = z ? (z.plants || [])[pIdx] : null;
+    const ent = p ? (p.entries || []).find(e => e.id === entryId) : null;
+    if (!ent) return;
+
+    const cleaned = parseLocalizedDecimal(val);
+    const inpEl = document.getElementById('quickHeightInp_' + entryId);
+    if (fromChip && inpEl) {
+        inpEl.value = cleaned;
     }
+
+    // Handle transient decimal typing like "0." or "1." without clearing or re-rendering
+    if (cleaned === '' || cleaned === '.') {
+        ent.height = null;
+    } else {
+        const num = parseFloat(cleaned);
+        if (!isNaN(num) && num > 0) {
+            ent.height = num;
+            if (!cleaned.endsWith('.')) lastUsedHeight = num;
+        }
+    }
+
     const latestInvH = (getDayLog().secHistory.inv || [])[0];
     if (latestInvH && latestInvH.ref && latestInvH.ref.entryId === entryId) {
         const cObj = HEALTH_CONDITIONS.find(c => c.id === ent.condId);
         latestInvH.summary = `${z.name} | ${p.name} — ${cObj ? cObj.name : ''} ${ent.height ? `(${ent.height} ${state.company.heightUnit})` : ''}`;
     }
-    saveState(); renderInventory(site);
+
+    // Update ONLY the plant's live meta summary line — never re-render while user is typing!
+    const metaEl = document.getElementById('plantMeta_' + p.id);
+    if (metaEl) {
+        const unit = state.company.heightUnit || 'م';
+        const total = Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0);
+        const hArr = (p.entries || []).map(e => parseFloat(e.height)).filter(n => !isNaN(n) && n > 0);
+        const avgH = hArr.length ? (hArr.reduce((a, b) => a + b, 0) / hArr.length).toFixed(2) : null;
+        const todayPhotoCnt = (p.entries || []).filter(e => e.date === state.activeDate).reduce((s, e) => s + ensurePhotosArr(e).length, 0);
+        metaEl.textContent = `الإجمالي: ${total}${avgH ? ` | 📏 متوسط الطول: ${avgH} ${unit}` : ''} | 📸 صور اليوم: ${todayPhotoCnt}`;
+    }
+    saveState();
 }
 
 function setPlantEntryNote(pIdx, entryId, val) {
@@ -16939,7 +17596,7 @@ function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
 async function downloadCompressedBackupWithPhotos() {
     showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
     const cloneState = JSON.parse(JSON.stringify(state));
-    cloneState.schemaVersion = 'V20.0';
+    cloneState.schemaVersion = 'V20.1';
     cloneState.exportScope = 'full_with_photos';
     const compressArr = async arr => {
         if (!Array.isArray(arr) || !arr.length) return [];
@@ -19115,6 +19772,51 @@ function onBackupFileLoaded(e) {
 function openModal(html) { document.getElementById('genericModalBody').innerHTML = html; document.getElementById('genericModal').classList.add('active'); setTimeout(triggerAllAutoGrows, 20); }
 function closeModal() { document.getElementById('genericModal').classList.remove('active'); }
 
+function initSmartBackNavigation() {
+    if (_navGuardInstalled || !window.history || !window.history.pushState) return;
+    _navGuardInstalled = true;
+    try {
+        history.replaceState({ tffBase: true }, '');
+        history.pushState({ tffGuard: true }, '');
+    } catch {}
+
+    window.addEventListener('popstate', () => {
+        const modalEl = document.getElementById('genericModal');
+        // 1. Close open modal first
+        if (modalEl && modalEl.classList.contains('active')) {
+            closeModal();
+            try { history.pushState({ tffGuard: true }, ''); } catch {}
+            return;
+        }
+        // 2. Exit active inventory zone back to zone list
+        if (state.activeTab === 'inv' && activeInvZoneId !== null) {
+            exitInvZone();
+            try { history.pushState({ tffGuard: true }, ''); } catch {}
+            return;
+        }
+        // 3. Go back to previous tab in history stack
+        if (_navTabStack.length > 0) {
+            const prevTab = _navTabStack.pop();
+            if (prevTab && prevTab !== state.activeTab) {
+                switchTab(prevTab, true);
+                try { history.pushState({ tffGuard: true }, ''); } catch {}
+                return;
+            }
+        }
+        // 4. Double-press Back within 2.2s to exit app cleanly
+        const now = Date.now();
+        if (now - _lastBackPressTs < 2200) {
+            _lastBackPressTs = 0;
+            // Allow exit naturally without re-pushing guard
+            try { history.back(); } catch {}
+            return;
+        }
+        _lastBackPressTs = now;
+        showToast('↩️ اضغط رجوع مرة أخرى للخروج من التطبيق');
+        try { history.pushState({ tffGuard: true }, ''); } catch {}
+    });
+}
+
 window.onerror = function(msg, src, lineNo) {
     const t = document.getElementById('toastBar');
     if (t) { t.textContent = '⚠️ خطأ تقني (' + lineNo + '): ' + msg; t.classList.add('show'); }
@@ -19156,6 +19858,9 @@ function bootApp() {
     applyThemeDom();
     applyUiLanguageDom();
     syncUndoRedoButtonsDom();
+    initSmartBackNavigation();
+    syncHeaderHeightVar();
+    window.addEventListener('resize', syncHeaderHeightVar);
     getDayLog();
     renderAll();
     updateGlobalAttendanceList();
@@ -19176,7 +19881,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             navigator.serviceWorker.register('./sw.js').then(reg => {
                 reg.update().catch(() => {});
                 const pill = document.getElementById('savePill');
-                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V20.0 أوفلاين';
+                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V20.1 أوفلاين';
             }).catch(() => {});
         }
     } catch (e) {}
@@ -19193,7 +19898,7 @@ function openHeaderMoreMenuModal() {
     const mode = (state.company && state.company.themeMode) || 'light';
     const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
     openModal(`
-        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V20.0)</h3>
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V20.1)</h3>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
