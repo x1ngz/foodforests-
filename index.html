@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V20.6</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V20.7</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -571,7 +571,7 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
                 <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
-                <span id="savePill" class="save-pill" style="display:none;">✓ V20.6</span>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V20.7</span>
             </div>
         </div>
         <div class="header-row2">
@@ -1433,7 +1433,11 @@ const DFL_DESC_TRANSLATIONS = [
     { en: 'Waste collection and weeding and grass cutting', ar: 'جمع النفايات وإزالة الأعشاب وجز العشب' },
     { en: 'Site cleanup and waste bag transfer to collection point', ar: 'تنظيف الموقع ونقل أكياس النفايات لنقطة التجميع' },
     { en: 'NPK granular fertilizer application around root zones', ar: 'إضافة سماد NPK الحبيبي حول منطقة الجذور' },
-    { en: 'Main filtration system backwash, valve pressure check & leak inspection', ar: 'غسل عكسي لمنظومة الفلاتر وفحص ضغط الصمامات والتسريبات' }
+    { en: 'Main filtration system backwash, valve pressure check & leak inspection', ar: 'غسل عكسي لمنظومة الفلاتر وفحص ضغط الصمامات والتسريبات' },
+    { en: 'Morning Shift', ar: 'الوردية الصباحية' },
+    { en: 'Afternoon Shift', ar: 'وردية بعد الظهر' },
+    { en: 'Evening Shift', ar: 'الوردية المسائية' },
+    { en: 'Night Shift', ar: 'الوردية الليلية' }
 ];
 
 const PERF_STATUS_BILINGUAL = {
@@ -3760,7 +3764,7 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
         ws.getCell('F7').value = dflLang === 'ar' ? getArabicShortDay(targetDate) : dayEn;
         ws.getCell('B8').value = fmtDflLang(state.company.teamLead, dflLang);
         ws.getCell('F8').value = fmtDflLang(tlRoleStr, dflLang);
-        ws.getCell('B9').value = fmtDflLang(state.company.shift, dflLang);
+        ws.getCell('B9').value = fmtDflLang(getEffectiveDayShift(log), dflLang);
         ws.getCell('F9').value = fmtDflLang(state.company.supervisor || 'Maitham Ibrahim', dflLang);
         ws.getCell('B10').value = state.company.outsideRate;
         if (driveFolderLink) {
@@ -4818,14 +4822,14 @@ function saveState(immediate = false) {
     try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (lsErr) { if (!db) showToast(uiTr('⚠️ مساحة المتصفح ممتلئة — احفظ نسخة احتياطية ونظّف الصور القديمة!', '⚠️ Storage full — export backup & purge old photos!')); }
     const flushIdb = () => {
         if (!db) {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.6'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.7'; }
             return;
         }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(state, 'root');
-            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.6'; } };
+            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.7'; } };
         } catch {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.6'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.7'; }
         }
     };
     clearTimeout(saveTimer);
@@ -4904,6 +4908,40 @@ function computeNextDflForDate(site, dateStr) {
         if (!isNaN(n) && n > 1) return n - 1;
     }
     return Math.max(1, parseInt(site.nextDfl, 10) || 1);
+}
+
+const DFL_SHIFT_PRESETS = [
+    { val: 'Morning Shift',   ar: '☀️ صباحي (Morning Shift)' },
+    { val: 'Afternoon Shift', ar: '🌤️ بعد الظهر (Afternoon Shift)' },
+    { val: 'Evening Shift',   ar: '🌇 مسائي (Evening Shift)' },
+    { val: 'Night Shift',     ar: '🌙 ليلي (Night Shift)' }
+];
+
+function getEffectiveDayShift(log = null) {
+    const l = log || ((state && state.sites && state.activeSiteId && state.sites[state.activeSiteId] && state.sites[state.activeSiteId].logs) ? state.sites[state.activeSiteId].logs[state.activeDate] : null);
+    if (l && typeof l.shift === 'string' && l.shift.trim()) return l.shift.trim();
+    return (state && state.company && state.company.shift) ? state.company.shift : 'Morning Shift';
+}
+
+function setDayShiftFromPreview(shiftVal, langOverride = null) {
+    const clean = String(shiftVal || '').trim() || 'Morning Shift';
+    const log = getDayLog();
+    pushUndo(`تغيير وردية اليوم إلى ${clean}`);
+    log.shift = clean;
+    saveState(true);
+    openTablePreviewModal(langOverride);
+    showToast(`✓ تم تحديث وردية DFL-${log.dflNum} إلى ${clean}`);
+}
+
+function applyShiftAsGlobalDefault(shiftVal, langOverride = null) {
+    const clean = String(shiftVal || '').trim() || 'Morning Shift';
+    pushUndo(`تعميم الوردية الافتراضية: ${clean}`);
+    state.company.shift = clean;
+    const log = getDayLog();
+    if (log && log.shift === clean) delete log.shift;
+    saveState(true);
+    openTablePreviewModal(langOverride);
+    showToast(`✅ تم تثبيت «${clean}» كافتراضي لجميع الأيام (بدون مساس بالصور)`);
 }
 
 function getDayLog(dateStr = state.activeDate) {
@@ -18029,7 +18067,7 @@ function buildDflPreviewInnerHtml(langOverride = null) {
             <span>${state.activeDate} (${dayDisp})</span>
         </div>
         <div style="margin-bottom:8px;background:white;color:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1;line-height:1.55;">
-            <b>${L('الموقع:', 'Site:')}</b> ${esc(fmtDflLang(site.name, dflLang))} | <b>${L('الوردية:', 'Shift:')}</b> ${esc(fmtDflLang(state.company.shift, dflLang))}<br>
+            <b>${L('الموقع:', 'Site:')}</b> ${esc(fmtDflLang(site.name, dflLang))} | <b>${L('الوردية:', 'Shift:')}</b> ${esc(fmtDflLang(getEffectiveDayShift(log), dflLang))}<br>
             <b>${L('قائد الفريق:', 'Team Lead:')}</b> ${esc(fmtDflLang(state.company.teamLead, dflLang))} | <b>${L('الدور (F8):', 'Role (F8):')}</b> ${esc(fmtDflLang(state.company.teamLeadRole || 'Team Lead  /  قائد الفريق', dflLang))} | <b>${L('المشرف:', 'Supervisor:')}</b> ${esc(fmtDflLang(state.company.supervisor || '', dflLang))}<br>
             <b>${L('الطقس:', 'Weather:')}</b> ${esc(fmtDflLang(wx.cond || '-', dflLang))} (${wx.tMin || '-'}°..${wx.tMax || '-'}°C | ${L('رياح', 'Wind')} ${wx.wind || '-'} km/h | ${L('رطوبة', 'Humidity')} ${wx.hum || '-'}%)
         </div>
@@ -18123,11 +18161,25 @@ function openTablePreviewModal(langOverride = null) {
     if (langOverride) { state.company.dflLangMode = langOverride; syncDflLangButtonsDom(); saveState(); }
     openModal(`
         <h3 class="card-title">👁️ ${uiTr('معاينة التقرير الكامل', 'Full DFL Preview')} (DFL-${log.dflNum})</h3>
-        <div class="grid-3" style="margin-bottom:7px;">
+        <div class="grid-3" style="margin-bottom:6px;">
             <button class="btn btn-sm ${curLang === 'bilingual' ? 'btn-green' : 'btn-outline'}" onclick="openTablePreviewModal('bilingual')">AR + EN</button>
             <button class="btn btn-sm ${curLang === 'ar' ? 'btn-green' : 'btn-outline'}" onclick="openTablePreviewModal('ar')">عربي كامل</button>
             <button class="btn btn-sm ${curLang === 'en' ? 'btn-green' : 'btn-outline'}" onclick="openTablePreviewModal('en')">English Only</button>
         </div>
+        ${(() => {
+            const effShift = getEffectiveDayShift(log);
+            const defShift = (state.company && state.company.shift) || 'Morning Shift';
+            const showApplyAll = (defShift !== effShift);
+            return `
+            <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:5px 7px;margin-bottom:7px;font-size:11px;">
+                <b style="color:var(--primary-dark);white-space:nowrap;">الوردية (B9):</b>
+                <button type="button" class="btn btn-sm ${effShift === 'Morning Shift' ? 'btn-green' : 'btn-outline'}" style="padding:3px 7px;font-size:10.5px;" onclick="setDayShiftFromPreview('Morning Shift', '${curLang}')">☀️ صباحي</button>
+                <button type="button" class="btn btn-sm ${effShift === 'Afternoon Shift' ? 'btn-blue' : 'btn-outline'}" style="padding:3px 7px;font-size:10.5px;" onclick="setDayShiftFromPreview('Afternoon Shift', '${curLang}')">🌤️ بعد الظهر</button>
+                <button type="button" class="btn btn-sm ${effShift === 'Evening Shift' ? 'btn-purple' : 'btn-outline'}" style="padding:3px 7px;font-size:10.5px;" onclick="setDayShiftFromPreview('Evening Shift', '${curLang}')">🌇 مسائي</button>
+                <button type="button" class="btn btn-sm ${effShift === 'Night Shift' ? 'btn-orange' : 'btn-outline'}" style="padding:3px 7px;font-size:10.5px;" onclick="setDayShiftFromPreview('Night Shift', '${curLang}')">🌙 ليلي</button>
+                ${showApplyAll ? `<button type="button" class="btn btn-outline btn-sm" style="margin-right:auto;padding:2px 7px;font-size:10px;color:#0f766e;border-color:#5eead4;" onclick="applyShiftAsGlobalDefault('${esc(effShift)}', '${curLang}')">✓ تعميم على كل الأيام</button>` : ''}
+            </div>`;
+        })()}
         <div style="max-height:380px;overflow-y:auto;font-size:11px;border:1px solid var(--border);border-radius:8px;padding:8px;background:#f8fafc;">
             ${buildDflPreviewInnerHtml(curLang)}
         </div>
@@ -18859,7 +18911,7 @@ async function exportLightweightDFL() {
             textSignature: state.company.textSignature || "",
             signatureFont: state.company.sigFont || 'Georgia',
             signatureColorArgb: state.company.sigColor || 'FF1E3A8A',
-            B9_shift: fmtDflLang(state.company.shift, dflLang),
+            B9_shift: fmtDflLang(getEffectiveDayShift(log), dflLang),
             F9_supervisor: fmtDflLang(state.company.supervisor || 'Maitham Ibrahim', dflLang),
             B10_outsideWorkerRateIQD: state.company.outsideRate
         },
@@ -19088,7 +19140,7 @@ async function exportLightweightDFL() {
 9. **القسم 8 (مراجع الصور وروابط Drive — 6 صفوف أصلية):** العدد الفعلي = ${photos.length} (دمج الصف: \`B:D\`, \`E:G\`, \`H:K\`، ارتفاع 24، \`max_col=11\`) ← يبدأ عند صف **${rPhotosStart}**.
 
 ### القاعدة 2: البيانات التعريفية (Metadata — صفوف ثابتة 5..10)
-- F5 = ${log.dflNum} | F6 = "${site.name}" | B7 = "${state.activeDate}" | F7 = "${dayEn}" | B8 = "${state.company.teamLead}" | B9 = "${state.company.shift}" | F9 = "${state.company.supervisor || 'Maitham Ibrahim'}" | B10 = ${state.company.outsideRate}
+- F5 = ${log.dflNum} | F6 = "${site.name}" | B7 = "${state.activeDate}" | F7 = "${dayEn}" | B8 = "${state.company.teamLead}" | B9 = "${getEffectiveDayShift(log)}" | F9 = "${state.company.supervisor || 'Maitham Ibrahim'}" | B10 = ${state.company.outsideRate}
 - إذا كان \`googleDriveFolderLink\` غير فارغ، ضعه كرابط تشعبي (Hyperlink) في **F10** بالنص 'Google Drive Photos Folder' ولون خط أزرق (#0284C7) وتحته خط.
 
 ### القاعدة 3: القسم 1 (Weather — صف 13 بالكامل من B13 إلى K13)
@@ -19659,6 +19711,7 @@ function autoSaveSettingsNow() {
     if (el('stUiLang')) state.company.uiLang = el('stUiLang').value || 'ar';
     if (el('stDflLangMode')) state.company.dflLangMode = el('stDflLangMode').value || 'bilingual';
     if (el('stSup')) state.company.supervisor = el('stSup').value.trim();
+    if (el('stShift')) state.company.shift = el('stShift').value || 'Morning Shift';
     if (el('stUnit')) state.company.heightUnit = el('stUnit').value;
     if (el('stRate')) state.company.outsideRate = parseFloat(el('stRate').value) || 25000;
     if (el('stBrkStart')) state.company.breakStart = el('stBrkStart').value || '12:00';
@@ -19797,8 +19850,23 @@ function openSettingsModal(tab = _settingsActiveTab || 'site') {
             </div>
         </div>
 
-        <label class="lbl">المشرف / السوبرفايزر (F9):</label>
-        <div class="inp-wrap"><input id="stSup" list="globalSupervisorsList" class="inp" value="${esc(state.company.supervisor || 'Maitham Ibrahim')}" onchange="autoSaveSettingsNow()"><button class="clr-btn" onclick="quickClearField('stSup', autoSaveSettingsNow)">✕</button></div>
+        <div class="grid-2" style="margin-bottom:6px;">
+            <div>
+                <label class="lbl">المشرف / السوبرفايزر (F9):</label>
+                <div class="inp-wrap" style="margin-bottom:0;"><input id="stSup" list="globalSupervisorsList" class="inp" style="margin-bottom:0;" value="${esc(state.company.supervisor || 'Maitham Ibrahim')}" onchange="autoSaveSettingsNow()"><button class="clr-btn" onclick="quickClearField('stSup', autoSaveSettingsNow)">✕</button></div>
+            </div>
+            <div>
+                <label class="lbl">🕒 الوردية الافتراضية (Shift — B9):</label>
+                <select id="stShift" class="inp" style="margin-bottom:0;" onchange="autoSaveSettingsNow()">
+                    ${(() => {
+                        const curS = state.company.shift || 'Morning Shift';
+                        const hasPreset = DFL_SHIFT_PRESETS.some(p => p.val === curS);
+                        const opts = DFL_SHIFT_PRESETS.map(p => `<option value="${esc(p.val)}" ${curS === p.val ? 'selected' : ''}>${p.ar}</option>`).join('');
+                        return hasPreset ? opts : `${opts}<option value="${esc(curS)}" selected>⚙️ مخصص (${esc(curS)})</option>`;
+                    })()}
+                </select>
+            </div>
+        </div>
 
         <div class="grid-2">
             <div><label class="lbl">وحدة الأطوال:</label><select id="stUnit" class="inp" onchange="autoSaveSettingsNow()"><option value="م" ${state.company.heightUnit === 'م' ? 'selected' : ''}>المتر (م)</option><option value="سم" ${state.company.heightUnit === 'سم' ? 'selected' : ''}>السنتيمتر (سم)</option></select></div>
@@ -20026,7 +20094,7 @@ function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
 async function downloadCompressedBackupWithPhotos() {
     showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
     const cloneState = JSON.parse(JSON.stringify(state));
-    cloneState.schemaVersion = 'V20.6';
+    cloneState.schemaVersion = 'V20.7';
     cloneState.exportScope = 'full_with_photos';
     const compressArr = async arr => {
         if (!Array.isArray(arr) || !arr.length) return [];
@@ -20499,6 +20567,7 @@ function mergeTwoDayLogsSafely(curLog, incLog) {
         });
     }
     if (!curLog.driveFolderLink && incLog.driveFolderLink) curLog.driveFolderLink = incLog.driveFolderLink;
+    if (!curLog.shift && incLog.shift) curLog.shift = incLog.shift;
 
     // 4. Merge tools, incidents, sdls, photoLinks & activityLog without duplicates
     if (!Array.isArray(curLog.tools)) curLog.tools = [];
@@ -22338,7 +22407,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             navigator.serviceWorker.register('./sw.js').then(reg => {
                 reg.update().catch(() => {});
                 const pill = document.getElementById('savePill');
-                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V20.6 أوفلاين';
+                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V20.7 أوفلاين';
             }).catch(() => {});
         }
     } catch (e) {}
@@ -22355,7 +22424,7 @@ function openHeaderMoreMenuModal() {
     const mode = (state.company && state.company.themeMode) || 'light';
     const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
     openModal(`
-        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V20.6)</h3>
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V20.7)</h3>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
