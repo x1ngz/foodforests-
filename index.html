@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V21.0</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V21.1</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -405,6 +405,20 @@
             color: #38bdf8; border: none; border-radius: 5px; font-size: 9.5px; font-weight: 800;
             padding: 1px 5px; cursor: pointer;
         }
+        /* V21.1: Smart Weather Summary Pill, Irrigation Auto-Status Badge & Gauge Note Input */
+        .wx-summary-pill {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+            background: #f0fdf4; border: 1px solid #86efac; color: #166534;
+            border-radius: 8px; padding: 6px 9px; margin-top: 6px; font-size: 11.5px; font-weight: 700;
+        }
+        .wx-summary-pill.is-empty { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+        .perf-mode-pill {
+            display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800;
+            padding: 2px 7px; border-radius: 99px; cursor: pointer; border: 1px solid #bae6fd;
+            background: #e0f2fe; color: #0369a1;
+        }
+        .perf-mode-pill.is-manual { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+        .perf-mode-pill.is-no-irr { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
 
         /* V20.5: Pinch-Zoom Field Sketch Pad, Diagonals, Snap & Numbered Pins */
         .inv-mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: #e2e8f0; padding: 3px; border-radius: 10px; margin-bottom: 10px; }
@@ -575,6 +589,11 @@
         body.dark-mode .sv-sketch-fold { background: #111827; border-color: #334155; }
         body.dark-mode .pm-tool-btn { background: #172033; border-color: #334155; color: #e2e8f0; }
         body.dark-mode .pm-tool-btn.active { background: #0284c7; border-color: #38bdf8; color: white; }
+        body.dark-mode .wx-summary-pill { background: #052e16; border-color: #166534; color: #86efac; }
+        body.dark-mode .wx-summary-pill.is-empty { background: #451a03; border-color: #b45309; color: #fcd34d; }
+        body.dark-mode .perf-mode-pill { background: #0c2238; border-color: #0369a1; color: #7dd3fc; }
+        body.dark-mode .perf-mode-pill.is-manual { background: #451a03; border-color: #b45309; color: #fcd34d; }
+        body.dark-mode .perf-mode-pill.is-no-irr { background: #1e293b; border-color: #334155; color: #cbd5e1; }
         body.dark-mode [style*="background:white"], body.dark-mode [style*="background:#fff"],
         body.dark-mode [style*="background:#f8fafc"], body.dark-mode [style*="background:#f1f5f9"] {
             background: #172033 !important; color: #e2e8f0 !important; border-color: #334155 !important;
@@ -646,7 +665,7 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
                 <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
-                <span id="savePill" class="save-pill" style="display:none;">✓ V21.0</span>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V21.1</span>
             </div>
         </div>
         <div class="header-row2">
@@ -756,28 +775,32 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
             <div class="card">
                 <div class="card-head" style="flex-wrap:wrap;gap:5px;">
                     <h3 class="card-title" id="wxCardTitle">🌤️ الأحوال الجوية (القسم 1)</h3>
-                    <button class="btn btn-blue btn-sm" id="wxFetchBtn" onclick="fetchHillaWeather(true)">🔄 جلب الطقس</button>
+                    <div style="display:flex;gap:4px;align-items:center;">
+                        <button type="button" class="btn btn-outline btn-sm" id="wxManualToggleBtn" onclick="toggleWeatherManualFields()">✏️ تعديل يدوي</button>
+                        <button type="button" class="btn btn-blue btn-sm" id="wxFetchBtn" onclick="fetchHillaWeather(true)">🔄 جلب الطقس</button>
+                    </div>
                 </div>
                 <div id="wxHourSelectorBox"></div>
-                <div class="grid-2">
-                    <div><label class="lbl">الأحوال (Conditions):</label><input id="wxCond" class="inp" placeholder="Clear / صافي" onchange="updateWeatherField('cond', this.value)"></div>
-                    <div><label class="lbl">وقت القراءة (Time):</label><input id="wxTime" class="inp" placeholder="08:00" onchange="updateWeatherField('time', this.value)"></div>
+                <div id="wxManualFieldsWrap" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
+                    <div class="grid-2">
+                        <div><label class="lbl">الأحوال (Conditions):</label><input id="wxCond" class="inp" placeholder="Clear / صافي" onchange="updateWeatherField('cond', this.value)"></div>
+                        <div><label class="lbl">وقت القراءة (Time):</label><input id="wxTime" class="inp" placeholder="08:00" onchange="updateWeatherField('time', this.value)"></div>
+                    </div>
+                    <div class="grid-3">
+                        <div><label class="lbl">الصغرى °C:</label><input type="number" step="0.1" id="wxTMin" class="inp" placeholder="12" onchange="updateWeatherField('tMin', this.value)"></div>
+                        <div><label class="lbl">العظمى °C:</label><input type="number" step="0.1" id="wxTMax" class="inp" placeholder="25" onchange="updateWeatherField('tMax', this.value)"></div>
+                        <div><label class="lbl">الرياح km/h:</label><input type="number" step="0.1" id="wxWind" class="inp" placeholder="10" onchange="updateWeatherField('wind', this.value)"></div>
+                    </div>
+                    <div class="grid-3">
+                        <div><label class="lbl">الرطوبة %:</label><input type="number" step="1" id="wxHum" class="inp" placeholder="45" onchange="updateWeatherField('hum', this.value)"></div>
+                        <div><label class="lbl">UV Index:</label><input type="number" step="0.1" id="wxUv" class="inp" placeholder="5" onchange="updateWeatherField('uv', this.value)"></div>
+                        <div><label class="lbl">الضغط hPa:</label><input type="number" step="1" id="wxPress" class="inp" placeholder="1015" onchange="updateWeatherField('press', this.value)"></div>
+                    </div>
+                    <div class="grid-2">
+                        <div><label class="lbl">الأمطار mm:</label><input type="number" step="0.1" id="wxPrecip" class="inp" placeholder="0" onchange="updateWeatherField('precip', this.value)"></div>
+                        <div><label class="lbl">ملاحظات الطقس:</label><input id="wxNotes" class="inp" placeholder="ملاحظة..." onchange="updateWeatherField('notes', this.value)"></div>
+                    </div>
                 </div>
-                <div class="grid-3">
-                    <div><label class="lbl">الصغرى °C:</label><input type="number" step="0.1" id="wxTMin" class="inp" placeholder="12" onchange="updateWeatherField('tMin', this.value)"></div>
-                    <div><label class="lbl">العظمى °C:</label><input type="number" step="0.1" id="wxTMax" class="inp" placeholder="25" onchange="updateWeatherField('tMax', this.value)"></div>
-                    <div><label class="lbl">الرياح km/h:</label><input type="number" step="0.1" id="wxWind" class="inp" placeholder="10" onchange="updateWeatherField('wind', this.value)"></div>
-                </div>
-                <div class="grid-3">
-                    <div><label class="lbl">الرطوبة %:</label><input type="number" step="1" id="wxHum" class="inp" placeholder="45" onchange="updateWeatherField('hum', this.value)"></div>
-                    <div><label class="lbl">UV Index:</label><input type="number" step="0.1" id="wxUv" class="inp" placeholder="5" onchange="updateWeatherField('uv', this.value)"></div>
-                    <div><label class="lbl">الضغط hPa:</label><input type="number" step="1" id="wxPress" class="inp" placeholder="1015" onchange="updateWeatherField('press', this.value)"></div>
-                </div>
-                <div class="grid-2">
-                    <div><label class="lbl">الأمطار mm/h:</label><input type="number" step="0.1" id="wxPrecip" class="inp" placeholder="0" onchange="updateWeatherField('precip', this.value)"></div>
-                    <div><label class="lbl">ملاحظات الطقس:</label><input id="wxNotes" class="inp" placeholder="ملاحظة..." onchange="updateWeatherField('notes', this.value)"></div>
-                </div>
-
             </div>
 
             <!-- 5A: Collapsible Moisture Readings Card -->
@@ -819,13 +842,19 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                 </div>
                 <div class="grid-2">
                     <div>
-                        <label class="lbl">حالة نظام الري:</label>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:4px;flex-wrap:wrap;">
+                            <label class="lbl" style="margin:0;">حالة نظام الري (B83):</label>
+                            <span id="perfAutoModeBadge" class="perf-mode-pill" onclick="resetPerfStatusToAuto()" title="اضغط لإرجاع التحديد التلقائي حسب مهام الري">🔄 تلقائي</span>
+                        </div>
                         <select id="sysStatusSelect" class="inp" onchange="updatePerfField('status', this.value)">
-                            <option value="ممتاز">ممتاز</option>
-                            <option value="جيد جداً">جيد جداً</option>
-                            <option value="جيد">جيد</option>
-                            <option value="متوسط">متوسط</option>
-                            <option value="سيء">سيء</option>
+                            <option value="لا يوجد ري">لا يوجد ري (No Irrigation)</option>
+                            <option value="ممتاز">ممتاز (Excellent)</option>
+                            <option value="جيد جداً">جيد جداً (Very Good)</option>
+                            <option value="جيد">جيد (Good)</option>
+                            <option value="متوسط">متوسط (Fair)</option>
+                            <option value="سيء">سيء (Poor)</option>
+                            <option value="متوقف / صيانة">متوقف / صيانة (Off / Maint.)</option>
+                            <option value="">— ترك الخانة فارغة —</option>
                         </select>
                     </div>
                     <div>
@@ -851,17 +880,26 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                 </div>
                 <div>
                     <span class="chip" onclick="setPerfNotePreset('النظام يعمل بكفاءة طبيعية بدون تسريبات')">✓ كفاءة طبيعية</span>
+                    <span class="chip" onclick="setPerfNotePreset('لم يتم تشغيل منظومة الري اليوم')">⏸️ لم يعمل اليوم</span>
                     <span class="chip" onclick="setPerfNotePreset('وجود تسريب في خطوط التنقيط يحتاج صيانة')">⚠️ تسريب يحتاج صيانة</span>
                 </div>
             </div>
 
-            <!-- 5D: Bar Gauges -->
-            <div class="card">
-                <div class="card-head">
-                    <h3 class="card-title">🎛️ مقاييس الضغط (Bar Gauges — 5D)</h3>
-                    <button class="btn btn-outline btn-sm" onclick="addCustomGauge()">+ مقياس</button>
+            <!-- 5D: Bar Gauges (Collapsible V21.1) -->
+            <div class="card" style="padding:10px 13px;">
+                <div class="card-head" style="margin-bottom:0;padding-bottom:0;border-bottom:none;cursor:pointer;" onclick="toggleSectionCollapse('gaugesBodyWrap', 'gaugesToggleIco')">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <h3 class="card-title" style="font-size:14px;">🎛️ مقاييس الضغط (Bar Gauges — 5D)</h3>
+                        <span id="gaugesCountBadge" class="badge" style="background:#f1f5f9;color:var(--muted);font-size:10.5px;">0/0</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:4px;">
+                        <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();addCustomGauge()">+ مقياس</button>
+                        <span id="gaugesToggleIco" class="badge" style="background:#f1f5f9;color:var(--muted);">▼ فتح</span>
+                    </div>
                 </div>
-                <div id="gaugesContainer" class="grid-2"></div>
+                <div id="gaugesBodyWrap" style="display:none;margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9;">
+                    <div id="gaugesContainer" class="grid-2"></div>
+                </div>
             </div>
 
             <!-- Machinery & Stock Tracker (Collapsible, Fuel Removed) -->
@@ -1550,12 +1588,72 @@ const DFL_DESC_TRANSLATIONS = [
 ];
 
 const PERF_STATUS_BILINGUAL = {
+    'لا يوجد ري': { en: 'No Irrigation', ar: 'لا يوجد ري', bi: 'No Irrigation / لا يوجد ري' },
     'ممتاز': { en: 'Excellent', ar: 'ممتاز', bi: 'Excellent / ممتاز' },
     'جيد جداً': { en: 'Very Good', ar: 'جيد جداً', bi: 'Very Good / جيد جداً' },
     'جيد': { en: 'Good', ar: 'جيد', bi: 'Good / جيد' },
     'متوسط': { en: 'Fair', ar: 'متوسط', bi: 'Fair / متوسط' },
-    'سيء': { en: 'Poor', ar: 'سيء', bi: 'Poor / سيء' }
+    'سيء': { en: 'Poor', ar: 'سيء', bi: 'Poor / سيء' },
+    'متوقف / صيانة': { en: 'Off / Maintenance', ar: 'متوقف / صيانة', bi: 'Off / Maintenance / متوقف / صيانة' },
+    '': { en: '', ar: '', bi: '' }
 };
+
+function fmtPerfStatusDfl(rawStatus, mode = (state.company && state.company.dflLangMode) || 'bilingual') {
+    const s = String(rawStatus ?? '').trim();
+    if (!s) return '';
+    const entry = PERF_STATUS_BILINGUAL[s];
+    if (entry) {
+        if (mode === 'en') return entry.en;
+        if (mode === 'ar') return entry.ar;
+        return entry.bi;
+    }
+    return fmtDflLang(s, mode);
+}
+
+function dayHasActiveIrrigation(log) {
+    if (!log) return false;
+    const hasIrrTask = (log.tasks || []).some(t => {
+        const isIrr = String(t.task || '').includes('Irrigation') || !!t.isTanker;
+        const st = String(t.status || '');
+        const isActiveOrDone = st.includes('Completed') || st.includes('Progress');
+        return isIrr && isActiveOrDone;
+    });
+    if (hasIrrTask) return true;
+    const hasTankerLiters = (log.tasks || []).some(t => (typeof getTaskTotalTankerLiters === 'function' ? getTaskTotalTankerLiters(t) : 0) > 0);
+    if (hasTankerLiters) return true;
+    if (log.perf && String(log.perf.zonesIrrigated || '').trim()) return true;
+    if (log.perf && parseFloat(log.perf.duration) > 0) return true;
+    const hasPositiveMeterUsage = (log.meters || []).some(m =>
+        m && m.status === 'working' && m.curr !== '' && m.curr != null &&
+        !isNaN(parseFloat(m.curr)) && (parseFloat(m.curr) - (parseFloat(m.prev) || 0)) > 0
+    );
+    return hasPositiveMeterUsage;
+}
+
+function hasNetworkIrrigationToday(log) {
+    if (!log) return false;
+    const hasNetTask = (log.tasks || []).some(t => {
+        const isIrr = String(t.task || '').includes('Irrigation') && !t.isTanker;
+        const st = String(t.status || '');
+        return isIrr && (st.includes('Completed') || st.includes('Progress'));
+    });
+    if (hasNetTask) return true;
+    return (log.meters || []).some(m =>
+        m && m.status === 'working' && m.curr !== '' && m.curr != null &&
+        !isNaN(parseFloat(m.curr)) && (parseFloat(m.curr) - (parseFloat(m.prev) || 0)) > 0
+    );
+}
+
+function getEffectivePerfStatus(log) {
+    if (!log) return 'لا يوجد ري';
+    if (!log.perf || typeof log.perf !== 'object') {
+        log.perf = { status: 'لا يوجد ري', statusManual: false, duration: '', durationManual: false, zonesIrrigated: '', zonesManualEdit: false, pressureNotes: '', notes: '' };
+    }
+    if (log.perf.statusManual) {
+        return log.perf.status !== undefined && log.perf.status !== null ? String(log.perf.status) : '';
+    }
+    return dayHasActiveIrrigation(log) ? 'جيد' : 'لا يوجد ري';
+}
 
 function isEnUi() {
     return !!(state && state.company && state.company.uiLang === 'en');
@@ -1979,8 +2077,8 @@ function renderDflReadinessBar(site, log) {
 
     const checks = [
         { label: 'الحضور', ok: log.attendance.length > 0, act: "switchTab('att')" },
-        { label: 'الطقس', ok: Boolean(wx.cond && wx.tMax !== ''), act: "switchTab('tools')" },
-        { label: 'العدادات', ok: log.meters.every(m => m.status === 'faulty' || m.curr !== ''), act: "switchTab('tools')" },
+        { label: 'الطقس', ok: hasWeatherData(wx), act: "switchTab('tools')" },
+        { label: dayHasActiveIrrigation(log) ? 'العدادات' : 'العدادات (لا ري)', ok: !dayHasActiveIrrigation(log) || log.meters.every(m => m.status === 'faulty' || m.curr !== ''), act: "switchTab('tools')" },
         { label: 'المهام', ok: log.tasks.length > 0 && !log.tasks.some(t => t.status.includes('Progress') && !t.stoppedForToday && !t.fixedEndTime), act: "switchTab('tasks')" },
         { label: `روابط الصور (${linkedCnt}/${photos.length})`, ok: photos.length === 0 || linkedCnt === photos.length, act: "openTodayPhotosGallery()" },
         { label: 'OAR', ok: Boolean(log.oar && log.oar.obs && log.oar.obs.trim()), act: "document.getElementById('oarObs')?.focus()" }
@@ -2872,18 +2970,58 @@ function migrateInlinePhotosInState() {
     if (migrated) saveState();
 }
 
-/* ================= V19.9: Weather Auto-Fetch, Dynamic Region Switcher & Full WMO/Archive Engine ================= */
+/* ================= V21.1: Smart Weather Engine (Auto Date Fetch, Shift-Aware Hour, Daily Rain Guard, Archive Fallback & Collapsible UI) ================= */
+let _wxManualFieldsOpen = null; // null = auto (collapsed when fetched, open when empty), true/false = user override
+
 function ensureWeatherObj(log) {
     if (!log.weather || typeof log.weather !== 'object') {
-        log.weather = { cond: '', tMin: '', tMax: '', wind: '', hum: '', uv: '', press: '', precip: '', time: '', notes: '' };
+        log.weather = { cond: '', tMin: '', tMax: '', wind: '', hum: '', uv: '', press: '', precip: '', dailyPrecipSum: '', time: '', notes: '' };
     }
     return log.weather;
+}
+
+function hasWeatherData(wx) {
+    if (!wx || typeof wx !== 'object') return false;
+    return Boolean(
+        String(wx.cond || '').trim() ||
+        (wx.tMax !== '' && wx.tMax !== null && wx.tMax !== undefined) ||
+        (wx.tMin !== '' && wx.tMin !== null && wx.tMin !== undefined) ||
+        (wx.wind !== '' && wx.wind !== null && wx.wind !== undefined) ||
+        (wx.hum !== '' && wx.hum !== null && wx.hum !== undefined)
+    );
+}
+
+function toggleWeatherManualFields(forceState = null) {
+    const wrap = document.getElementById('wxManualFieldsWrap');
+    const curOpen = wrap ? (wrap.style.display !== 'none') : Boolean(_wxManualFieldsOpen);
+    _wxManualFieldsOpen = (typeof forceState === 'boolean') ? forceState : !curOpen;
+    syncWeatherManualFieldsDom(getDayLog());
+}
+
+function syncWeatherManualFieldsDom(log) {
+    const wrap = document.getElementById('wxManualFieldsWrap');
+    const btn = document.getElementById('wxManualToggleBtn');
+    if (!wrap) return;
+    const wx = ensureWeatherObj(log);
+    const shouldOpen = (_wxManualFieldsOpen !== null) ? _wxManualFieldsOpen : !hasWeatherData(wx);
+    wrap.style.display = shouldOpen ? 'block' : 'none';
+    if (btn) {
+        btn.textContent = shouldOpen
+            ? (isEnUi() ? '▴ Hide Fields' : '▴ طي الحقول')
+            : (isEnUi() ? '✏️ Manual Edit' : '✏️ تعديل يدوي');
+    }
 }
 
 function updateWeatherField(k, v) {
     const log = getDayLog();
     const wx = ensureWeatherObj(log);
+    const oldVal = wx[k];
+    if (String(oldVal ?? '') === String(v ?? '')) return;
+    pushUndo('تعديل بيانات الطقس');
     wx[k] = v;
+    if (k === 'precip') {
+        wx.manualPrecip = (v !== '' && v !== null && v !== undefined);
+    }
     if (k === 'time') {
         const m = String(v || '').match(/^(\d{1,2})/);
         if (m) {
@@ -2891,10 +3029,16 @@ function updateWeatherField(k, v) {
             if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 23) wx.selectedHour = parsed;
         }
     }
+    recordActivity({
+        sec: 'tools',
+        label: `طقس اليوم (${k})`,
+        before: String(oldVal ?? '-'),
+        after: String(v || '-'),
+        jump: { tab: 'tools' },
+        revert: { type: 'wx_field', field: k, oldVal }
+    });
     saveState();
-    if (k === 'tMin' || k === 'tMax' || k === 'time') {
-        renderWeatherInteractiveStrip(log);
-    }
+    renderWeatherInteractiveStrip(log);
 }
 
 function mapWmoCodeToBilingual(code) {
@@ -2928,7 +3072,18 @@ function getWmoEmoji(code) {
     return '🌤️';
 }
 
-function getWeatherHourIndex(wx, preferNowIfUnset = false) {
+function getDefaultShiftWeatherHour(log = null) {
+    const effShift = (typeof getEffectiveDayShift === 'function')
+        ? getEffectiveDayShift(log || (typeof getDayLog === 'function' ? getDayLog() : null))
+        : ((state && state.company && state.company.shift) || 'Morning Shift');
+    const s = String(effShift || '');
+    if (s.includes('Afternoon')) return 13;
+    if (s.includes('Evening')) return 16;
+    if (s.includes('Night')) return 20;
+    return 8;
+}
+
+function getWeatherHourIndex(wx, preferShiftDefault = false, log = null) {
     if (wx && typeof wx.selectedHour === 'number' && Number.isFinite(wx.selectedHour) && wx.selectedHour >= 0 && wx.selectedHour <= 23) {
         return wx.selectedHour;
     }
@@ -2939,10 +3094,7 @@ function getWeatherHourIndex(wx, preferNowIfUnset = false) {
             if (Number.isFinite(h) && h >= 0 && h <= 23) return h;
         }
     }
-    if (preferNowIfUnset && state.activeDate === getLocalDateStr(new Date())) {
-        return new Date().getHours();
-    }
-    return 8;
+    return getDefaultShiftWeatherHour(log);
 }
 
 function wxRoundOrEmpty(val, decimals = 1) {
@@ -2961,7 +3113,7 @@ function isAutoWeatherNote(noteStr) {
 function applyWeatherHourSnapshot(log, hourInt) {
     const wx = ensureWeatherObj(log);
     const parsedH = parseInt(hourInt, 10);
-    const h = Number.isFinite(parsedH) ? Math.max(0, Math.min(23, parsedH)) : 8;
+    const h = Number.isFinite(parsedH) ? Math.max(0, Math.min(23, parsedH)) : getDefaultShiftWeatherHour(log);
     const hStr = `${String(h).padStart(2, '0')}:00`;
     wx.selectedHour = h;
     wx.time = hStr;
@@ -2974,11 +3126,21 @@ function applyWeatherHourSnapshot(log, hourInt) {
         if (hr.hum && hr.hum[h] != null) wx.hum = wxRoundOrEmpty(hr.hum[h], 0);
         if (hr.uv && hr.uv[h] != null) wx.uv = wxRoundOrEmpty(hr.uv[h], 1);
         if (hr.press && hr.press[h] != null) wx.press = wxRoundOrEmpty(hr.press[h], 0);
-        if (hr.precip && hr.precip[h] != null) wx.precip = wxRoundOrEmpty(hr.precip[h], 1);
+        // Preserve daily total rainfall so a dry morning hour (e.g. 08:00) does not wipe out rain that fell earlier/later that day!
+        if (!wx.manualPrecip) {
+            const dailySum = (wx.dailyPrecipSum !== undefined && wx.dailyPrecipSum !== '') ? Number(wx.dailyPrecipSum) : NaN;
+            const hourP = (hr.precip && hr.precip[h] != null) ? Number(hr.precip[h]) : NaN;
+            if (Number.isFinite(dailySum) && dailySum > 0) {
+                wx.precip = (Number.isFinite(hourP) && hourP > dailySum) ? wxRoundOrEmpty(hourP, 1) : wxRoundOrEmpty(dailySum, 1);
+            } else if (Number.isFinite(hourP)) {
+                wx.precip = wxRoundOrEmpty(hourP, 1);
+            }
+        }
         if (isAutoWeatherNote(wx.notes)) {
             const site = getSite();
             const cityShort = ((site && site.cityLabel) || 'بابل — المحاويل').split('(')[0].trim();
-            wx.notes = tempAtH !== '' ? `Temp @ ${hStr}: ${tempAtH}°C (${cityShort})` : `Auto-fetched (${cityShort} @ ${hStr})`;
+            const rainSuffix = (Number(wx.dailyPrecipSum) > 0) ? ` | Rain: ${wx.dailyPrecipSum}mm` : '';
+            wx.notes = tempAtH !== '' ? `Temp @ ${hStr}: ${tempAtH}°C (${cityShort})${rainSuffix}` : `Auto-fetched (${cityShort} @ ${hStr})`;
         }
         return true;
     }
@@ -2989,7 +3151,7 @@ async function selectWeatherHour(hourVal) {
     const log = getDayLog();
     const wx = ensureWeatherObj(log);
     const parsedH = hourVal === 'now' ? new Date().getHours() : parseInt(hourVal, 10);
-    const h = Number.isFinite(parsedH) ? Math.max(0, Math.min(23, parsedH)) : 8;
+    const h = Number.isFinite(parsedH) ? Math.max(0, Math.min(23, parsedH)) : getDefaultShiftWeatherHour(log);
     if (wx.hourly && Array.isArray(wx.hourly.temp) && wx.hourly.temp.length > h) {
         applyWeatherHourSnapshot(log, h);
         saveState();
@@ -3056,18 +3218,18 @@ function renderWeatherInteractiveStrip(log) {
     const titleEl = document.getElementById('wxCardTitle');
     if (titleEl) {
         titleEl.textContent = isEnUi()
-            ? `🌤️ Weather Conditions (Sec 1 — ${cityDisplay})`
-            : `🌤️ الأحوال الجوية (القسم 1 — ${cityDisplay})`;
+            ? `🌤️ Weather (Sec 1 — ${cityDisplay})`
+            : `🌤️ الطقس (القسم 1 — ${cityDisplay})`;
     }
     const fetchBtn = document.getElementById('wxFetchBtn');
     if (fetchBtn) {
-        fetchBtn.textContent = isEnUi() ? '🔄 Fetch Weather' : '🔄 جلب الطقس';
+        fetchBtn.textContent = isEnUi() ? '🔄 Fetch' : '🔄 جلب الطقس';
     }
 
     const box = document.getElementById('wxHourSelectorBox');
     if (!box) return;
     const wx = ensureWeatherObj(log);
-    const selH = getWeatherHourIndex(wx, false);
+    const selH = getWeatherHourIndex(wx, false, log);
     const nowH = new Date().getHours();
     const hr = wx.hourly && Array.isArray(wx.hourly.temp) ? wx.hourly : null;
     const quickHours = [8, 10, 12, 14, 16];
@@ -3082,8 +3244,17 @@ function renderWeatherInteractiveStrip(log) {
         ? `<option value="" selected>📍 ${esc(site.cityLabel)} (${Number(site.lat).toFixed(3)}, ${Number(site.lon).toFixed(3)})</option>`
         : `<option value="" ${!matchedGov ? 'selected' : ''}>— منطقة مخصصة / GPS —</option>`;
 
+    const wxFilled = hasWeatherData(wx);
+    const summaryHtml = wxFilled
+        ? `<div class="wx-summary-pill">
+            <span>✅ <b>${esc(wx.cond || '—')}</b> | 🌡️ ${wx.tMin !== '' ? wx.tMin : '-'}°..${wx.tMax !== '' ? wx.tMax : '-'}°C${selTemp !== '' ? ` (الساعة ${wx.time || '08:00'}: ${selTemp}°C)` : ''} | 💨 ${wx.wind !== '' ? wx.wind + ' km/h' : '-'} | 💧 ${wx.hum !== '' ? wx.hum + '%' : '-'}${Number(wx.precip) > 0 ? ` | 🌧️ ${wx.precip} mm` : ''}</span>
+           </div>`
+        : `<div class="wx-summary-pill is-empty">
+            <span>⏳ لم يُجلب الطقس لهذا اليوم بعد — اضغط <b>🔄 جلب الطقس</b> أو أدخله يدوياً بالأسفل.</span>
+           </div>`;
+
     box.innerHTML = `
-    <div class="wx-hour-strip">
+    <div class="wx-hour-strip" style="margin-bottom:0;">
         <div style="display:flex;gap:5px;align-items:center;margin-bottom:6px;flex-wrap:wrap;">
             <span style="font-size:11px;font-weight:bold;color:#0369a1;white-space:nowrap;">📍 المنطقة:</span>
             <select class="inp" style="flex:1;min-width:145px;margin:0;padding:4px 6px;font-size:11px;font-weight:bold;background:white;" onchange="quickSwitchWeatherRegion(this.value)">
@@ -3093,7 +3264,7 @@ function renderWeatherInteractiveStrip(log) {
             <button type="button" class="btn btn-outline btn-sm" style="background:white;padding:3px 7px;font-size:11px;" onclick="captureQuickWeatherGps()" title="التقاط إحداثيات موقعك الحالي عبر GPS">📍 GPS</button>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-            <span style="font-size:11px;font-weight:bold;color:#0369a1;">🕒 ساعة القراءة (تحديث تفاعلي فوري):</span>
+            <span style="font-size:11px;font-weight:bold;color:#0369a1;">🕒 ساعة القراءة المعتمدة بالتقرير:</span>
             <select class="inp" style="width:auto;min-width:112px;margin:0;padding:3px 6px;font-size:11px;font-weight:bold;background:white;" onchange="selectWeatherHour(this.value)">
                 ${hourOpts}
             </select>
@@ -3107,8 +3278,19 @@ function renderWeatherInteractiveStrip(log) {
             }).join('')}
             <span class="wx-hour-chip ${selH === nowH && !quickHours.includes(nowH) ? 'active' : ''}" style="border-color:#0284c7;" onclick="selectWeatherHour('now')"><span>⚡ الآن</span><span style="font-size:10px;">${String(nowH).padStart(2, '0')}:00</span></span>
         </div>
-        ${(selTemp !== '' || wx.tMin !== '' || wx.tMax !== '') ? `<div style="margin-top:5px;font-size:11px;color:#0369a1;font-weight:bold;">${selTemp !== '' ? `🌡️ الحرارة الساعة <b>${String(selH).padStart(2, '0')}:00</b>: <b>${selTemp}°C</b> | ` : ''}الصغرى/العظمى لليوم: <b>${wx.tMin !== '' && wx.tMin != null ? wx.tMin : '-'}° / ${wx.tMax !== '' && wx.tMax != null ? wx.tMax : '-'}°C</b>${wx.sourceTag ? ` <span style="opacity:0.75;">(${esc(wx.sourceTag)})</span>` : ''}</div>` : ''}
+        ${summaryHtml}
     </div>`;
+    syncWeatherManualFieldsDom(log);
+}
+
+async function fetchWithTimeout(url, timeoutMs = 8000) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs) : null;
+    try {
+        return await fetch(url, { cache: 'no-store', ...(ctrl ? { signal: ctrl.signal } : {}) });
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
 }
 
 async function fetchHillaWeather(manualTrigger = false, targetHour = null) {
@@ -3128,36 +3310,58 @@ async function fetchHillaWeather(manualTrigger = false, targetHour = null) {
         if (manualTrigger) showToast('⚠️ لا يوجد اتصال بالإنترنت — يمكنك إدخال قراءات الطقس يدوياً');
         return;
     }
-    if (manualTrigger) showToast(`⏳ جاري جلب طقس ${cityShort} (24 ساعة تفاعلية)...`);
+    if (manualTrigger) showToast(`⏳ جاري جلب طقس ${cityShort}...`);
 
     try {
         const d = state.activeDate;
         const todayMs = new Date(getLocalDateStr(new Date()) + 'T12:00:00').getTime();
         const targetMs = new Date(d + 'T12:00:00').getTime();
         const diffDays = Math.round((todayMs - targetMs) / 86400000);
-        const useArchiveDirectly = diffDays > 60;
+        if (diffDays < -15) {
+            if (manualTrigger) showToast('⚠️ التاريخ المختار بعيد في المستقبل خارج نطاق التوقعات الجوية');
+            return;
+        }
 
         const buildForecastUrl = () =>
             `https://api.open-meteo.com/v1/forecast?latitude=${sLat}&longitude=${sLon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,uv_index_max&hourly=temperature_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,uv_index,precipitation,weather_code&timezone=Asia%2FBaghdad&start_date=${d}&end_date=${d}`;
         const buildArchiveUrl = () =>
             `https://archive-api.open-meteo.com/v1/archive?latitude=${sLat}&longitude=${sLon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&hourly=temperature_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,precipitation,weather_code&timezone=Asia%2FBaghdad&start_date=${d}&end_date=${d}`;
 
-        let isArchive = useArchiveDirectly;
-        let res = await fetch(isArchive ? buildArchiveUrl() : buildForecastUrl(), { cache: 'no-store' });
-        if (!res.ok && !isArchive && diffDays > 0) {
-            isArchive = true;
-            res = await fetch(buildArchiveUrl(), { cache: 'no-store' });
-        }
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
+        const hasValidDailyPayload = (obj) => !!(
+            obj && obj.daily && Array.isArray(obj.daily.time) && obj.daily.time.length > 0 &&
+            Array.isArray(obj.daily.temperature_2m_max) && obj.daily.temperature_2m_max[0] !== null && obj.daily.temperature_2m_max[0] !== undefined
+        );
 
-        if (data && data.daily && data.daily.time && data.daily.time.length > 0) {
+        let isArchive = diffDays > 5;
+        let data = null;
+        try {
+            const res = await fetchWithTimeout(isArchive ? buildArchiveUrl() : buildForecastUrl(), 8000);
+            if (res.ok) data = await res.json();
+        } catch {}
+
+        // Smart cross-fallback between Forecast & Historical Archive for 1..60 days ago!
+        if (!hasValidDailyPayload(data) && diffDays > 0) {
+            const altArchive = !isArchive;
+            try {
+                const resAlt = await fetchWithTimeout(altArchive ? buildArchiveUrl() : buildForecastUrl(), 8000);
+                if (resAlt.ok) {
+                    const altData = await resAlt.json();
+                    if (hasValidDailyPayload(altData)) {
+                        data = altData;
+                        isArchive = altArchive;
+                    }
+                }
+            } catch {}
+        }
+
+        if (hasValidDailyPayload(data)) {
             const hObj = data.hourly || {};
             const parsedTarget = targetHour !== null ? parseInt(targetHour, 10) : NaN;
             const chosenHour = Number.isFinite(parsedTarget)
                 ? Math.max(0, Math.min(23, parsedTarget))
-                : getWeatherHourIndex(wx, true);
+                : getWeatherHourIndex(wx, true, log);
             const preservedManualNote = isAutoWeatherNote(wx.notes) ? '' : wx.notes;
+            const dailyPrecipVal = wxRoundOrEmpty(data.daily.precipitation_sum?.[0], 1);
 
             log.weather = {
                 cond: mapWmoCodeToBilingual(data.daily.weather_code?.[0]),
@@ -3167,7 +3371,9 @@ async function fetchHillaWeather(manualTrigger = false, targetHour = null) {
                 hum: '',
                 uv: !isArchive ? wxRoundOrEmpty(data.daily.uv_index_max?.[0], 1) : '',
                 press: '',
-                precip: wxRoundOrEmpty(data.daily.precipitation_sum?.[0], 1),
+                precip: dailyPrecipVal,
+                dailyPrecipSum: dailyPrecipVal,
+                manualPrecip: false,
                 time: `${String(chosenHour).padStart(2, '0')}:00`,
                 selectedHour: chosenHour,
                 hourTemp: '',
@@ -3185,14 +3391,22 @@ async function fetchHillaWeather(manualTrigger = false, targetHour = null) {
                 }
             };
             applyWeatherHourSnapshot(log, chosenHour);
+            if (_wxManualFieldsOpen === null) _wxManualFieldsOpen = false;
             saveState();
             renderReadingsAndTools(log);
+            renderExportAndIssues(site, log);
             if (manualTrigger) showToast(`✅ تم جلب طقس ${cityShort} (الساعة ${log.weather.time})!`);
         } else if (manualTrigger) {
+            _wxManualFieldsOpen = true;
+            syncWeatherManualFieldsDom(log);
             showToast('⚠️ لم تتوفر بيانات طقس لهذا التاريخ — يمكنك التعبئة يدوياً');
         }
     } catch {
-        if (manualTrigger) showToast('⚠️ تعذر جلب الطقس تلقائياً — تأكد من التاريخ والاتصال أو عبّئه يدوياً');
+        if (manualTrigger) {
+            _wxManualFieldsOpen = true;
+            syncWeatherManualFieldsDom(log);
+            showToast('⚠️ تعذر جلب الطقس تلقائياً — تأكد من الاتصال أو عبّئه يدوياً');
+        }
     }
 }
 
@@ -3550,13 +3764,7 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
     const site = getSite();
     const log = site.logs[targetDate] || getDayLog(targetDate);
     const dayEn = getDayNameEn(targetDate);
-    if (targetDate === state.activeDate) syncIrrigatedZonesFromTasks(false);
-
-    // Auto-calc merged irrigation hours (Section 5C) if empty
-    const mergedIrrHrs = computeMergedIrrigationHours(log, targetDate);
-    if (log.perf && !log.perf.duration && mergedIrrHrs > 0) {
-        log.perf.duration = mergedIrrHrs.toFixed(1);
-    }
+    syncIrrigatedZonesFromTasks(false, log, targetDate);
 
     const { photos, taskPhotoRefs, taskPhotoLinks, meterPhotoRefs, meterPhotoLinks, sickPlants, activeIssues, issuePhotoRefs, issuePhotoLinks, irPhotoRefs, irPhotoLinks, sdlPhotoRefs, sdlPhotoLinks, mlPhotoRefs, mlPhotoLinks, driveFolderLink } = collectTodayPhotos(targetDate);
 
@@ -3884,16 +4092,17 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
         }
 
         const wx = ensureWeatherObj(log);
+        const wxEntered = hasWeatherData(wx);
         const safeWxNum = (v, fallback = null) => (v !== '' && v !== null && v !== undefined && Number.isFinite(Number(v))) ? Number(v) : fallback;
-        ws.getCell('B13').value = fmtDflLang(wx.cond || 'Clear / صافي', dflLang);
-        ws.getCell('C13').value = safeWxNum(wx.tMin);
-        ws.getCell('D13').value = safeWxNum(wx.tMax);
-        ws.getCell('E13').value = (wx.wind !== '' && wx.wind != null && Number.isFinite(Number(wx.wind))) ? `${wx.wind} km/h` : null;
-        ws.getCell('F13').value = safeWxNum(wx.hum);
-        ws.getCell('G13').value = safeWxNum(wx.uv);
-        ws.getCell('H13').value = safeWxNum(wx.press);
-        ws.getCell('I13').value = safeWxNum(wx.precip, 0);
-        ws.getCell('J13').value = wx.time || '08:00';
+        ws.getCell('B13').value = wxEntered ? fmtDflLang(wx.cond || '', dflLang) : '';
+        ws.getCell('C13').value = wxEntered ? safeWxNum(wx.tMin) : null;
+        ws.getCell('D13').value = wxEntered ? safeWxNum(wx.tMax) : null;
+        ws.getCell('E13').value = (wxEntered && wx.wind !== '' && wx.wind != null && Number.isFinite(Number(wx.wind))) ? `${wx.wind} km/h` : null;
+        ws.getCell('F13').value = wxEntered ? safeWxNum(wx.hum) : null;
+        ws.getCell('G13').value = wxEntered ? safeWxNum(wx.uv) : null;
+        ws.getCell('H13').value = wxEntered ? safeWxNum(wx.press) : null;
+        ws.getCell('I13').value = wxEntered ? safeWxNum(wx.precip, 0) : null;
+        ws.getCell('J13').value = wxEntered ? (wx.time || '08:00') : '';
         ws.getCell('K13').value = wx.notes || '';
         ws.getRow(14).hidden = true;
 
@@ -4065,11 +4274,7 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
             rowObj.hidden = false;
             ws.getCell(`H${r}`).value = { formula: `IF(OR(F${r}="",G${r}=""),"",G${r}-F${r})` };
             if (m) {
-                ws.getCell(`A${r}`).value = i + 1;
-                ws.getCell(`B${r}`).value = m.name;
-                ws.getCell(`E${r}`).value = fmtDflLang(m.visual || 'Clear / صافية', dflLang);
-                ws.getCell(`F${r}`).value = m.status === 'working' ? (parseFloat(m.prev) || 0) : null;
-                ws.getCell(`G${r}`).value = (m.status === 'working' && m.curr !== '') ? parseFloat(m.curr) : null;
+                const hasCurrReading = (m.status === 'working' && m.curr !== '' && m.curr !== null && m.curr !== undefined && !isNaN(parseFloat(m.curr)));
                 const mRef = meterPhotoRefs[i] || '';
                 const mLinks = (meterPhotoLinks[i] || []).filter(Boolean);
                 const noteParts = [];
@@ -4077,6 +4282,12 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
                 else if (m.note) noteParts.push(m.note);
                 if (mRef) noteParts.push(mRef);
                 const txt = noteParts.join(' | ');
+
+                ws.getCell(`A${r}`).value = i + 1;
+                ws.getCell(`B${r}`).value = m.name;
+                ws.getCell(`E${r}`).value = hasCurrReading ? fmtDflLang(m.visual || 'Clear / صافية', dflLang) : '';
+                ws.getCell(`F${r}`).value = hasCurrReading ? (parseFloat(m.prev) || 0) : null;
+                ws.getCell(`G${r}`).value = hasCurrReading ? parseFloat(m.curr) : null;
                 if (mLinks.length > 0) {
                     const ic = ws.getCell(`I${r}`);
                     ic.value = { text: txt, hyperlink: mLinks[0] };
@@ -4101,7 +4312,8 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
             perfParts.push(`Pump: ${log.machinery.pumpHrs || 0}h, Gen: ${log.machinery.genHrs || 0}h`);
         }
         const perfText = perfParts.join(' | ');
-        ws.getCell(`B${83 + off}`).value = fmtDflLang(log.perf.status || 'جيد', dflLang);
+        const effPerfStatus = getEffectivePerfStatus(log);
+        ws.getCell(`B${83 + off}`).value = fmtPerfStatusDfl(effPerfStatus, dflLang);
         ws.getCell(`E${83 + off}`).value = log.perf.duration ? `${log.perf.duration} hrs` : '';
         ws.getCell(`B${84 + off}`).value = log.perf.zonesIrrigated || '';
         ws.getCell(`E${84 + off}`).value = log.perf.pressureNotes || '';
@@ -4754,6 +4966,9 @@ function normalizeState() {
             mutahida: {
                 id: 'mutahida',
                 name: 'Almutahida — Hilla  /  المتحدة — الحلة',
+                lat: 32.6105,
+                lon: 44.3828,
+                cityLabel: 'بابل — المحاويل (Mahawil)',
                 nextDfl: 187,
                 zones: [...MASTER_ZONES],
                 meters: [{ id: 'm1', name: 'Serious of B1 Tank 2', lastReading: 14753 }],
@@ -4791,7 +5006,7 @@ function normalizeState() {
         if (!s.nextDfl) s.nextDfl = 187;
         if (typeof s.lat !== 'number' || isNaN(s.lat)) s.lat = 32.6105;
         if (typeof s.lon !== 'number' || isNaN(s.lon)) s.lon = 44.3828;
-        if (!s.cityLabel) s.cityLabel = 'بابل — المحاويل / الحلة (Babil)';
+        if (!s.cityLabel || s.cityLabel === 'بابل — المحاويل / الحلة (Babil)') s.cityLabel = 'بابل — المحاويل (Mahawil)';
         // V18.1: Backwards-compatibility normalizer for logs imported from older versions (V8..V17.2)
         s.issues.forEach(iss => ensurePhotosArr(iss));
         s.inventory.forEach(z => {
@@ -4933,14 +5148,14 @@ function saveState(immediate = false) {
     try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (lsErr) { if (!db) showToast(uiTr('⚠️ مساحة المتصفح ممتلئة — احفظ نسخة احتياطية ونظّف الصور القديمة!', '⚠️ Storage full — export backup & purge old photos!')); }
     const flushIdb = () => {
         if (!db) {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.0'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.1'; }
             return;
         }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(state, 'root');
-            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.0'; } };
+            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.1'; } };
         } catch {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.0'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.1'; }
         }
     };
     clearTimeout(saveTimer);
@@ -5078,7 +5293,7 @@ function getDayLog(dateStr = state.activeDate) {
             gauges: site.gauges.map(g => ({ id: g.id, name: g.name, normal: g.normal, val: '', note: '' })),
             machinery: { pumpHrs: '', genHrs: '' },
             moisture: [1, 2, 3, 4, 5].map(n => ({ id: n, zone: '', pct: '', note: '' })),
-            perf: { status: 'جيد', duration: '', zonesIrrigated: '', zonesManualEdit: false, pressureNotes: '', notes: '' },
+            perf: { status: 'لا يوجد ري', statusManual: false, duration: '', durationManual: false, zonesIrrigated: '', zonesManualEdit: false, pressureNotes: '', notes: '' },
             tools: [],
             incidents: [],
             sdls: [],
@@ -5096,7 +5311,7 @@ function getDayLog(dateStr = state.activeDate) {
     if (!l.incidents) l.incidents = [];
     if (!l.sdls) l.sdls = [];
     if (!l.maintenances) l.maintenances = [];
-    if (!l.perf) l.perf = { status: 'جيد', duration: '', zonesIrrigated: '', zonesManualEdit: false, pressureNotes: '', notes: '' };
+    if (!l.perf) l.perf = { status: 'لا يوجد ري', statusManual: false, duration: '', durationManual: false, zonesIrrigated: '', zonesManualEdit: false, pressureNotes: '', notes: '' };
     l.tasks.forEach(t => ensurePhotosArr(t));
     // Auto-sync meter prev reading from nearest prior day if today's curr is still empty and prev wasn't manually overridden
     let meterSynced = false;
@@ -8395,8 +8610,14 @@ function applyCustomTime(targetType, targetIdx, targetInputId) {
     closeModal();
 
     if (targetType === 'perf') {
-        getDayLog().perf.duration = (h + m / 60).toFixed(2);
-        saveState(); renderReadingsAndTools(getDayLog());
+        pushUndo('تحديد مدة تشغيل الري');
+        const pLog = getDayLog();
+        pLog.perf.duration = (h + m / 60).toFixed(2);
+        pLog.perf.durationManual = true;
+        if (!pLog.perf.statusManual && parseFloat(pLog.perf.duration) > 0 && pLog.perf.status === 'لا يوجد ري') {
+            pLog.perf.status = 'جيد';
+        }
+        saveState(); renderReadingsAndTools(pLog);
     } else if (targetType === 'select_el' && targetInputId) {
         const sel = document.getElementById(targetInputId);
         if (sel) {
@@ -8670,6 +8891,33 @@ function revertActivityEntry(aid) {
     } else if (rv.type === 'gauge_val') {
         const g = (log.gauges || []).find(x => x.id === rv.gaugeId);
         if (g) { g.val = rv.oldVal; ok = true; }
+    } else if (rv.type === 'gauge_note') {
+        const g = (log.gauges || []).find(x => x.id === rv.gaugeId);
+        if (g) { g.note = rv.oldVal; ok = true; }
+    } else if (rv.type === 'wx_field') {
+        const wx = ensureWeatherObj(log);
+        wx[rv.field] = rv.oldVal;
+        ok = true;
+    } else if (rv.type === 'perf_field') {
+        if (log.perf) {
+            log.perf[rv.field] = rv.oldVal;
+            if (rv.oldManual !== undefined) {
+                if (rv.field === 'status') log.perf.statusManual = rv.oldManual;
+                if (rv.field === 'duration') log.perf.durationManual = rv.oldManual;
+                if (rv.field === 'zonesIrrigated') log.perf.zonesManualEdit = rv.oldManual;
+            }
+            ok = true;
+        }
+    } else if (rv.type === 'moisture_field') {
+        if (log.moisture && log.moisture[rv.idx]) {
+            log.moisture[rv.idx][rv.field] = rv.oldVal;
+            ok = true;
+        }
+    } else if (rv.type === 'machinery_field') {
+        if (log.machinery) {
+            log.machinery[rv.field] = rv.oldVal;
+            ok = true;
+        }
     } else if (rv.type === 'restore_tools' && Array.isArray(rv.oldTools)) {
         log.tools = JSON.parse(JSON.stringify(rv.oldTools));
         ok = true;
@@ -8826,30 +9074,43 @@ function checkTaskTimers() {
 setInterval(checkTaskTimers, 15000);
 
 /* ================= Auto-Sync Irrigated Zones & Hours ================= */
-function syncIrrigatedZonesFromTasks(force = false) {
-    const log = getDayLog();
-    if (!force && log.perf.zonesManualEdit) return;
-    const completedIrrZones = [];
-    log.tasks.forEach(t => {
-        if (t.task.includes('Irrigation') && t.status.includes('Completed')) {
-            (t.zones || '').split(',').map(z => z.trim()).filter(Boolean).forEach(z => {
-                if (!completedIrrZones.includes(z)) completedIrrZones.push(z);
-            });
-        }
-    });
-    log.perf.zonesIrrigated = completedIrrZones.join(', ');
-    let autoIrrMins = 0;
-    log.tasks.forEach(t => {
-        if (t.task.includes('Irrigation') && (t.status.includes('Completed') || t.status.includes('Progress'))) {
-            autoIrrMins += parseDurationToMins(getTaskReportDurationStr(t));
-        }
-    });
-    if (autoIrrMins > 0) log.perf.duration = (autoIrrMins / 60).toFixed(1);
+function syncIrrigatedZonesFromTasks(force = false, logOverride = null, dateOverride = null) {
+    const targetDate = dateOverride || state.activeDate;
+    const log = logOverride || getDayLog(targetDate);
+    if (!log) return;
+    if (!log.perf || typeof log.perf !== 'object') {
+        log.perf = { status: 'لا يوجد ري', statusManual: false, duration: '', durationManual: false, zonesIrrigated: '', zonesManualEdit: false, pressureNotes: '', notes: '' };
+    }
+
+    if (force || !log.perf.zonesManualEdit) {
+        const completedIrrZones = [];
+        (log.tasks || []).forEach(t => {
+            if ((String(t.task || '').includes('Irrigation') || t.isTanker) && String(t.status || '').includes('Completed')) {
+                (t.zones || '').split(',').map(z => z.trim()).filter(Boolean).forEach(z => {
+                    if (!completedIrrZones.includes(z)) completedIrrZones.push(z);
+                });
+            }
+        });
+        log.perf.zonesIrrigated = completedIrrZones.join(', ');
+        if (force) log.perf.zonesManualEdit = false;
+    }
+
+    // Unified net merged irrigation hours calculation (clears stale hours if irrigation tasks were removed/uncompleted!)
+    if (force || !log.perf.durationManual) {
+        const mergedHrs = computeMergedIrrigationHours(log, targetDate);
+        log.perf.duration = mergedHrs > 0 ? mergedHrs.toFixed(1) : '';
+        if (force) log.perf.durationManual = false;
+    }
+
+    // Smart auto-status: 'لا يوجد ري' when no irrigation ran today, 'جيد' once irrigation runs (unless manually overridden)
+    if (!log.perf.statusManual) {
+        log.perf.status = dayHasActiveIrrigation(log) ? 'جيد' : 'لا يوجد ري';
+    }
+
     if (force) {
-        log.perf.zonesManualEdit = false;
         saveState();
         renderReadingsAndTools(log);
-        showToast('🔄 تم تحديث المناطق المروية من المهام المكتملة');
+        showToast('🔄 تم تحديث المناطق وساعات وحالة نظام الري من المهام');
     }
 }
 
@@ -8871,11 +9132,15 @@ function computeMergedIrrigationHours(log = getDayLog(), dateStr = state.activeD
 
 function calcIrrigationHoursFromTasks() {
     const log = getDayLog();
-    const hrs = computeMergedIrrigationHours(log, state.activeDate).toFixed(1);
-    log.perf.duration = hrs;
+    const numHrs = computeMergedIrrigationHours(log, state.activeDate);
+    log.perf.duration = numHrs > 0 ? numHrs.toFixed(1) : '';
+    log.perf.durationManual = false;
+    if (!log.perf.statusManual) {
+        log.perf.status = dayHasActiveIrrigation(log) ? 'جيد' : 'لا يوجد ري';
+    }
     saveState();
     renderReadingsAndTools(log);
-    showToast(`⏱️ صافي ساعات تشغيل نظام الري (بعد دمج الأوقات المتداخلة): ${hrs} ساعة`);
+    showToast(numHrs > 0 ? `⏱️ صافي ساعات تشغيل نظام الري (بعد دمج التداخل): ${numHrs.toFixed(1)} ساعة` : '⏸️ لا توجد مهام ري جارية أو مكتملة اليوم (0 ساعة)');
 }
 
 /* ================= Rendering & Navigation ================= */
@@ -8904,7 +9169,8 @@ function renderAll() {
 
     const hr = new Date().getHours();
     const isShiftEdge = (hr >= 7 && hr <= 9) || (hr >= 15 && hr <= 18);
-    const missingMeterPhoto = log.meters.some(m => ensurePhotosArr(m).length === 0);
+    const hasIrrToday = dayHasActiveIrrigation(log);
+    const missingMeterPhoto = hasIrrToday && log.meters.some(m => m.status === 'working' && ensurePhotosArr(m).length === 0);
     document.getElementById('meterReminderBar').classList.toggle('show', isShiftEdge && missingMeterPhoto);
 
     document.body.classList.toggle('alpha-pad', state.activeTab === 'inv' && activeInvZoneId !== null);
@@ -8943,7 +9209,7 @@ function switchTab(tabId, fromBack = false) {
     setTimeout(triggerAllAutoGrows, 20);
 }
 
-function onDateChange(val) { if (!val) return; state.activeDate = val; getDayLog(val); saveState(); renderAll(); }
+function onDateChange(val) { if (!val) return; state.activeDate = val; _wxManualFieldsOpen = null; getDayLog(val); saveState(); renderAll(); fetchHillaWeather(false); }
 function onDflNumChange(val) {
     const n = parseInt(val, 10);
     if (!isNaN(n) && n > 0) {
@@ -12144,6 +12410,7 @@ function renderReadingsAndTools(log) {
                 <div style="display:flex;gap:3px;flex-wrap:wrap;">
                     <button class="btn btn-sm ${!isFaulty ? 'btn-green' : 'btn-outline'}" onclick="setMeterStatus(${idx},'working')">شغال</button>
                     <button class="btn btn-sm ${isFaulty ? 'btn-red' : 'btn-outline'}" onclick="setMeterStatus(${idx},'faulty')">عاطل</button>
+                    ${!isFaulty ? `<button class="btn btn-sm btn-outline" style="color:#0369a1;border-color:#7dd3fc;" onclick="setMeterZeroUsage(${idx})" title="تثبيت نفس القراءة السابقة (استهلاك 0 m³)">= بلا صرف (0)</button>` : ''}
                     <button class="btn btn-sm btn-outline" onclick="pullPrevMeterReading(${idx})" title="جلب آخر قراءة سابقة من الأرشيف">🔄 الأمس</button>
                     <button class="btn btn-sm btn-blue" onclick="openPhotoSourceChoice('meter', ${idx})">📸 (${mPhotos.length})</button>
                     <button class="btn btn-sm btn-outline" onclick="clearMeterReading(${idx})" title="مسح القراءة">🧹</button>
@@ -12174,17 +12441,51 @@ function renderReadingsAndTools(log) {
         </div>`;
     }).join('');
 
+    const effStatus = getEffectivePerfStatus(log);
+    if (!log.perf.statusManual && log.perf.status !== effStatus) {
+        log.perf.status = effStatus;
+    }
     document.getElementById('irrigatedZonesInput').value = log.perf.zonesIrrigated || '';
-    document.getElementById('sysStatusSelect').value = log.perf.status || 'جيد';
+    const stSel = document.getElementById('sysStatusSelect');
+    if (stSel) stSel.value = effStatus;
+
+    const modeBadge = document.getElementById('perfAutoModeBadge');
+    if (modeBadge) {
+        if (log.perf.statusManual) {
+            modeBadge.className = 'perf-mode-pill is-manual';
+            modeBadge.textContent = '✋ يدوي (إرجاع للتلقائي ↺)';
+        } else if (effStatus === 'لا يوجد ري') {
+            modeBadge.className = 'perf-mode-pill is-no-irr';
+            modeBadge.textContent = '⏸️ تلقائي: لا يوجد ري';
+        } else {
+            modeBadge.className = 'perf-mode-pill';
+            modeBadge.textContent = '🔄 تلقائي: يوجد ري';
+        }
+    }
 
     const durSel = document.getElementById('sysDurationSelect');
     const curDur = log.perf.duration || '';
     const perfOpts = ['', '0.5', '1.0', '1.5', '2.0', '2.5', '3.0', '3.5', '4.0', '4.5', '5.0', '6.0'];
     durSel.innerHTML = (curDur && !perfOpts.includes(String(curDur)) ? `<option value="${esc(curDur)}" selected>${esc(curDur)} س</option>` : '') +
-        perfOpts.map(v => `<option value="${v}" ${String(curDur) === v ? 'selected' : ''}>${v ? v + ' ساعة' : 'اختر المدة...'}</option>`).join('');
+        perfOpts.map(v => `<option value="${v}" ${String(curDur) === v ? 'selected' : ''}>${v ? v + ' ساعة' : 'بدون مدة (—)'}</option>`).join('');
 
     document.getElementById('pressureNotesInput').value = log.perf.pressureNotes || '';
     document.getElementById('sysNotesInput').value = log.perf.notes || '';
+
+    const filledGaugesCnt = (log.gauges || []).filter(g => g.val !== '' && g.val != null).length;
+    const gBadge = document.getElementById('gaugesCountBadge');
+    if (gBadge) {
+        gBadge.textContent = `${filledGaugesCnt}/${(log.gauges || []).length} مدخلة`;
+        gBadge.style.background = filledGaugesCnt > 0 ? '#dcfce7' : '#f1f5f9';
+        gBadge.style.color = filledGaugesCnt > 0 ? '#166534' : 'var(--muted)';
+    }
+    const hasGaugeData = (log.gauges || []).some(g => (g.val !== '' && g.val != null) || (g.note && g.note.trim()));
+    const gWrap = document.getElementById('gaugesBodyWrap');
+    const gIco = document.getElementById('gaugesToggleIco');
+    if (gWrap && hasGaugeData && gWrap.style.display === 'none') {
+        gWrap.style.display = 'block';
+        if (gIco) gIco.textContent = '▲ طي';
+    }
 
     document.getElementById('gaugesContainer').innerHTML = log.gauges.map((g, idx) => {
         const v = parseFloat(g.val);
@@ -12196,7 +12497,8 @@ function renderReadingsAndTools(log) {
                 <span style="font-size:11px;color:var(--red);cursor:pointer;" onclick="deleteGauge(${idx})">✕</span>
             </div>
             <div style="font-size:10px;color:var(--muted);margin-bottom:5px;">الطبيعي: ${g.normal} bar</div>
-            <input type="number" step="0.1" class="inp" style="margin:0;padding:6px;text-align:center;font-weight:bold;" value="${esc(g.val)}" placeholder="bar" onchange="updateGaugeVal(${idx}, this.value)">
+            <input type="number" step="0.1" class="inp" style="margin:0 0 4px 0;padding:6px;text-align:center;font-weight:bold;" value="${esc(g.val)}" placeholder="القراءة (bar)" onchange="updateGaugeVal(${idx}, this.value)">
+            <input type="text" class="inp" style="margin:0;padding:4px 6px;font-size:11px;" value="${esc(g.note || '')}" placeholder="ملاحظة المقياس (اختياري)..." onchange="updateGaugeNote(${idx}, this.value)">
         </div>`;
     }).join('');
 
@@ -12408,22 +12710,108 @@ function addCustomGauge() {
             site.logs[fd].gauges.push({ id, name: cleanName, normal: 2.0, val: '', note: '' });
         }
     });
+    const gWrap = document.getElementById('gaugesBodyWrap');
+    const gIco = document.getElementById('gaugesToggleIco');
+    if (gWrap) { gWrap.style.display = 'block'; if (gIco) gIco.textContent = '▲ طي'; }
     saveState(); renderReadingsAndTools(log);
 }
+function setMeterZeroUsage(idx) {
+    const log = getDayLog();
+    const m = (log.meters || [])[idx];
+    if (!m || m.status === 'faulty') return;
+    const prevVal = (m.prev !== '' && m.prev != null) ? String(m.prev) : '0';
+    updateMeterField(idx, 'curr', prevVal);
+    showToast(`💧 تم تثبيت قراءة ${m.name} بدون استهلاك (0 m³)`);
+}
+
+function updateGaugeNote(idx, v) {
+    const log = getDayLog();
+    const g = (log.gauges || [])[idx];
+    if (!g) return;
+    const clean = applySpellAndDictationGuard(String(v || '')).text;
+    const oldVal = g.note || '';
+    if (oldVal === clean) return;
+    pushUndo('تعديل ملاحظة مقياس الضغط');
+    g.note = clean;
+    recordActivity({
+        sec: 'tools', label: `ملاحظة ضغط ${g.name}`,
+        before: oldVal || '-', after: clean || '-',
+        jump: { tab: 'tools' },
+        revert: { type: 'gauge_note', gaugeId: g.id, oldVal }
+    });
+    saveState();
+    renderReadingsAndTools(log);
+}
+
 function updateMachinery(k, v) {
     const log = getDayLog();
+    const oldVal = log.machinery[k] || '';
+    if (String(oldVal) === String(v ?? '')) return;
+    pushUndo('تعديل ساعات الآليات');
     log.machinery[k] = v;
+    recordActivity({
+        sec: 'tools', label: k === 'pumpHrs' ? 'ساعات المضخة' : 'ساعات المولدة',
+        before: String(oldVal || '-'), after: String(v || '-'),
+        jump: { tab: 'tools' },
+        revert: { type: 'machinery_field', field: k, oldVal }
+    });
     saveState();
 }
+
 function updatePerfField(k, v) {
     const log = getDayLog();
-    const res = applySpellAndDictationGuard(v);
-    log.perf[k] = res.text;
+    if (!log.perf) log.perf = {};
+    const nextVal = (k === 'status' || k === 'duration') ? String(v ?? '') : applySpellAndDictationGuard(String(v ?? '')).text;
+    const oldVal = log.perf[k] ?? '';
+    const oldManual = k === 'status' ? !!log.perf.statusManual : (k === 'duration' ? !!log.perf.durationManual : !!log.perf.zonesManualEdit);
+    if (String(oldVal) === nextVal && (k !== 'status' || log.perf.statusManual)) return;
+    pushUndo('تعديل أداء نظام الري');
+    log.perf[k] = nextVal;
+    if (k === 'status') log.perf.statusManual = true;
+    if (k === 'duration') log.perf.durationManual = (nextVal !== '');
     if (k === 'zonesIrrigated') log.perf.zonesManualEdit = true;
+    recordActivity({
+        sec: 'tools', label: `أداء الري (${k})`,
+        before: String(oldVal || '—'), after: String(nextVal || '—'),
+        jump: { tab: 'tools' },
+        revert: { type: 'perf_field', field: k, oldVal, oldManual }
+    });
+    saveState();
+    renderReadingsAndTools(log);
+}
+
+function resetPerfStatusToAuto() {
+    const log = getDayLog();
+    if (!log.perf) return;
+    pushUndo('إرجاع حالة نظام الري للوضع التلقائي');
+    log.perf.statusManual = false;
+    log.perf.durationManual = false;
+    syncIrrigatedZonesFromTasks(false, log, state.activeDate);
+    saveState();
+    renderReadingsAndTools(log);
+    showToast(`🔄 تم ضبط حالة نظام الري تلقائياً: ${log.perf.status}`);
+}
+
+function setPerfNotePreset(txt) {
+    updatePerfField('notes', txt);
+}
+
+function updateMoisture(idx, k, v) {
+    const log = getDayLog();
+    if (!log.moisture || !log.moisture[idx]) return;
+    const oldVal = log.moisture[idx][k] ?? '';
+    const nextVal = k === 'note' ? applySpellAndDictationGuard(String(v ?? '')).text : v;
+    if (String(oldVal) === String(nextVal ?? '')) return;
+    pushUndo('تعديل قراءة الرطوبة');
+    log.moisture[idx][k] = nextVal;
+    recordActivity({
+        sec: 'tools', label: `رطوبة #${idx + 1} (${k})`,
+        before: String(oldVal || '-'), after: String(nextVal || '-'),
+        jump: { tab: 'tools' },
+        revert: { type: 'moisture_field', idx, field: k, oldVal }
+    });
     saveState();
 }
-function setPerfNotePreset(txt) { getDayLog().perf.notes = txt; saveState(); renderReadingsAndTools(getDayLog()); }
-function updateMoisture(idx, k, v) { getDayLog().moisture[idx][k] = v; saveState(); }
 function copyYesterdayTools() {
     const site = getSite();
     const prevDate = Object.keys(site.logs).sort().filter(d => d < state.activeDate).pop();
@@ -18590,7 +18978,8 @@ function openDayClosingWizardModal() {
     const log = getDayLog();
     const wx = ensureWeatherObj(log);
     const openProg = (log.tasks || []).filter(t => t.status.includes('Progress') && !t.stoppedForToday && !t.fixedEndTime);
-    const missingMeters = (log.meters || []).filter(m => m.status === 'working' && m.curr === '');
+    const hasIrrToday = dayHasActiveIrrigation(log);
+    const missingMeters = hasIrrToday ? (log.meters || []).filter(m => m.status === 'working' && m.curr === '') : [];
     const hasOar = Boolean(log.oar && log.oar.obs && log.oar.obs.trim());
     const { photos } = collectTodayPhotos();
     const unlinkedPhotos = photos.filter(p => !p.driveLink).length;
@@ -18603,7 +18992,7 @@ function openDayClosingWizardModal() {
                 ${openProg.length ? `<button class="btn btn-orange btn-sm" onclick="fixAllOpenTasksForExport('wizard')">⏹️ تثبيت الكل</button>` : ''}
             </div>
             <div class="meter-card" style="padding:8px;margin:0;border-right:4px solid ${missingMeters.length ? 'var(--red)' : 'var(--primary)'};display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                <span style="font-size:12px;">2️⃣ <b>قراءة عدادات المياه:</b> ${missingMeters.length ? `${missingMeters.length} عداد ناقص` : '✅ مكتملة'}</span>
+                <span style="font-size:12px;">2️⃣ <b>قراءة عدادات المياه:</b> ${missingMeters.length ? `${missingMeters.length} عداد ناقص` : (hasIrrToday ? '✅ مكتملة' : '✅ لا يوجد ري اليوم (اختياري)')}</span>
                 ${missingMeters.length ? `<button class="btn btn-blue btn-sm" onclick="closeModal();switchTab('tools')">↗️ إدخال</button>` : ''}
             </div>
             <div class="meter-card" style="padding:8px;margin:0;border-right:4px solid ${(!wx.cond || wx.tMax === '') ? 'var(--orange)' : 'var(--primary)'};display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -18645,7 +19034,8 @@ function buildShiftWhatsAppText(level = 'quick', langOverride = null) {
     const doneTasks = (log.tasks || []).filter(t => t.status.includes('Completed'));
     const progTasks = (log.tasks || []).filter(t => t.status.includes('Progress'));
     const blockedTasks = (log.tasks || []).filter(t => t.status.includes('Blocked'));
-    const perfStatusDisp = fmtDflLang(log.perf.status || 'جيد', dflLang);
+    const effPerfSt = getEffectivePerfStatus(log);
+    const perfStatusDisp = fmtPerfStatusDfl(effPerfSt, dflLang) || '—';
 
     const meterLines = (log.meters || []).map(m => {
         if (m.status === 'faulty') return isEn ? `• ${m.name}: Faulty (${m.note || '-'})` : `• ${m.name}: عاطل (${m.note || ''})`;
@@ -18662,7 +19052,7 @@ function buildShiftWhatsAppText(level = 'quick', langOverride = null) {
                 `📅 ${state.activeDate} (${dayEn}) | 📑 DFL-${log.dflNum}`,
                 `👷 Crew: ${pres} / ${log.attendance.length} present` + (absNames.length ? ` (Absent: ${absNames.join(', ')})` : ''),
                 `📋 Tasks: ${doneTasks.length}/${log.tasks.length} completed` + (progZ ? ` | 🔵 Active: ${progZ}` : '') + (blockedZ ? ` | 🛑 Blocked: ${blockedZ}` : ''),
-                `💧 Tanker: ${totalTk.toLocaleString()} L${totalTrips ? ` (${totalTrips} trips)` : ''} | System: ${fmtDflLang(log.perf.status || 'جيد', 'en')}`,
+                `💧 Tanker: ${totalTk.toLocaleString()} L${totalTrips ? ` (${totalTrips} trips)` : ''} | System: ${fmtPerfStatusDfl(effPerfSt, 'en') || '—'}`,
                 log.driveFolderLink ? `🔗 Photos Folder: ${log.driveFolderLink}` : ''
             ].filter(Boolean).join('\n');
         }
@@ -18687,7 +19077,7 @@ function buildShiftWhatsAppText(level = 'quick', langOverride = null) {
             `💧 *Water & Network:*`,
             ...meterLines,
             totalTk > 0 ? `• Water Tanker: ${totalTk.toLocaleString()} L (${(totalTk / 1000).toFixed(1)} m³ — ${totalTrips} trips)` : '',
-            `• System Status: ${fmtDflLang(log.perf.status || 'جيد', 'en')} | Irr. Hours: ${log.perf.duration || '-'} hrs | Zones: ${log.perf.zonesIrrigated || '-'}`,
+            `• System Status: ${fmtPerfStatusDfl(effPerfSt, 'en') || '—'} | Irr. Hours: ${log.perf.duration || '-'} hrs | Zones: ${log.perf.zonesIrrigated || '-'}`,
             ``,
             `✅ *Completed Tasks (${doneTasks.length}/${log.tasks.length}):*`,
             ...(doneTasks.length ? doneTasks.map(t => `• [${t.zones}] ${fmtDflLang(t.task, 'en')}${t.desc ? ' — ' + fmtDflLang(t.desc, 'en') : ''} (${getTaskDisplayTimeRangeStr(t)} | ${getTaskReportDurationStr(t)})`) : ['• No completed tasks yet']),
@@ -18885,7 +19275,9 @@ function previewEditPerf(field, val) {
     const log = getDayLog();
     if (!log.perf) log.perf = {};
     pushUndo('تعديل أداء الري من المعاينة');
-    log.perf[field] = String(val || '').trim();
+    log.perf[field] = String(val ?? '').trim();
+    if (field === 'status') log.perf.statusManual = true;
+    if (field === 'duration') log.perf.durationManual = (log.perf[field] !== '');
     if (field === 'zonesIrrigated') log.perf.zonesManualEdit = true;
     saveState(true);
     renderReadingsAndTools(log);
@@ -19082,7 +19474,8 @@ function buildDflPreviewInnerHtml(langOverride = null, editMode = false) {
             ${(log.meters || []).map((m, mIdx) => {
                 const diff = (m.status === 'working' && m.curr !== '' && !isNaN(parseFloat(m.curr))) ? (parseFloat(m.curr) - (parseFloat(m.prev) || 0)).toFixed(1) + ' m³' : '-';
                 if (!editMode || m.status === 'faulty') {
-                    return `<div>• <b>${esc(m.name)}:</b> ${m.status === 'faulty' ? L('عاطل', 'Faulty') : `${m.prev || 0} ⬅️ ${m.curr || '-'} (${diff}) | ${esc(fmtDflLang(m.visual || 'Clear / صافية', dflLang))}`}</div>`;
+                    const hasCurr = m.status === 'working' && m.curr !== '' && m.curr != null;
+                    return `<div>• <b>${esc(m.name)}:</b> ${m.status === 'faulty' ? L('عاطل', 'Faulty') : (hasCurr ? `${m.prev || 0} ⬅️ ${m.curr} (${diff}) | ${esc(fmtDflLang(m.visual || 'Clear / صافية', dflLang))}` : L('لم تُسجّل قراءة اليوم', 'No reading entered today'))}</div>`;
                 }
                 return `<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:3px;">
                     <span>• <b>${esc(m.name)}:</b></span>
@@ -19092,19 +19485,22 @@ function buildDflPreviewInnerHtml(langOverride = null, editMode = false) {
                     <span style="color:#0369a1;font-weight:bold;">(${diff})</span>
                 </div>`;
             }).join('')}
-            ${editMode ? `
+            ${(() => {
+                const effSt = getEffectivePerfStatus(log);
+                return editMode ? `
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px;">
-                    <div><small>حالة النظام:</small><select class="dfl-pe-sel" style="width:100%;" onchange="previewEditPerf('status',this.value)">${Object.keys(PERF_STATUS_BILINGUAL).map(k => `<option value="${esc(k)}" ${(log.perf.status || 'جيد') === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></div>
+                    <div><small>حالة النظام (B83):</small><select class="dfl-pe-sel" style="width:100%;" onchange="previewEditPerf('status',this.value)">${Object.keys(PERF_STATUS_BILINGUAL).map(k => `<option value="${esc(k)}" ${effSt === k ? 'selected' : ''}>${esc(k || '— فارغ —')}</option>`).join('')}</select></div>
                     <div><small>المدة (ساعات):</small><input class="dfl-pe-inp" value="${esc(log.perf.duration || '')}" onchange="previewEditPerf('duration',this.value)"></div>
                 </div>
                 <div style="margin-top:4px;"><small>المناطق المروية:</small><input class="dfl-pe-inp" value="${esc(log.perf.zonesIrrigated || '')}" onchange="previewEditPerf('zonesIrrigated',this.value)"></div>
                 <div style="margin-top:4px;"><small>ملاحظات الأداء:</small><input class="dfl-pe-inp" value="${esc(log.perf.notes || '')}" onchange="previewEditPerf('notes',this.value)"></div>
                 ${(log.gauges && log.gauges.length) ? `<div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;"><small><b>مقاييس الضغط:</b></small>${log.gauges.map((g, gI) => `<span style="display:inline-flex;align-items:center;gap:2px;"><small>${esc(g.name)}:</small><input type="number" step="0.1" class="dfl-pe-inp" style="width:46px;" value="${esc(g.val || '')}" onchange="previewEditGauge(${gI},this.value)"></span>`).join('')}</div>` : ''}
-            ` : `
-                <div><b>${L('حالة النظام:', 'System Status:')}</b> ${esc(fmtDflLang(log.perf.status || 'جيد', dflLang))} | <b>${L('المدة:', 'Duration:')}</b> ${esc(log.perf.duration || '-')} ${L('س', 'hrs')} | <b>${L('المناطق المروية:', 'Irrigated Zones:')}</b> ${esc(log.perf.zonesIrrigated || '-')}</div>
+                ` : `
+                <div><b>${L('حالة النظام:', 'System Status:')}</b> ${esc(fmtPerfStatusDfl(effSt, dflLang) || '—')} | <b>${L('المدة:', 'Duration:')}</b> ${esc(log.perf.duration || '-')} ${L('س', 'hrs')} | <b>${L('المناطق المروية:', 'Irrigated Zones:')}</b> ${esc(log.perf.zonesIrrigated || '-')}</div>
                 ${log.perf.notes ? `<div><b>${L('ملاحظات الأداء:', 'Performance Notes:')}</b> ${esc(log.perf.notes)}</div>` : ''}
-                ${(log.gauges || []).some(g => g.val !== '') ? `<div><b>${L('مقاييس الضغط:', 'Bar Gauges:')}</b> ${(log.gauges || []).filter(g => g.val !== '').map(g => `${esc(g.name)}: ${g.val} bar`).join(' | ')}</div>` : ''}
-            `}
+                ${(log.gauges || []).some(g => g.val !== '') ? `<div><b>${L('مقاييس الضغط:', 'Bar Gauges:')}</b> ${(log.gauges || []).filter(g => g.val !== '').map(g => `${esc(g.name)}: ${g.val} bar${g.note ? ' (' + esc(g.note) + ')' : ''}`).join(' | ')}</div>` : ''}
+                `;
+            })()}
         </div>
 
         ${sickPlants.length ? `
@@ -20005,13 +20401,18 @@ function runPreExportCheck(mode = 'direct_excel') {
     const openProgCnt = (log.tasks || []).filter(t => t.status.includes('Progress') && !t.stoppedForToday && !t.fixedEndTime).length;
     const warnings = [];
 
+    const cityShortWarn = ((getSite() && getSite().cityLabel) || 'الموقع').split('(')[0].trim();
+    const hasIrrForCheck = dayHasActiveIrrigation(log);
+    const hasNetIrrForCheck = hasNetworkIrrigationToday(log);
+    const filledGaugesForCheck = (log.gauges || []).filter(g => g.val !== '' && g.val != null).length;
+
     if (openProgCnt > 0) warnings.push({ msg: `توجد <b>${openProgCnt}</b> مهام جارية عدادها مفتوح بعد.`, btn: '⏹️ تثبيت الكل الآن', act: `fixAllOpenTasksForExport('${mode}')` });
-    if (!wx.cond || wx.tMax === '') warnings.push({ msg: 'بيانات طقس الحلة ناقصة.', btn: '🌤️ جلب الطقس', act: `fixWeatherForExport('${mode}')` });
+    if (!hasWeatherData(wx)) warnings.push({ msg: `بيانات طقس (${esc(cityShortWarn)}) ناقصة.`, btn: '🌤️ جلب الطقس', act: `fixWeatherForExport('${mode}')` });
     if (!log.oar || !log.oar.obs || !log.oar.obs.trim()) warnings.push({ msg: 'خلاصة قائد الفريق (OAR) فارغة.', btn: '🔄 توليد ذكي', act: `fixOarForExport('${mode}')` });
     if (unlinkedCnt > 0) warnings.push({ msg: `توجد <b>${unlinkedCnt}</b> صور بدون رابط Google Drive.`, btn: '🔗 لصق الروابط', act: `closeModal();openTodayPhotosGallery()` });
-    if (log.meters.some(m => m.status === 'working' && m.curr === '')) warnings.push({ msg: 'توجد قراءة عداد مياه شغال غير مدخلة.', btn: '↗️ القراءات', act: `closeModal();switchTab('tools')` });
-    if (log.gauges.some(g => g.val === '')) warnings.push({ msg: 'توجد مقاييس ضغط بدون قراءة اليوم.', btn: '↗️ الضغط', act: `closeModal();switchTab('tools')` });
-    if (log.meters.some(m => ensurePhotosArr(m).length === 0)) warnings.push({ msg: 'لم تُلتقط صورة عداد المياه اليوم.', btn: '📸 تصوير', act: `closeModal();jumpToMeters()` });
+    if (hasIrrForCheck && log.meters.some(m => m.status === 'working' && m.curr === '')) warnings.push({ msg: 'توجد قراءة عداد مياه شغال غير مدخلة ليوم ري.', btn: '↗️ القراءات', act: `closeModal();switchTab('tools')` });
+    if (hasNetIrrForCheck && filledGaugesForCheck > 0 && filledGaugesForCheck < log.gauges.length) warnings.push({ msg: `تم إدخال ${filledGaugesForCheck} من ${log.gauges.length} مقاييس ضغط فقط.`, btn: '↗️ الضغط', act: `closeModal();switchTab('tools')` });
+    if (hasIrrForCheck && log.meters.some(m => m.status === 'working' && ensurePhotosArr(m).length === 0)) warnings.push({ msg: 'لم تُلتقط صورة عداد المياه اليوم.', btn: '📸 تصوير', act: `closeModal();jumpToMeters()` });
     if (log.attendance.some(w => !w.status.includes('Absent') && !w.tOut)) warnings.push({ msg: 'يوجد عامل حاضر بدون وقت خروج.', btn: '↗️ الحضور', act: `closeModal();switchTab('att')` });
     if (log.tasks.some(t => t.status.includes('Blocked') && !getTaskHasAnyNotes(t))) warnings.push({ msg: 'توجد مهمة متوقفة بدون كتابة السبب.', btn: '↗️ المهام', act: `closeModal();switchTab('tasks')` });
     if (log.tasks.some(t => !(t.zones || '').trim())) warnings.push({ msg: 'توجد مهمة بدون تحديد المنطقة.', btn: '↗️ المهام', act: `closeModal();switchTab('tasks')` });
@@ -20179,15 +20580,15 @@ async function exportLightweightDFL() {
             B10_outsideWorkerRateIQD: state.company.outsideRate
         },
         section1_weather: {
-            B13_conditions: fmtDflLang(wx.cond || '', dflLang),
-            C13_tempMinC: wx.tMin !== '' ? Number(wx.tMin) : '',
-            D13_tempMaxC: wx.tMax !== '' ? Number(wx.tMax) : '',
-            E13_windSpeed: wx.wind !== '' ? `${wx.wind} km/h` : '',
-            F13_humidityPct: wx.hum !== '' ? Number(wx.hum) : '',
-            G13_uvIndex: wx.uv !== '' ? Number(wx.uv) : '',
-            H13_pressureHpa: wx.press !== '' ? Number(wx.press) : '',
-            I13_precipMm: wx.precip !== '' ? Number(wx.precip) : 0,
-            J13_timeOfRecording: wx.time || '08:00',
+            B13_conditions: hasWeatherData(wx) ? fmtDflLang(wx.cond || '', dflLang) : '',
+            C13_tempMinC: (hasWeatherData(wx) && wx.tMin !== '') ? Number(wx.tMin) : '',
+            D13_tempMaxC: (hasWeatherData(wx) && wx.tMax !== '') ? Number(wx.tMax) : '',
+            E13_windSpeed: (hasWeatherData(wx) && wx.wind !== '') ? `${wx.wind} km/h` : '',
+            F13_humidityPct: (hasWeatherData(wx) && wx.hum !== '') ? Number(wx.hum) : '',
+            G13_uvIndex: (hasWeatherData(wx) && wx.uv !== '') ? Number(wx.uv) : '',
+            H13_pressureHpa: (hasWeatherData(wx) && wx.press !== '') ? Number(wx.press) : '',
+            I13_precipMm: (hasWeatherData(wx) && wx.precip !== '') ? Number(wx.precip) : '',
+            J13_timeOfRecording: hasWeatherData(wx) ? (wx.time || '08:00') : '',
             K13_notes: wx.notes || ''
         },
         section2_attendance: log.attendance.map((w, idx) => ({
@@ -20234,18 +20635,21 @@ async function exportLightweightDFL() {
         })),
         section5_siteReadings: {
             moisture5A: log.moisture.filter(m => m.zone || m.pct),
-            waterMeters5B: log.meters.map((m, idx) => ({
-                name: m.name,
-                status: m.status,
-                visualQuality: m.visual || 'Clear / صافية',
-                prevReading: m.status === 'working' ? (parseFloat(m.prev) || 0) : '',
-                currReading: (m.status === 'working' && m.curr !== '') ? parseFloat(m.curr) : '',
-                notes: m.status === 'faulty' ? `Faulty Meter: ${m.note || 'عاطل'}` : (m.note || ''),
-                imageRef: meterPhotoRefs[idx] || '',
-                driveLinks: (meterPhotoLinks[idx] || []).filter(Boolean)
-            })),
+            waterMeters5B: log.meters.map((m, idx) => {
+                const hasCurr = (m.status === 'working' && m.curr !== '' && m.curr != null && !isNaN(parseFloat(m.curr)));
+                return {
+                    name: m.name,
+                    status: m.status,
+                    visualQuality: hasCurr ? fmtDflLang(m.visual || 'Clear / صافية', dflLang) : '',
+                    prevReading: hasCurr ? (parseFloat(m.prev) || 0) : '',
+                    currReading: hasCurr ? parseFloat(m.curr) : '',
+                    notes: m.status === 'faulty' ? `Faulty Meter: ${m.note || 'عاطل'}` : (m.note || ''),
+                    imageRef: meterPhotoRefs[idx] || '',
+                    driveLinks: (meterPhotoLinks[idx] || []).filter(Boolean)
+                };
+            }),
             irrigationPerformance5C: {
-                B83_systemStatus: log.perf.status,
+                B83_systemStatus: fmtPerfStatusDfl(getEffectivePerfStatus(log), dflLang),
                 E83_durationHrs: log.perf.duration ? `${log.perf.duration} hrs` : '',
                 B84_zonesIrrigated: log.perf.zonesIrrigated,
                 E84_pressureNotes: log.perf.pressureNotes || '',
@@ -21365,7 +21769,7 @@ function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
 async function downloadCompressedBackupWithPhotos() {
     showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
     const cloneState = JSON.parse(JSON.stringify(state));
-    cloneState.schemaVersion = 'V21.0';
+    cloneState.schemaVersion = 'V21.1';
     cloneState.exportScope = 'full_with_photos';
     const compressArr = async arr => {
         if (!Array.isArray(arr) || !arr.length) return [];
@@ -23302,7 +23706,7 @@ function confirmDflExcelImport() {
                 gauges: (targetSite.gauges || []).map(sg => ({ id: sg.id, name: sg.name, normal: sg.normal, val: '', note: '' })),
                 machinery: { pumpHrs: '', genHrs: '' },
                 moisture: [1, 2, 3, 4, 5].map(n => ({ id: n, zone: '', pct: '', note: '' })),
-                perf: { status: 'جيد', duration: '', zonesIrrigated: '', zonesManualEdit: false, pressureNotes: '', notes: '' },
+                perf: { status: 'لا يوجد ري', statusManual: false, duration: '', durationManual: false, zonesIrrigated: '', zonesManualEdit: false, pressureNotes: '', notes: '' },
                 tools: [],
                 incidents: [],
                 sdls: [],
@@ -23691,7 +24095,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             navigator.serviceWorker.register('./sw.js').then(reg => {
                 reg.update().catch(() => {});
                 const pill = document.getElementById('savePill');
-                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V21.0 أوفلاين';
+                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V21.1 أوفلاين';
             }).catch(() => {});
         }
     } catch (e) {}
@@ -23708,7 +24112,7 @@ function openHeaderMoreMenuModal() {
     const mode = (state.company && state.company.themeMode) || 'light';
     const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
     openModal(`
-        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V21.0)</h3>
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V21.1)</h3>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
