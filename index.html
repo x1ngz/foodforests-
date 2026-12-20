@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V20.7</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V20.8</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -341,6 +341,36 @@
         .inv-mini-badges { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
         .inv-mini-badge { font-size: 10px; font-weight: bold; padding: 1px 6px; border-radius: 99px; color: #0f172a; border: 1px solid rgba(0,0,0,0.1); }
         .stop-btn-active { background: #fee2e2 !important; color: #dc2626 !important; border-color: #fca5a5 !important; }
+        /* V20.8: Ergonomic Inventory Simplification, Photo Badges, Tab 5 Sub-Tabs & DFL Preview Quick Edit */
+        .inv-last-added-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px;
+            padding: 4px 8px; margin-top: 5px; font-size: 11px; color: #166534; font-weight: 700;
+        }
+        .inv-overview-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            cursor: pointer; user-select: none;
+        }
+        .inv-photo-pill {
+            display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 800;
+            padding: 2px 7px; border-radius: 99px; cursor: pointer; border: 1px solid transparent;
+            white-space: nowrap;
+        }
+        .inv-photo-pill.is-ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+        .inv-photo-pill.is-none { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
+        .inv-photo-pill.is-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+        .plant-box.is-jump-flash { box-shadow: 0 0 0 3px #22c55e, 0 4px 14px rgba(22,163,74,0.25) !important; border-color: #16a34a !important; }
+        .exp-subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; background: #e2e8f0; padding: 3px; border-radius: 11px; margin-bottom: 10px; }
+        .exp-subtab {
+            border: none; background: transparent; color: #475569; font-weight: 800; font-size: 11.5px;
+            padding: 8px 4px; border-radius: 8px; cursor: pointer; display: flex; align-items: center;
+            justify-content: center; gap: 4px; transition: all 0.15s; touch-action: manipulation;
+        }
+        .exp-subtab.active { background: white; color: var(--primary-dark); box-shadow: 0 2px 6px rgba(15,23,42,0.1); }
+        .exp-sub-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: #dc2626; color: white; font-size: 10px; font-weight: 900; }
+        .dfl-pe-inp { width: 100%; border: 1px solid #93c5fd; border-radius: 5px; padding: 2px 4px; font-size: 10.5px; background: #ffffff; color: #0f172a; font-family: inherit; box-sizing: border-box; }
+        .dfl-pe-sel { border: 1px solid #93c5fd; border-radius: 5px; padding: 2px 3px; font-size: 10px; background: #ffffff; color: #0f172a; font-family: inherit; max-width: 100%; }
+        .dfl-pe-ta { width: 100%; border: 1px solid #93c5fd; border-radius: 5px; padding: 3px 5px; font-size: 10.5px; background: #ffffff; color: #0f172a; font-family: inherit; resize: vertical; box-sizing: border-box; }
 
         /* V20.5: Pinch-Zoom Field Sketch Pad, Diagonals, Snap & Numbered Pins */
         .inv-mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: #e2e8f0; padding: 3px; border-radius: 10px; margin-bottom: 10px; }
@@ -500,6 +530,13 @@
         body.dark-mode .sk-hint-bar { background: #0c2238; border-color: #0369a1; color: #bae6fd; }
         body.dark-mode .sk-group-hdr { background: #042f2e; border-color: #115e59; color: #5eead4; }
         body.dark-mode .sk-group-hdr.is-notes { background: #261c0a; border-color: #92400e; color: #fde68a; }
+        body.dark-mode .inv-last-added-bar { background: #052e16; border-color: #166534; color: #86efac; }
+        body.dark-mode .inv-photo-pill.is-ok { background: #064e3b; color: #86efac; border-color: #16a34a; }
+        body.dark-mode .inv-photo-pill.is-none { background: #1e293b; color: #94a3b8; border-color: #334155; }
+        body.dark-mode .inv-photo-pill.is-warn { background: #451a03; color: #fcd34d; border-color: #b45309; }
+        body.dark-mode .exp-subtabs { background: #1e293b; }
+        body.dark-mode .exp-subtab { color: #94a3b8; }
+        body.dark-mode .exp-subtab.active { background: #0f172a; color: #4ade80; }
         body.dark-mode [style*="background:white"], body.dark-mode [style*="background:#fff"],
         body.dark-mode [style*="background:#f8fafc"], body.dark-mode [style*="background:#f1f5f9"] {
             background: #172033 !important; color: #e2e8f0 !important; border-color: #334155 !important;
@@ -571,7 +608,7 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
                 <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
-                <span id="savePill" class="save-pill" style="display:none;">✓ V20.7</span>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V20.8</span>
             </div>
         </div>
         <div class="header-row2">
@@ -842,38 +879,27 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
             <div id="alphaBubble" class="alpha-bubble"></div>
         </div>
 
-        <!-- TAB 5: Issues, IR/SDL, OAR & Export -->
+        <!-- TAB 5: Issues, IR/SDL, OAR & Export (V20.8: Clean 3 Sub-Tabs) -->
         <div id="tab-export" class="tab-pane">
+            <div class="exp-subtabs">
+                <button type="button" id="expSubBtn_close" class="exp-subtab active" onclick="setExportSubTab('close')">📤 الإقفال والتصدير</button>
+                <button type="button" id="expSubBtn_issues" class="exp-subtab" onclick="setExportSubTab('issues')">🚨 المشاكل والتقارير <span id="expIssuesBadge" class="exp-sub-badge" style="display:none;">0</span></button>
+                <button type="button" id="expSubBtn_sync" class="exp-subtab" onclick="setExportSubTab('sync')">🔀 المزامنة والنسخ</button>
+            </div>
+
+            <div id="expSub_close">
             <div id="dflReadinessBox"></div>
-            
-            <div class="card">
-                <div class="card-head">
-                    <h3 class="card-title">⚠️ متتبع المشاكل المستمر (Issue Tracker)</h3>
-                    <button class="btn btn-red btn-sm" onclick="openIssueModal()">+ مشكلة</button>
-                </div>
-                <div id="issuesContainer"></div>
-            </div>
 
             <div class="card">
-                <div class="card-head" style="flex-wrap:wrap;gap:5px;">
-                    <h3 class="card-title">🚨 التقارير الرسمية (IR / SDL / صيانة ML)</h3>
-                    <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                        <button class="btn btn-orange btn-sm" onclick="openIncidentModal()">+ حادث IR</button>
-                        <button class="btn btn-purple btn-sm" onclick="openSdlModal()">+ انحراف SDL</button>
-                        <button class="btn btn-green btn-sm" onclick="openMaintenanceModal()">+ صيانة ML</button>
-                    </div>
-                </div>
-                <div id="irSdlContainer"></div>
-            </div>
-
-            <div class="card">
-                <div class="card-head" style="flex-wrap:wrap;gap:5px;">
-                    <h3 class="card-title">📝 خلاصة قائد الفريق (OAR — القسم 9)</h3>
+                <div class="card-head" style="flex-wrap:wrap;gap:5px;margin-bottom:6px;">
+                    <h3 class="card-title" style="cursor:pointer;" onclick="toggleExportOarCard()">📝 خلاصة قائد الفريق (OAR) <span id="oarCollapseCaret" style="font-size:12px;color:var(--muted);">▾</span></h3>
                     <div style="display:flex;gap:4px;flex-wrap:wrap;">
                         <button class="btn btn-blue btn-sm" onclick="autoGenerateOAR()">🔄 توليد ذكي</button>
-                        <button class="btn btn-purple btn-sm" onclick="openOarSmartBuilderModal()" title="اختر بالضبط الأحداث التي تريد كتابتها مع خيار الدمج">🎛️ اختيار الأحداث</button>
+                        <button class="btn btn-purple btn-sm" onclick="openOarSmartBuilderModal()" title="اختر بالضبط الأحداث التي تريد كتابتها مع خيار الدمج">🎛️ الأحداث</button>
+                        <button class="btn btn-outline btn-sm" id="oarToggleBtn" onclick="toggleExportOarCard()">طي</button>
                     </div>
                 </div>
+                <div id="oarCardBodyWrap">
                 <div class="oar-toolbar">
                     <div class="oar-lang-pills" id="oarLangPills">
                         <button type="button" class="oar-lang-pill" data-oarlang="ar" onclick="setOarLangMode('ar')">عربي</button>
@@ -922,6 +948,7 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                     <button class="clr-btn top-align" onclick="quickClearField('oarRec', saveOarFields)">✕</button>
                 </div>
                 <div id="oarChips_rec" class="oar-chips-drawer"></div>
+                </div>
             </div>
 
             <!-- V18.1: Clean 3-Step Day-Closing & Export Hub -->
@@ -986,17 +1013,43 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                 </div>
             </div>
 
-            <!-- V18.1: Direct WhatsApp Merge Sync & Database Backup Card -->
-            <div class="card" style="padding:11px 13px;border-top:3px solid var(--blue);">
-                <div class="card-head" style="margin-bottom:7px;padding-bottom:6px;">
-                    <h3 class="card-title" style="font-size:13.5px;">🔀 المزامنة والدمج والنسخ الاحتياطي</h3>
-                    <span class="badge" style="background:#e0f2fe;color:#0369a1;font-size:10px;">مباشر للواتساب</span>
+            </div>
+
+            <div id="expSub_issues" style="display:none;">
+                <div class="card">
+                    <div class="card-head">
+                        <h3 class="card-title">⚠️ متتبع المشاكل المستمر (Issue Tracker)</h3>
+                        <button class="btn btn-red btn-sm" onclick="openIssueModal()">+ مشكلة</button>
+                    </div>
+                    <div id="issuesContainer"></div>
                 </div>
-                <div class="grid-2" style="margin-bottom:7px;">
-                    <button class="btn btn-green" style="font-size:12px;padding:9px 6px;" onclick="saveMasterDbToPhoneDownloads()">📤 إرسال للدمج / واتساب</button>
-                    <button class="btn btn-outline" style="font-size:12px;padding:9px 6px;" onclick="openImportMergeChoiceModal()">📂 استيراد / دمج</button>
+
+                <div class="card">
+                    <div class="card-head" style="flex-wrap:wrap;gap:5px;">
+                        <h3 class="card-title">🚨 التقارير الرسمية (IR / SDL / صيانة ML)</h3>
+                        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                            <button class="btn btn-orange btn-sm" onclick="openIncidentModal()">+ حادث IR</button>
+                            <button class="btn btn-purple btn-sm" onclick="openSdlModal()">+ انحراف SDL</button>
+                            <button class="btn btn-green btn-sm" onclick="openMaintenanceModal()">+ صيانة ML</button>
+                        </div>
+                    </div>
+                    <div id="irSdlContainer"></div>
                 </div>
-                <button class="btn btn-blue btn-full" style="margin-bottom:0;padding:10px;font-size:12.5px;" onclick="triggerDflExcelImport()">📊 استيراد ملفات DFL إكسيل قديمة / جديدة (.xlsx)</button>
+            </div>
+
+            <div id="expSub_sync" style="display:none;">
+                <!-- V18.1: Direct WhatsApp Merge Sync & Database Backup Card -->
+                <div class="card" style="padding:11px 13px;border-top:3px solid var(--blue);">
+                    <div class="card-head" style="margin-bottom:7px;padding-bottom:6px;">
+                        <h3 class="card-title" style="font-size:13.5px;">🔀 المزامنة والدمج والنسخ الاحتياطي</h3>
+                        <span class="badge" style="background:#e0f2fe;color:#0369a1;font-size:10px;">مباشر للواتساب</span>
+                    </div>
+                    <div class="grid-2" style="margin-bottom:7px;">
+                        <button class="btn btn-green" style="font-size:12px;padding:9px 6px;" onclick="saveMasterDbToPhoneDownloads()">📤 إرسال للدمج / واتساب</button>
+                        <button class="btn btn-outline" style="font-size:12px;padding:9px 6px;" onclick="openImportMergeChoiceModal()">📂 استيراد / دمج</button>
+                    </div>
+                    <button class="btn btn-blue btn-full" style="margin-bottom:0;padding:10px;font-size:12.5px;" onclick="triggerDflExcelImport()">📊 استيراد ملفات DFL إكسيل قديمة / جديدة (.xlsx)</button>
+                </div>
             </div>
         </div>
     </main>
@@ -1044,6 +1097,12 @@ let invFilterState = 'all';
 let invSearchQuery = '';
 let invCompactMode = false;
 let invZoneSubView = 'plants'; // 'plants' | 'survey'
+let invZoneOverviewOpen = false;
+let invLastAddedRef = null;      // { zoneId, plantId, plantName, seq, condName }
+let _exportSubTab = 'close';     // 'close' | 'issues' | 'sync'
+let _exportOarOpen = true;
+let _dflPreviewEditMode = false;
+let _returnToDflPreviewAfterTmc = false;
 let _expandedInvPlants = new Set();
 let _navTabStack = [];
 let _lastBackPressTs = 0;
@@ -4822,14 +4881,14 @@ function saveState(immediate = false) {
     try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (lsErr) { if (!db) showToast(uiTr('⚠️ مساحة المتصفح ممتلئة — احفظ نسخة احتياطية ونظّف الصور القديمة!', '⚠️ Storage full — export backup & purge old photos!')); }
     const flushIdb = () => {
         if (!db) {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.7'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.8'; }
             return;
         }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(state, 'root');
-            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.7'; } };
+            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.8'; } };
         } catch {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.7'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V20.8'; }
         }
     };
     clearTimeout(saveTimer);
@@ -8244,6 +8303,11 @@ function saveTaskTimeControl(tIdx) {
     renderAttendance(log);
     checkTaskTimers();
     showToast(`✅ تم حفظ وقت ${t.zones} وتحديث ساعات العمال`);
+    if (_returnToDflPreviewAfterTmc) {
+        _returnToDflPreviewAfterTmc = false;
+        _dflPreviewEditMode = true;
+        setTimeout(() => openTablePreviewModal(), 60);
+    }
 }
 
 function openCustomTimeModal(targetType, targetIdx, targetInputId = '') {
@@ -12679,7 +12743,10 @@ function buildInvPlantCardsHtml(site, zone) {
         const total = Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0);
         const hArr = (p.entries || []).map(e => parseFloat(e.height)).filter(n => !isNaN(n) && n > 0);
         const avgH = hArr.length ? (hArr.reduce((a, b) => a + b, 0) / hArr.length).toFixed(2) : null;
-        const todayPhotoCnt = (p.entries || []).filter(e => e.date === state.activeDate).reduce((s, e) => s + ensurePhotosArr(e).length, 0);
+        const totalPlantPhotos = (p.entries || []).reduce((s, e) => s + ensurePhotosArr(e).filter(pid => !!getPhotoUrl(pid)).length, 0);
+        const photoPillHtml = totalPlantPhotos > 0
+            ? `<span class="inv-photo-pill is-ok" onclick="event.stopPropagation();openPlantSeqLogModal(${pIdx})" title="اضغط لعرض صور وسجل هذا الصنف">✅ مصوّرة (${totalPlantPhotos})</span>`
+            : `<span class="inv-photo-pill is-none" onclick="event.stopPropagation();openPlantSeqLogModal(${pIdx})" title="لا توجد صور مسجلة لهذا الصنف بعد">📷 بدون صور</span>`;
         const isStopMarked = Boolean(
             (site.stopMarkerRef && site.stopMarkerRef.zoneId === zone.id && site.stopMarkerRef.plantId === p.id) ||
             (site.stopMarker && site.stopMarker === `${zone.name} — ${p.name}`)
@@ -12699,7 +12766,8 @@ function buildInvPlantCardsHtml(site, zone) {
                         <div style="font-weight:800;font-size:14px;color:var(--text);">${isStopMarked ? '🎀 ' : ''}${esc(p.name)}</div>
                         ${nonZeroBadges ? `<div class="inv-mini-badges">${nonZeroBadges}</div>` : `<div style="font-size:11px;color:var(--muted);">لم يُجرد بعد</div>`}
                     </div>
-                    <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                    <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+                        ${photoPillHtml}
                         <span class="badge" style="background:#dcfce7;color:#166534;font-size:12px;">${total}</span>
                         <span style="color:var(--muted);font-size:13px;">▾</span>
                     </div>
@@ -12710,6 +12778,7 @@ function buildInvPlantCardsHtml(site, zone) {
         const activeEnt = isPromptHere ? (p.entries || []).find(x => x.id === activeEntryPrompt.entryId) : null;
         const activeCondObj = isPromptHere ? HEALTH_CONDITIONS.find(c => c.id === activeEntryPrompt.condId) : null;
         const activeHeightStr = (activeEnt && activeEnt.height !== null && activeEnt.height !== undefined) ? String(activeEnt.height) : '';
+        const activeEntPhotoItems = activeEnt ? ensurePhotosArr(activeEnt).map((u, pI) => ({ u, pI, url: getPhotoUrl(u) })).filter(x => !!x.url) : [];
 
         return `
         <div class="plant-box ${isStopMarked ? 'is-stop-marked' : ''}" id="pbox_${p.id}" data-alpha="${esc(normalizeArabicAlpha(p.name))}">
@@ -12717,16 +12786,16 @@ function buildInvPlantCardsHtml(site, zone) {
                 <div class="plant-name-label" ${invCompactMode ? `style="cursor:pointer;" onclick="toggleInvPlantExpand('${p.id}')"` : ''}>
                     ${invCompactMode ? '▴ ' : ''}${isStopMarked ? '🎀 ' : ''}${esc(p.name)}
                 </div>
-                <div style="display:flex;gap:3px;flex-shrink:0;">
-                    <button class="btn btn-outline btn-sm" style="padding:4px 6px;" title="تعديل اسم النبات" onclick="openRenamePlantModal(${pIdx})">✏️</button>
-                    <button class="btn btn-outline btn-sm ${isStopMarked ? 'stop-btn-active' : ''}" style="padding:4px 6px;" title="تثبيت علامة التوقف هنا" onclick="setPlantStopMarker(${pIdx})">🎀</button>
-                    <button class="btn btn-outline btn-sm" style="padding:4px 7px;color:var(--purple);border-color:#c4b5fd;" title="إضافة كمية دفعة واحدة" onclick="openBulkPlantQtyModal(${pIdx})">⚡+كمية</button>
-                    <button class="btn btn-outline btn-sm" style="padding:4px 7px;" title="سجل القيود والتعديل" onclick="openPlantSeqLogModal(${pIdx})">📜${(p.entries || []).length}</button>
-                    <button class="btn btn-outline btn-sm" style="padding:4px 6px;color:var(--red);" title="حذف الصنف" onclick="deleteInvPlant(${pIdx})">✕</button>
+                <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
+                    <button class="btn btn-outline btn-sm" style="padding:4px 8px;" title="سجل القيود والصور والتعديل" onclick="openPlantSeqLogModal(${pIdx})">📜${(p.entries || []).length}</button>
+                    <button class="btn btn-outline btn-sm ${isStopMarked ? 'stop-btn-active' : ''}" style="padding:4px 8px;font-weight:900;" title="خيارات الصنف (تعديل الاسم، +كمية، علامة توقف، حذف)" onclick="openPlantMoreActionsModal(${pIdx})">•••</button>
                 </div>
             </div>
-            <div id="plantMeta_${p.id}" style="font-size:11.5px;color:var(--blue);font-weight:bold;margin-bottom:7px;">
-                الإجمالي: ${total}${avgH ? ` | 📏 متوسط الطول: ${avgH} ${unit}` : ''} | 📸 صور اليوم: ${todayPhotoCnt}
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px;">
+                <span id="plantMeta_${p.id}" style="font-size:11.5px;color:var(--blue);font-weight:bold;">
+                    الإجمالي: ${total}${avgH ? ` | 📏 المتوسط: ${avgH} ${unit}` : ''}
+                </span>
+                ${photoPillHtml}
             </div>
             <div class="inv-cond-grid">
                 ${HEALTH_CONDITIONS.map(c => {
@@ -12745,9 +12814,12 @@ function buildInvPlantCardsHtml(site, zone) {
             ${isPromptHere ? `
             <div class="quick-entry-bar">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:4px;flex-wrap:wrap;">
-                    <b style="font-size:12px;color:var(--blue);">📏 #${activeEntryPrompt.seq} (${activeCondObj ? activeCondObj.name : ''}) — الطول (${unit}):</b>
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                        <b style="font-size:12px;color:var(--blue);">📏 #${activeEntryPrompt.seq} (${activeCondObj ? activeCondObj.name : ''})</b>
+                        <span class="inv-photo-pill ${activeEntPhotoItems.length > 0 ? 'is-ok' : 'is-warn'}">${activeEntPhotoItems.length > 0 ? `✅ مصوّرة (${activeEntPhotoItems.length})` : '📷 لم تُصوّر بعد'}</span>
+                    </div>
                     <div style="display:flex;gap:4px;">
-                        <button class="btn btn-blue btn-sm" onclick="openPhotoSourceChoice('plant', {pIdx:${pIdx}, entryId:'${activeEntryPrompt.entryId}'})">📸 +صورة</button>
+                        <button class="btn btn-blue btn-sm" onclick="openPhotoSourceChoice('plant', {pIdx:${pIdx}, entryId:'${activeEntryPrompt.entryId}'})">📸 ${activeEntPhotoItems.length > 0 ? '+صورة أخرى' : '+صورة'}</button>
                         <button class="btn btn-green btn-sm" onclick="closeQuickEntryBar()">✓ تم</button>
                     </div>
                 </div>
@@ -12756,6 +12828,7 @@ function buildInvPlantCardsHtml(site, zone) {
                     ${lastUsedHeight ? `<button class="chip" style="color:var(--purple);border-color:var(--purple);" onclick="setPlantEntryHeight(${pIdx},'${activeEntryPrompt.entryId}',${lastUsedHeight},true)">تكرار ${lastUsedHeight}</button>` : ''}
                     ${chips.map(v => `<button class="chip" onclick="setPlantEntryHeight(${pIdx},'${activeEntryPrompt.entryId}',${v},true)">${v}</button>`).join('')}
                 </div>
+                ${activeEntPhotoItems.length > 0 ? `<div class="photo-strip" style="margin-top:6px;">${activeEntPhotoItems.map(it => `<div class="photo-item-wrap"><img src="${it.url}" class="photo-thumb" onclick="previewSinglePhoto('${it.u}')"><button class="photo-del-badge" onclick="removePhotoFromItem('plant', {pIdx:${pIdx}, entryId:'${activeEntryPrompt.entryId}'}, ${it.pI})">✕</button></div>`).join('')}</div>` : ''}
                 <input class="inp" style="margin-top:6px;margin-bottom:0;font-size:11.5px;padding:5px 8px;" value="${esc((activeEnt && activeEnt.note) || '')}" placeholder="ملاحظة خاصة لهذا القيد #${activeEntryPrompt.seq} (اختياري)..." onchange="setPlantEntryNote(${pIdx},'${activeEntryPrompt.entryId}',this.value)">
             </div>` : ''}
             <input class="inp" style="margin-top:7px;margin-bottom:0;font-size:12px;padding:6px 8px;" value="${esc(p.note || '')}" placeholder="ملاحظة عامة للصنف..." onchange="updateInvPlantNote(${pIdx}, this.value)">
@@ -12805,6 +12878,65 @@ function updateInvZoneNote(zoneId, val) {
     saveState();
 }
 
+function buildInvLastAddedBarHtml(zone) {
+    if (!zone || !invLastAddedRef || invLastAddedRef.zoneId !== zone.id) return '';
+    return `
+        <div class="inv-last-added-bar">
+            <span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🌱 آخر إضافة: <b>${esc(invLastAddedRef.plantName)}</b> (#${invLastAddedRef.seq}${invLastAddedRef.condName ? ` — ${esc(invLastAddedRef.condName)}` : ''})</span>
+            <button type="button" class="btn btn-green btn-sm" style="padding:2px 8px;font-size:10.5px;flex-shrink:0;" onclick="jumpToLastAddedPlant()">↗ انتقال</button>
+        </div>`;
+}
+
+function jumpToLastAddedPlant() {
+    if (!invLastAddedRef || invLastAddedRef.zoneId !== activeInvZoneId) return;
+    if (invSearchQuery || invFilterState !== 'all') {
+        invSearchQuery = '';
+        invFilterState = 'all';
+        ['all', 'warn', 'today'].forEach(k => document.getElementById('f_' + k)?.classList.toggle('active', k === 'all'));
+        const inp = document.getElementById('invZoneSearchInp');
+        if (inp) inp.value = '';
+        const clr = document.getElementById('invSearchClrBtn');
+        if (clr) clr.style.display = 'none';
+    }
+    _expandedInvPlants.add(invLastAddedRef.plantId);
+    renderInventoryPlantsOnly();
+    setTimeout(() => {
+        const el = document.getElementById('pbox_' + invLastAddedRef.plantId);
+        if (el) {
+            scrollPlantCardIntoView(el, false);
+            el.classList.add('is-jump-flash');
+            setTimeout(() => el.classList.remove('is-jump-flash'), 1400);
+        }
+    }, 50);
+}
+
+function toggleInvZoneOverview() {
+    invZoneOverviewOpen = !invZoneOverviewOpen;
+    renderInventory(getSite());
+}
+
+function openPlantMoreActionsModal(pIdx) {
+    const site = getSite();
+    const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
+    const p = zone ? (zone.plants || [])[pIdx] : null;
+    if (!p) return;
+    const isStopMarked = Boolean(
+        (site.stopMarkerRef && site.stopMarkerRef.zoneId === zone.id && site.stopMarkerRef.plantId === p.id) ||
+        (site.stopMarker && site.stopMarker === `${zone.name} — ${p.name}`)
+    );
+    openModal(`
+        <h3 class="card-title">⚙️ خيارات: ${esc(p.name)}</h3>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
+            <button class="btn btn-purple" style="justify-content:flex-start;" onclick="closeModal();openBulkPlantQtyModal(${pIdx})">⚡ إضافة كمية سريعة دفعة واحدة (+5 / +10 / +50)</button>
+            <button class="btn btn-blue" style="justify-content:flex-start;" onclick="closeModal();openPlantSeqLogModal(${pIdx})">📜 فتح سجل القيود والصور (${(p.entries || []).length})</button>
+            <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openRenamePlantModal(${pIdx})">✏️ تعديل اسم النبات</button>
+            <button class="btn ${isStopMarked ? 'btn-orange' : 'btn-outline'}" style="justify-content:flex-start;" onclick="closeModal();setPlantStopMarker(${pIdx})">🎀 ${isStopMarked ? 'إزالة / تحديث علامة التوقف هنا' : 'تثبيت علامة التوقف عند هذا الصنف'}</button>
+            <button class="btn btn-outline" style="justify-content:flex-start;color:var(--red);border-color:#fca5a5;" onclick="closeModal();deleteInvPlant(${pIdx})">🗑️ حذف هذا الصنف من المنطقة</button>
+        </div>
+        <button class="btn btn-outline btn-full" style="margin:0;" onclick="closeModal()">إغلاق</button>
+    `);
+}
+
 function renderInventoryPlantsOnly() {
     const site = getSite();
     const zone = (site.inventory || []).find(z => z.id === activeInvZoneId);
@@ -12816,6 +12948,8 @@ function renderInventoryPlantsOnly() {
     listHost.innerHTML = buildInvPlantCardsHtml(site, zone);
     const zhHost = document.getElementById('zoneOverviewHealthHost');
     if (zhHost) zhHost.innerHTML = buildZoneHealthBarHtml(zone);
+    const laHost = document.getElementById('invLastAddedBarHost');
+    if (laHost) laHost.innerHTML = buildInvLastAddedBarHtml(zone);
 }
 
 function renderInventory(site) {
@@ -12925,15 +13059,18 @@ function renderInventory(site) {
                 <button class="btn btn-outline btn-sm" onclick="copySpeciesFromZone()" title="نسخ أصناف من منطقة أخرى">📋</button>
                 <button class="btn btn-outline btn-sm" onclick="sortZonePlants()" title="ترتيب أبجدي">🔤</button>
             </div>
+            <div id="invLastAddedBarHost">${buildInvLastAddedBarHtml(zone)}</div>
         </div>
         ${modeTabsHtml}
-        <div class="inv-zone-overview">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-                <b style="font-size:12.5px;color:#0f766e;">🖼️ نظرة عامة وصور المنطقة (${ensurePhotosArr(zone).length})</b>
-                <button class="btn btn-blue btn-sm" onclick="openPhotoSourceChoice('inv_zone', '${zone.id}')">📸 +صورة للمنطقة</button>
+        <div class="inv-zone-overview" style="padding:7px 10px;">
+            <div class="inv-overview-bar" onclick="toggleInvZoneOverview()">
+                <b style="font-size:12px;color:#0f766e;">🖼️ نظرة عامة وصور المنطقة (${ensurePhotosArr(zone).length})${zone.note ? ' • 📝' : ''} <span style="color:var(--muted);">${invZoneOverviewOpen ? '▴' : '▾'}</span></b>
+                <button class="btn btn-blue btn-sm" style="padding:3px 8px;font-size:11px;" onclick="event.stopPropagation();openPhotoSourceChoice('inv_zone', '${zone.id}')">📸 +صورة</button>
             </div>
-            <input class="inp" style="margin:0;padding:6px 8px;font-size:12px;" value="${esc(zone.note || '')}" placeholder="ملاحظة عامة عن منطقة ${esc(zone.name)} (تظهر بأعلى الشيت التفصيلي)..." onchange="updateInvZoneNote('${zone.id}', this.value)">
-            ${ensurePhotosArr(zone).length > 0 ? `<div class="photo-strip" style="margin-top:6px;">${ensurePhotosArr(zone).map((u, pI) => `<div class="photo-item-wrap"><img src="${getPhotoUrl(u)}" class="photo-thumb" onclick="previewSinglePhoto('${u}')"><button class="photo-del-badge" onclick="removePhotoFromItem('inv_zone', '${zone.id}', ${pI})">✕</button></div>`).join('')}</div>` : ''}
+            ${invZoneOverviewOpen ? `
+                <input class="inp" style="margin:6px 0 0 0;padding:6px 8px;font-size:12px;" value="${esc(zone.note || '')}" placeholder="ملاحظة عامة عن منطقة ${esc(zone.name)} (تظهر بأعلى الشيت التفصيلي)..." onchange="updateInvZoneNote('${zone.id}', this.value)">
+                ${ensurePhotosArr(zone).length > 0 ? `<div class="photo-strip" style="margin-top:6px;">${ensurePhotosArr(zone).map((u, pI) => `<div class="photo-item-wrap"><img src="${getPhotoUrl(u)}" class="photo-thumb" onclick="previewSinglePhoto('${u}')"><button class="photo-del-badge" onclick="removePhotoFromItem('inv_zone', '${zone.id}', ${pI})">✕</button></div>`).join('')}</div>` : ''}
+            ` : ''}
             <div id="zoneOverviewHealthHost">${buildZoneHealthBarHtml(zone)}</div>
         </div>
         <div id="invPlantsListHost">${buildInvPlantCardsHtml(site, zone)}</div>
@@ -12960,6 +13097,7 @@ function clearInvSearch() {
 function switchInvZoneDirect(newZoneId) {
     if (!newZoneId || newZoneId === activeInvZoneId) return;
     activeInvZoneId = newZoneId;
+    invZoneOverviewOpen = false;
     activeEntryPrompt = null;
     invSearchQuery = '';
     _skChainAnchor = null;
@@ -13354,6 +13492,7 @@ function confirmBulkPlantQty(pIdx) {
         jump: { tab: 'inv', zoneId: z.id, plantId: p.id }
     });
     activeEntryPrompt = null;
+    invLastAddedRef = { zoneId: z.id, plantId: p.id, plantName: p.name, seq: p.entries.length, condName: (cObj ? cObj.name : '') + ` (+${qty})` };
     _expandedInvPlants.add(p.id);
     saveState();
     closeModal();
@@ -13463,7 +13602,7 @@ function confirmAddInvZone() {
     closeModal(); saveState(); renderAll();
 }
 function deleteInvZone(id) { if (confirm('حذف المنطقة؟')) { pushUndo('حذف منطقة جرد'); getSite().inventory = getSite().inventory.filter(z => z.id !== id); saveState(); renderInventory(getSite()); } }
-function enterInvZone(id) { activeInvZoneId = id; invZoneSubView = 'plants'; activeEntryPrompt = null; invSearchQuery = ''; _skChainAnchor = null; _skDiagAnchor = null; _skMovingPinId = null; _skView = { scale: 1, tx: 0, ty: 0 }; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+function enterInvZone(id) { activeInvZoneId = id; invZoneSubView = 'plants'; invZoneOverviewOpen = false; activeEntryPrompt = null; invSearchQuery = ''; _skChainAnchor = null; _skDiagAnchor = null; _skMovingPinId = null; _skView = { scale: 1, tx: 0, ty: 0 }; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
 function enterInvZoneSurvey(id) { activeInvZoneId = id; invZoneSubView = 'survey'; _skTool = 'pan'; activeEntryPrompt = null; invSearchQuery = ''; _skChainAnchor = null; _skDiagAnchor = null; _skMovingPinId = null; _skView = { scale: 1, tx: 0, ty: 0 }; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
 function setInvZoneSubView(mode) { invZoneSubView = (mode === 'survey') ? 'survey' : 'plants'; activeEntryPrompt = null; renderInventory(getSite()); window.scrollTo({ top: 0, behavior: 'auto' }); }
 function exitInvZone() { activeInvZoneId = null; invZoneSubView = 'plants'; activeEntryPrompt = null; invSearchQuery = ''; _skChainAnchor = null; _skDiagAnchor = null; _skMovingPinId = null; _skView = { scale: 1, tx: 0, ty: 0 }; _expandedInvPlants.clear(); renderAll(); window.scrollTo({ top: 0, behavior: 'auto' }); }
@@ -13511,6 +13650,7 @@ function changePlantCount(pIdx, cId, delta) {
         });
         if (isDoubleTap) showToast('⚡ تنبيه: ضغطتان سريعتان متتاليتان على نفس الصنف — تأكد من العدد!');
         activeEntryPrompt = { plantId: p.id, condId: cId, entryId, seq: p.entries.length };
+        invLastAddedRef = { zoneId: z.id, plantId: p.id, plantName: p.name, seq: p.entries.length, condName: cObj ? cObj.name : '' };
         _expandedInvPlants.add(p.id);
     } else {
         let removedEntry = null;
@@ -13565,8 +13705,7 @@ function setPlantEntryHeight(pIdx, entryId, val, fromChip = false) {
         const total = Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0);
         const hArr = (p.entries || []).map(e => parseFloat(e.height)).filter(n => !isNaN(n) && n > 0);
         const avgH = hArr.length ? (hArr.reduce((a, b) => a + b, 0) / hArr.length).toFixed(2) : null;
-        const todayPhotoCnt = (p.entries || []).filter(e => e.date === state.activeDate).reduce((s, e) => s + ensurePhotosArr(e).length, 0);
-        metaEl.textContent = `الإجمالي: ${total}${avgH ? ` | 📏 متوسط الطول: ${avgH} ${unit}` : ''} | 📸 صور اليوم: ${todayPhotoCnt}`;
+        metaEl.textContent = `الإجمالي: ${total}${avgH ? ` | 📏 المتوسط: ${avgH} ${unit}` : ''}`;
     }
     saveState();
 }
@@ -15592,7 +15731,7 @@ function copyZoneSurveyAiBrief() {
         .catch(() => showToast('⚠️ تعذر النسخ التلقائي'));
 }
 
-/* ================= V20.2: Standalone 2-Layer Inventory Excel Export (Scope Choice + Zone Overview Photos) ================= */
+/* ================= V20.8: Standalone 3-Layer Inventory Excel Export (Avg Height + Proportional Thumbs + Enlarged Photo Gallery + PC ZIP) ================= */
 function openInvExportScopeModal() {
     const site = getSite();
     const curZ = (site.inventory || []).find(z => z.id === activeInvZoneId);
@@ -15601,11 +15740,33 @@ function openInvExportScopeModal() {
     const allTot = (site.inventory || []).reduce((s, z) => s + (z.plants || []).reduce((ps, p) => ps + Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0), 0), 0);
     openModal(`
         <h3 class="card-title">📥 اختر نطاق تصدير إكسيل الجرد</h3>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">سيحتوي الملف المستقل على ورقتين (ملخص الأعداد + التفاصيل الكاملة والصور) بدون الدخول إلى الـ DFL.</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">ملف مستقل تماماً عن الـ DFL يحتوي على: <b>ملخص الأعداد ومتوسط الطول</b> + <b>التفاصيل الكاملة</b> + <b>معرض الصور المكبّرة للكمبيوتر</b>.</div>
         <button class="btn btn-green btn-full" style="padding:12px;margin-bottom:7px;" onclick="closeModal();exportInventoryStandaloneExcel('zone')">📍 المنطقة الحالية فقط: ${esc(curZ.name)} (${curTot} نبات)</button>
         <button class="btn btn-blue btn-full" style="padding:12px;margin-bottom:7px;" onclick="closeModal();exportInventoryStandaloneExcel('all')">🌿 جميع مناطق الموقع (${site.inventory.length} مناطق — ${allTot} نبات)</button>
         <button class="btn btn-outline btn-full" style="margin-bottom:0;" onclick="closeModal()">إغلاق</button>
     `);
+}
+
+function getImageNaturalDims(dataUrl) {
+    return new Promise(resolve => {
+        if (!dataUrl || typeof dataUrl !== 'string') { resolve({ w: 4, h: 3 }); return; }
+        let done = false;
+        const finish = (w, h) => { if (!done) { done = true; resolve({ w: w || 4, h: h || 3 }); } };
+        setTimeout(() => finish(4, 3), 1200);
+        try {
+            const img = new Image();
+            img.onload = () => finish(img.naturalWidth || img.width || 4, img.naturalHeight || img.height || 3);
+            img.onerror = () => finish(4, 3);
+            img.src = dataUrl;
+        } catch { finish(4, 3); }
+    });
+}
+
+function fitImageAspect(natW, natH, maxW, maxH) {
+    const w = Math.max(1, natW || 4);
+    const h = Math.max(1, natH || 3);
+    const ratio = Math.min(maxW / w, maxH / h);
+    return { width: Math.max(24, Math.round(w * ratio)), height: Math.max(24, Math.round(h * ratio)) };
 }
 
 async function exportInventoryStandaloneExcel(scopeMode = null) {
@@ -15613,7 +15774,6 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
     const site = getSite();
     const allZones = Array.isArray(site.inventory) ? site.inventory : [];
 
-    // Feature #2: Ask scope when inside a zone and site has >1 zones
     if (scopeMode === null && activeInvZoneId && allZones.length > 1) {
         openInvExportScopeModal();
         return;
@@ -15640,7 +15800,7 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
     }
 
     const scopeLabel = scopeZoneObj ? `منطقة ${scopeZoneObj.name} فقط` : `جميع مناطق الموقع (${invZones.length})`;
-    showToast(`⏳ جاري بناء إكسيل الجرد (${scopeLabel})...`);
+    showToast(`⏳ جاري بناء إكسيل الجرد + معرض الصور المكبّرة (${scopeLabel})...`);
     try {
         const wb = new ExcelJS.Workbook();
         wb.creator = state.company.teamLead || 'TFF Operations Suite';
@@ -15653,25 +15813,36 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
             right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
         };
         const applyRowBorders = (row, colCount) => {
-            for (let c = 1; c <= colCount; c++) {
-                row.getCell(c).border = thinBorder;
-            }
+            for (let c = 1; c <= colCount; c++) row.getCell(c).border = thinBorder;
         };
         const detectImgExt = (dataUrl) => {
             if (typeof dataUrl === 'string' && /^data:image\/png/i.test(dataUrl)) return 'png';
             return 'jpeg';
         };
+        const avgOfArr = (arr) => arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2)) : '—';
+
+        // Pre-resolve unique photo natural dimensions & workbook image IDs once (no duplicate binaries!)
+        const imgAssetCache = new Map(); // dataUrl -> { imgId, w, h, ext }
+        const ensureWbImg = async (dataUrl) => {
+            if (imgAssetCache.has(dataUrl)) return imgAssetCache.get(dataUrl);
+            const dims = await getImageNaturalDims(dataUrl);
+            const ext = detectImgExt(dataUrl);
+            const imgId = wb.addImage({ base64: dataUrl, extension: ext });
+            const rec = { imgId, w: dims.w, h: dims.h, ext };
+            imgAssetCache.set(dataUrl, rec);
+            return rec;
+        };
 
         // =====================================================================
-        // LAYER 1: Counts-Only Sheet (ملخص الأعداد) — Clean numbers, no photos/notes
+        // LAYER 1: Counts & Average Height Summary (ملخص الأعداد)
         // =====================================================================
-        const sumColsCount = 3 + HEALTH_CONDITIONS.length;
+        const sumColsCount = 4 + HEALTH_CONDITIONS.length;
         const sumWs = wb.addWorksheet('ملخص الأعداد', {
             views: [{ rightToLeft: true, state: 'frozen', ySplit: 2 }]
         });
         const sumTitleText = scopeZoneObj
-            ? `جرد النباتات — ملخص الأعداد (${scopeZoneObj.name}) | ${site.name} | ${state.activeDate}`
-            : `جرد النباتات — ملخص الأعداد فقط | ${site.name} | ${state.activeDate}`;
+            ? `جرد النباتات — ملخص الأعداد ومتوسط الطول (${scopeZoneObj.name}) | ${site.name} | ${state.activeDate}`
+            : `جرد النباتات — ملخص الأعداد ومتوسط الطول | ${site.name} | ${state.activeDate}`;
         const sumTitleRow = sumWs.addRow([sumTitleText]);
         sumWs.mergeCells(1, 1, 1, sumColsCount);
         sumTitleRow.height = 28;
@@ -15679,7 +15850,7 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
         sumTitleRow.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF14532D' } };
         sumTitleRow.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
 
-        const sumHeaders = ['المنطقة', 'النبات / الصنف', 'الإجمالي', ...HEALTH_CONDITIONS.map(c => c.name)];
+        const sumHeaders = ['المنطقة', 'النبات / الصنف', 'الإجمالي', `متوسط الطول (${unit})`, ...HEALTH_CONDITIONS.map(c => c.name)];
         const sumHdrRow = sumWs.addRow(sumHeaders);
         sumHdrRow.height = 24;
         sumHdrRow.font = { bold: true, size: 11, color: { argb: 'FF0F172A' } };
@@ -15691,6 +15862,7 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
         }
 
         let gTot = 0;
+        const gHeights = [];
         const gConds = {};
         HEALTH_CONDITIONS.forEach(c => { gConds[c.id] = 0; });
         let zonesExported = 0;
@@ -15701,15 +15873,19 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
             if (activePlants.length === 0) return;
             zonesExported++;
             let zTot = 0;
+            const zHeights = [];
             const zConds = {};
             HEALTH_CONDITIONS.forEach(c => { zConds[c.id] = 0; });
 
             activePlants.forEach((p, idx) => {
                 const tot = Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0);
+                const pHeights = (p.entries || []).map(e => parseFloat(e.height)).filter(n => !isNaN(n) && n > 0);
+                pHeights.forEach(h => { zHeights.push(h); gHeights.push(h); });
+                const pAvgH = avgOfArr(pHeights);
                 zTot += tot;
                 gTot += tot;
                 speciesRowsCount++;
-                const rowVals = [z.name, p.name, tot];
+                const rowVals = [z.name, p.name, tot, pAvgH];
                 HEALTH_CONDITIONS.forEach(c => {
                     const v = p.counts[c.id] || 0;
                     zConds[c.id] += v;
@@ -15721,15 +15897,17 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
                 const zebraBg = idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF';
                 for (let c = 1; c <= sumColsCount; c++) {
                     const cell = rObj.getCell(c);
-                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: c === 3 ? 'FFF0FDF4' : zebraBg } };
+                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: c === 3 ? 'FFF0FDF4' : (c === 4 ? 'FFF0F9FF' : zebraBg) } };
                     cell.alignment = { horizontal: c <= 2 ? 'right' : 'center', vertical: 'middle' };
                     if (c === 3) cell.font = { bold: true, color: { argb: 'FF166534' } };
+                    if (c === 4 && typeof pAvgH === 'number') { cell.font = { bold: true, color: { argb: 'FF0369A1' } }; cell.numFmt = '0.00'; }
                 }
                 applyRowBorders(rObj, sumColsCount);
             });
 
             if (!scopeZoneObj) {
-                const subVals = [`مجموع منطقة: ${z.name}`, `${activePlants.length} صنف`, zTot, ...HEALTH_CONDITIONS.map(c => zConds[c.id])];
+                const zAvgH = avgOfArr(zHeights);
+                const subVals = [`مجموع منطقة: ${z.name}`, `${activePlants.length} صنف`, zTot, zAvgH, ...HEALTH_CONDITIONS.map(c => zConds[c.id])];
                 const subRow = sumWs.addRow(subVals);
                 subRow.height = 22;
                 subRow.font = { bold: true, color: { argb: 'FF1E3A8A' } };
@@ -15737,14 +15915,16 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
                     const cell = subRow.getCell(c);
                     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
                     cell.alignment = { horizontal: c <= 2 ? 'right' : 'center', vertical: 'middle' };
+                    if (c === 4 && typeof zAvgH === 'number') cell.numFmt = '0.00';
                 }
                 applyRowBorders(subRow, sumColsCount);
             }
         });
 
+        const gAvgH = avgOfArr(gHeights);
         const grandTitle = scopeZoneObj ? `إجمالي منطقة: ${scopeZoneObj.name}` : 'الإجمالي الكلي للموقع';
         const grandMeta = scopeZoneObj ? `${speciesRowsCount} صنف` : `${zonesExported} منطقة | ${speciesRowsCount} صنف`;
-        const grandVals = [grandTitle, grandMeta, gTot, ...HEALTH_CONDITIONS.map(c => gConds[c.id])];
+        const grandVals = [grandTitle, grandMeta, gTot, gAvgH, ...HEALTH_CONDITIONS.map(c => gConds[c.id])];
         const grandRow = sumWs.addRow(grandVals);
         grandRow.height = 26;
         grandRow.font = { bold: true, size: 12, color: { argb: 'FFFFFFFF' } };
@@ -15753,15 +15933,16 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
             cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF166534' } };
             cell.alignment = { horizontal: c <= 2 ? 'right' : 'center', vertical: 'middle' };
             cell.border = thinBorder;
+            if (c === 4 && typeof gAvgH === 'number') cell.numFmt = '0.00';
         }
 
         sumWs.columns.forEach((col, i) => {
-            col.width = i === 0 ? 20 : i === 1 ? 26 : i === 2 ? 14 : 15;
+            col.width = i === 0 ? 20 : i === 1 ? 26 : i === 2 ? 13 : i === 3 ? 16 : 14;
         });
         sumWs.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2, column: sumColsCount } };
 
         // =====================================================================
-        // LAYER 2: Full Details, Zone Panoramas, Notes & Embedded Photos
+        // LAYER 2: Full Details, Proportional Thumbnails & Enlarged Gallery Links
         // =====================================================================
         let maxEntryPhotos = 1;
         invZones.forEach(z => {
@@ -15773,7 +15954,7 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
             }));
         });
 
-        const baseDetCols = 10;
+        const baseDetCols = 11; // Col 11 = معاينة مكبّرة hyperlink
         const detColsCount = baseDetCols + maxEntryPhotos;
         const entWs = wb.addWorksheet('التفاصيل الكاملة والصور', {
             views: [{ rightToLeft: true, state: 'frozen', ySplit: 2 }]
@@ -15789,10 +15970,10 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
         detTitleRow.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F766E' } };
         detTitleRow.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
 
-        const photoCols = Array.from({ length: maxEntryPhotos }, (_, k) => maxEntryPhotos === 1 ? 'الصورة' : `صورة ${k + 1}`);
+        const photoCols = Array.from({ length: maxEntryPhotos }, (_, k) => maxEntryPhotos === 1 ? 'الصورة المصغّرة' : `صورة ${k + 1}`);
         const detHeaders = [
             'المنطقة', 'النبات / الصنف', 'الاسم العلمي', 'التسلسل', 'التاريخ',
-            'الحالة الصحية', `الطول (${unit})`, 'ملاحظة القيد', 'ملاحظة الصنف / المنطقة', 'علامة التوقف',
+            'الحالة الصحية', `الطول (${unit})`, 'ملاحظة القيد', 'ملاحظة الصنف / المنطقة', 'علامة التوقف', 'معاينة مكبّرة',
             ...photoCols
         ];
         const detHdrRow = entWs.addRow(detHeaders);
@@ -15805,7 +15986,7 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
             cell.border = thinBorder;
         }
 
-        const detWidths = [16, 22, 22, 11, 13, 18, 13, 26, 28, 16];
+        const detWidths = [16, 22, 22, 11, 13, 18, 13, 25, 27, 15, 16];
         entWs.columns.forEach((col, i) => {
             col.width = i < detWidths.length ? detWidths[i] : 22;
         });
@@ -15813,9 +15994,9 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
         let rIdx = 3;
         let entriesExported = 0;
         let photosEmbedded = 0;
+        const galleryItems = []; // Collect for Sheet 3 & PC ZIP export
 
-        invZones.forEach(z => {
-            // Feature #4: Zone Panorama Overview Row (at top of each zone if zone has note or panorama photos)
+        for (const z of invZones) {
             const zPhotoUrls = ensurePhotosArr(z).map(pid => getPhotoUrl(pid)).filter(Boolean);
             const zNote = (z.note || '').trim();
             if (zNote || zPhotoUrls.length > 0) {
@@ -15824,57 +16005,106 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
                 const emptyImgCells = Array.from({ length: maxEntryPhotos }, () => '');
                 const ovRow = entWs.addRow([
                     z.name, '📍 نظرة عامة / بانوراما المنطقة', '', 'عام', state.activeDate,
-                    hsTxt, '', '', zNote, site.stopMarker || '',
+                    hsTxt, '', '', zNote, site.stopMarker || '', zPhotoUrls.length ? '🔍 عرض مكبّر' : '—',
                     ...emptyImgCells
                 ]);
-                ovRow.height = zPhotoUrls.length > 0 ? 96 : 28;
+                let maxThumbH = 0;
+                const rowIdxHere = rIdx;
+                for (let pK = 0; pK < zPhotoUrls.length; pK++) {
+                    const dataUrl = zPhotoUrls[pK];
+                    try {
+                        const asset = await ensureWbImg(dataUrl);
+                        const thumb = fitImageAspect(asset.w, asset.h, 132, 96);
+                        if (thumb.height > maxThumbH) maxThumbH = thumb.height;
+                        entWs.addImage(asset.imgId, {
+                            tl: { col: baseDetCols + pK + 0.08, row: rowIdxHere - 1 + 0.06 },
+                            ext: thumb
+                        });
+                        photosEmbedded++;
+                        galleryItems.push({
+                            detRowIdx: rowIdxHere,
+                            isFirstForRow: pK === 0,
+                            zoneName: z.name,
+                            plantName: 'نظرة عامة / بانوراما المنطقة',
+                            seqLabel: `بانوراما ${pK + 1}`,
+                            health: hsTxt,
+                            heightStr: '',
+                            note: zNote,
+                            dataUrl,
+                            asset,
+                            zipSlug: `${z.name}_Overview_${pK + 1}`
+                        });
+                    } catch (imgErr) {
+                        console.warn('Skipped invalid zone panorama photo:', imgErr);
+                    }
+                }
+                ovRow.height = maxThumbH > 0 ? Math.max(96, Math.round(maxThumbH * 0.78) + 14) : 28;
                 ovRow.font = { bold: true, color: { argb: 'FF0F766E' } };
                 for (let c = 1; c <= detColsCount; c++) {
                     const cell = ovRow.getCell(c);
                     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
-                    cell.alignment = { horizontal: (c === 4 || c === 5 || c === 6 || c > baseDetCols) ? 'center' : 'right', vertical: 'middle', wrapText: true };
+                    cell.alignment = { horizontal: (c === 4 || c === 5 || c === 6 || c >= baseDetCols) ? 'center' : 'right', vertical: 'middle', wrapText: true };
                 }
                 applyRowBorders(ovRow, detColsCount);
-                zPhotoUrls.forEach((dataUrl, pK) => {
-                    try {
-                        const imgId = wb.addImage({ base64: dataUrl, extension: detectImgExt(dataUrl) });
-                        entWs.addImage(imgId, {
-                            tl: { col: baseDetCols + pK + 0.08, row: rIdx - 1 + 0.08 },
-                            ext: { width: 128, height: 88 }
-                        });
-                        photosEmbedded++;
-                    } catch (imgErr) {
-                        console.warn('Skipped invalid zone panorama photo:', imgErr);
-                    }
-                });
                 rIdx++;
             }
 
-            (z.plants || []).forEach(p => {
+            for (const p of (z.plants || [])) {
                 const sciName = (state.company.speciesDict && state.company.speciesDict[p.name]) || '';
                 const entries = Array.isArray(p.entries) ? p.entries : [];
                 const tot = Object.values(p.counts || {}).reduce((a, b) => a + (b || 0), 0);
 
                 if (entries.length > 0) {
-                    entries.forEach((e, i) => {
+                    for (let i = 0; i < entries.length; i++) {
+                        const e = entries[i];
                         entriesExported++;
                         const cObj = HEALTH_CONDITIONS.find(c => c.id === e.condId);
                         const emptyImgCells = Array.from({ length: maxEntryPhotos }, () => '');
                         const hVal = (e.height !== null && e.height !== undefined && e.height !== '') ? `${e.height} ${unit}` : '';
+                        const validUrls = ensurePhotosArr(e).map(pid => getPhotoUrl(pid)).filter(Boolean);
                         const rowObj = entWs.addRow([
                             z.name, p.name, sciName, `#${i + 1}`, e.date || '',
-                            cObj ? cObj.name : '', hVal, e.note || '', p.note || '', site.stopMarker || '',
+                            cObj ? cObj.name : '', hVal, e.note || '', p.note || '', site.stopMarker || '', validUrls.length ? '🔍 عرض مكبّر' : '—',
                             ...emptyImgCells
                         ]);
-                        const validUrls = ensurePhotosArr(e).map(pid => getPhotoUrl(pid)).filter(Boolean);
+                        let maxThumbH = 0;
+                        const rowIdxHere = rIdx;
+                        for (let pK = 0; pK < validUrls.length; pK++) {
+                            const dataUrl = validUrls[pK];
+                            try {
+                                const asset = await ensureWbImg(dataUrl);
+                                const thumb = fitImageAspect(asset.w, asset.h, 132, 96);
+                                if (thumb.height > maxThumbH) maxThumbH = thumb.height;
+                                entWs.addImage(asset.imgId, {
+                                    tl: { col: baseDetCols + pK + 0.08, row: rowIdxHere - 1 + 0.06 },
+                                    ext: thumb
+                                });
+                                photosEmbedded++;
+                                galleryItems.push({
+                                    detRowIdx: rowIdxHere,
+                                    isFirstForRow: pK === 0,
+                                    zoneName: z.name,
+                                    plantName: p.name,
+                                    seqLabel: `#${i + 1}${validUrls.length > 1 ? ` (صورة ${pK + 1})` : ''}`,
+                                    health: cObj ? cObj.name : '',
+                                    heightStr: hVal,
+                                    note: [e.note, p.note].filter(Boolean).join(' | '),
+                                    dataUrl,
+                                    asset,
+                                    zipSlug: `${z.name}_${p.name}_#${i + 1}_${pK + 1}`
+                                });
+                            } catch (imgErr) {
+                                console.warn('Skipped invalid inventory photo:', imgErr);
+                            }
+                        }
                         const longestNote = Math.max(String(e.note || '').length, String(p.note || '').length);
                         const textH = longestNote > 40 ? Math.min(84, 24 + Math.ceil(longestNote / 24) * 14) : 24;
-                        rowObj.height = validUrls.length > 0 ? Math.max(92, textH) : textH;
+                        rowObj.height = maxThumbH > 0 ? Math.max(92, Math.round(maxThumbH * 0.78) + 14, textH) : textH;
 
                         for (let c = 1; c <= detColsCount; c++) {
                             const cell = rowObj.getCell(c);
                             cell.alignment = {
-                                horizontal: (c === 4 || c === 5 || c === 6 || c === 7 || c > baseDetCols) ? 'center' : 'right',
+                                horizontal: (c === 4 || c === 5 || c === 6 || c === 7 || c >= baseDetCols) ? 'center' : 'right',
                                 vertical: 'middle',
                                 wrapText: true
                             };
@@ -15884,21 +16114,8 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
                             }
                         }
                         applyRowBorders(rowObj, detColsCount);
-
-                        validUrls.forEach((dataUrl, pK) => {
-                            try {
-                                const imgId = wb.addImage({ base64: dataUrl, extension: detectImgExt(dataUrl) });
-                                entWs.addImage(imgId, {
-                                    tl: { col: baseDetCols + pK + 0.08, row: rIdx - 1 + 0.08 },
-                                    ext: { width: 125, height: 85 }
-                                });
-                                photosEmbedded++;
-                            } catch (imgErr) {
-                                console.warn('Skipped invalid inventory photo:', imgErr);
-                            }
-                        });
                         rIdx++;
-                    });
+                    }
                 } else if (tot > 0 || (p.note && p.note.trim())) {
                     entriesExported++;
                     const condSummary = HEALTH_CONDITIONS
@@ -15907,22 +16124,93 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
                     const emptyImgCells = Array.from({ length: maxEntryPhotos }, () => '');
                     const rowObj = entWs.addRow([
                         z.name, p.name, sciName, `ملخص (${tot})`, state.activeDate,
-                        condSummary || '—', '', '', p.note || '', site.stopMarker || '',
+                        condSummary || '—', '', '', p.note || '', site.stopMarker || '', '—',
                         ...emptyImgCells
                     ]);
                     rowObj.height = 26;
                     for (let c = 1; c <= detColsCount; c++) {
                         const cell = rowObj.getCell(c);
                         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFBEB' } };
-                        cell.alignment = { horizontal: (c === 4 || c === 5) ? 'center' : 'right', vertical: 'middle', wrapText: true };
+                        cell.alignment = { horizontal: (c === 4 || c === 5 || c === baseDetCols) ? 'center' : 'right', vertical: 'middle', wrapText: true };
                     }
                     applyRowBorders(rowObj, detColsCount);
                     rIdx++;
                 }
-            });
-        });
+            }
+        }
 
         entWs.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2, column: baseDetCols } };
+
+        // =====================================================================
+        // LAYER 3: Enlarged High-Res Photo Gallery (معرض الصور المكبّرة) + Two-Way Links
+        // =====================================================================
+        let hasGallerySheet = false;
+        if (galleryItems.length > 0) {
+            hasGallerySheet = true;
+            const galWs = wb.addWorksheet('معرض الصور المكبّرة', {
+                views: [{ rightToLeft: true, showGridLines: true }]
+            });
+            galWs.columns = [
+                { width: 22 }, { width: 28 }, { width: 20 }, { width: 20 }, { width: 24 }
+            ];
+            const galTitle = galWs.addRow([`🖼️ معرض صور الجرد المكبّرة (${galleryItems.length} صورة) | ${site.name} | ${state.activeDate}`]);
+            galWs.mergeCells('A1:E1');
+            galTitle.height = 30;
+            galTitle.getCell(1).font = { bold: true, size: 13, color: { argb: 'FFFFFFFF' } };
+            galTitle.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+            galTitle.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+
+            let gRow = 3;
+            galleryItems.forEach((item, idx) => {
+                const hdrRow = galWs.getRow(gRow);
+                hdrRow.height = 25;
+                galWs.mergeCells(`A${gRow}:D${gRow}`);
+                const titleStr = `${idx + 1}. 📍 ${item.zoneName} — ${item.plantName} (${item.seqLabel})${item.health ? ` | ${item.health}` : ''}${item.heightStr ? ` | 📏 ${item.heightStr}` : ''}`;
+                const cTitle = hdrRow.getCell(1);
+                cTitle.value = titleStr;
+                cTitle.font = { bold: true, size: 11, color: { argb: 'FF0F172A' } };
+                cTitle.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+                cTitle.alignment = { horizontal: 'right', vertical: 'middle' };
+                const cBack = hdrRow.getCell(5);
+                cBack.value = { text: '↩️ رجوع للجدول', hyperlink: `#'التفاصيل الكاملة والصور'!A${item.detRowIdx}` };
+                cBack.font = { bold: true, size: 10.5, underline: true, color: { argb: 'FF0284C7' } };
+                cBack.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
+                cBack.alignment = { horizontal: 'center', vertical: 'middle' };
+                applyRowBorders(hdrRow, 5);
+
+                // Link from Layer 2 row's "معاينة مكبّرة" cell directly to this gallery item!
+                if (item.isFirstForRow) {
+                    const linkCell = entWs.getRow(item.detRowIdx).getCell(baseDetCols);
+                    linkCell.value = { text: '🔍 عرض مكبّر', hyperlink: `#'معرض الصور المكبّرة'!A${gRow}` };
+                    linkCell.font = { bold: true, underline: true, color: { argb: 'FF0284C7' } };
+                }
+
+                gRow++;
+                if (item.note) {
+                    const nRow = galWs.getRow(gRow);
+                    galWs.mergeCells(`A${gRow}:E${gRow}`);
+                    nRow.height = 20;
+                    nRow.getCell(1).value = `📝 ملاحظة: ${item.note}`;
+                    nRow.getCell(1).font = { size: 10.5, color: { argb: 'FF334155' } };
+                    nRow.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+                    nRow.getCell(1).alignment = { horizontal: 'right', vertical: 'middle', wrapText: true };
+                    applyRowBorders(nRow, 5);
+                    gRow++;
+                }
+
+                // Large crisp proportional image (max 540x400 px)
+                const large = fitImageAspect(item.asset.w, item.asset.h, 540, 400);
+                const imgRow = galWs.getRow(gRow);
+                imgRow.height = Math.max(120, Math.round(large.height * 0.78) + 18);
+                galWs.mergeCells(`A${gRow}:E${gRow}`);
+                applyRowBorders(imgRow, 5);
+                galWs.addImage(item.asset.imgId, {
+                    tl: { col: 0.15, row: gRow - 1 + 0.08 },
+                    ext: large
+                });
+                gRow += 2; // Spacer row between photos
+            });
+        }
 
         const outBuffer = await wb.xlsx.writeBuffer();
         const blob = new Blob([outBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -15932,7 +16220,17 @@ async function exportInventoryStandaloneExcel(scopeMode = null) {
             blob,
             fileName,
             scopeLabel,
-            stats: { zonesExported: scopeZoneObj ? 1 : zonesExported, speciesRowsCount, gTot, entriesExported, photosEmbedded }
+            galleryItems: galleryItems.map(g => ({ zipSlug: g.zipSlug, ext: g.asset.ext, dataUrl: g.dataUrl })),
+            stats: {
+                zonesExported: scopeZoneObj ? 1 : zonesExported,
+                speciesRowsCount,
+                gTot,
+                gAvgH,
+                unit,
+                entriesExported,
+                photosEmbedded,
+                sheetsCount: hasGallerySheet ? 3 : 2
+            }
         };
 
         const a = document.createElement('a');
@@ -15953,23 +16251,60 @@ function openInvExportReceiptModal() {
     const res = window._lastExportedInvExcel;
     if (!res) return;
     const st = res.stats;
+    const avgTxt = (typeof st.gAvgH === 'number') ? `${st.gAvgH} ${st.unit || 'م'}` : '—';
     openModal(`
         <h3 class="card-title">🌿 تم تجهيز إكسيل الجرد المستقل</h3>
         <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px;line-height:1.6;">
             <div style="font-weight:bold;color:#166534;direction:ltr;text-align:center;margin-bottom:6px;background:white;padding:5px;border-radius:6px;border:1px solid #bbf7d0;">📄 ${esc(res.fileName)}</div>
-            <div style="font-size:11.5px;color:#0f766e;margin-bottom:6px;text-align:center;">النطاق: <b>${esc(res.scopeLabel || 'الموقع بالكامل')}</b> • ورقتان مستقلتان عن الـ DFL</div>
+            <div style="font-size:11.5px;color:#0f766e;margin-bottom:6px;text-align:center;">النطاق: <b>${esc(res.scopeLabel || 'الموقع بالكامل')}</b> • ${st.sheetsCount || 2} أوراق مستقلة عن الـ DFL</div>
             <div class="grid-2" style="gap:4px;font-size:11.5px;">
                 <div>📍 المناطق: <b>${st.zonesExported}</b></div>
                 <div>🌱 الأصناف: <b>${st.speciesRowsCount}</b></div>
                 <div>🔢 إجمالي العدد: <b>${st.gTot}</b></div>
+                <div>📏 متوسط الطول: <b>${esc(avgTxt)}</b></div>
                 <div>📜 القيود التفصيلية: <b>${st.entriesExported}</b></div>
-                <div>📸 الصور المدمجة: <b>${st.photosEmbedded}</b></div>
+                <div>📸 الصور المكبّرة: <b>${st.photosEmbedded}</b></div>
             </div>
+            ${st.photosEmbedded > 0 ? `<div style="margin-top:6px;font-size:11px;color:#0369a1;background:#e0f2fe;border-radius:6px;padding:5px 7px;">💡 باللابتوب: اضغط <b>«🔍 عرض مكبّر»</b> يم أي صف للانتقال مباشرة للصورة الكبيرة الواضحة في ورقة <b>معرض الصور المكبّرة</b>.</div>` : ''}
         </div>
         <button class="btn btn-green btn-full" style="padding:12px;margin-bottom:7px;" onclick="shareLastExportedInvExcel()">📤 مشاركة / حفظ بالملفات (iPhone / واتساب)</button>
-        <button class="btn btn-blue btn-full" style="padding:10px;margin-bottom:7px;" onclick="redownloadLastExportedInvExcel()">📥 إعادة تنزيل الملف (Android / PC)</button>
+        <button class="btn btn-blue btn-full" style="padding:10px;margin-bottom:7px;" onclick="redownloadLastExportedInvExcel()">📥 إعادة تنزيل الإكسيل (Android / PC)</button>
+        ${st.photosEmbedded > 0 ? `<button class="btn btn-purple btn-full" style="padding:10px;margin-bottom:7px;" onclick="downloadLastInvPhotosZip()">📦 تنزيل مجلد صور الجرد الأصلية (ZIP للابتوب)</button>` : ''}
         <button class="btn btn-outline btn-full" style="margin-bottom:0;" onclick="closeModal()">إغلاق</button>
     `);
+}
+
+async function downloadLastInvPhotosZip() {
+    const res = window._lastExportedInvExcel;
+    if (!res || !Array.isArray(res.galleryItems) || !res.galleryItems.length) {
+        showToast('⚠️ لا توجد صور في هذا الجرد');
+        return;
+    }
+    if (typeof JSZip === 'undefined') {
+        showToast('⚠️ مكتبة الضغط غير محملة');
+        return;
+    }
+    showToast('⏳ جاري تجهيز مجلد الصور الأصلية (ZIP)...');
+    const zip = new JSZip();
+    const folder = zip.folder('Inventory_Photos');
+    const usedNames = new Set();
+    res.galleryItems.forEach((it, idx) => {
+        const cleanSlug = String(it.zipSlug || `Photo_${idx + 1}`).replace(/[^\w\u0600-\u06FF#-]+/g, '_');
+        const ext = it.ext === 'png' ? 'png' : 'jpg';
+        let fn = `${String(idx + 1).padStart(2, '0')}_${cleanSlug}.${ext}`;
+        while (usedNames.has(fn)) fn = `${String(idx + 1).padStart(2, '0')}_${cleanSlug}_${Math.random().toString(36).slice(2, 5)}.${ext}`;
+        usedNames.add(fn);
+        const b64 = String(it.dataUrl || '').split(',')[1];
+        if (b64) folder.file(fn, b64, { base64: true });
+    });
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const zipName = res.fileName.replace(/\.xlsx$/i, '_Photos.zip');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = zipName;
+    a.click();
+    setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch {} }, 8000);
+    showToast(`📦 تم تنزيل ${res.galleryItems.length} صورة أصلية عالية الدقة في ملف ZIP!`);
 }
 
 function redownloadLastExportedInvExcel() {
@@ -16000,7 +16335,43 @@ async function shareLastExportedInvExcel() {
 }
 
 /* ================= TAB 5: Issues, IR, SDL, OAR & Precision Gemini Export ================= */
+function setExportSubTab(tabKey) {
+    _exportSubTab = (tabKey === 'issues' || tabKey === 'sync') ? tabKey : 'close';
+    applyExportSubTabDom();
+    setTimeout(triggerAllAutoGrows, 20);
+}
+
+function applyExportSubTabDom() {
+    ['close', 'issues', 'sync'].forEach(k => {
+        const pane = document.getElementById('expSub_' + k);
+        const btn = document.getElementById('expSubBtn_' + k);
+        if (pane) pane.style.display = (_exportSubTab === k) ? 'block' : 'none';
+        if (btn) btn.classList.toggle('active', _exportSubTab === k);
+    });
+    const oarWrap = document.getElementById('oarCardBodyWrap');
+    const oarBtn = document.getElementById('oarToggleBtn');
+    const oarCaret = document.getElementById('oarCollapseCaret');
+    if (oarWrap) oarWrap.style.display = _exportOarOpen ? 'block' : 'none';
+    if (oarBtn) oarBtn.textContent = _exportOarOpen ? 'طي' : 'فتح';
+    if (oarCaret) oarCaret.textContent = _exportOarOpen ? '▾' : '◂';
+}
+
+function toggleExportOarCard() {
+    _exportOarOpen = !_exportOarOpen;
+    applyExportSubTabDom();
+    if (_exportOarOpen) setTimeout(triggerAllAutoGrows, 20);
+}
+
 function renderExportAndIssues(site, log) {
+    applyExportSubTabDom();
+    const openIssCnt = (site.issues || []).filter(i => i.status === 'Open').length;
+    const repCnt = (log.incidents || []).length + (log.sdls || []).length + (log.maintenances || []).length;
+    const totalIssBadge = openIssCnt + repCnt;
+    const issBadgeEl = document.getElementById('expIssuesBadge');
+    if (issBadgeEl) {
+        issBadgeEl.textContent = String(totalIssBadge);
+        issBadgeEl.style.display = totalIssBadge > 0 ? 'inline-flex' : 'none';
+    }
     renderDflReadinessBar(site, log);
     renderExportStatusStamp(site, log);
     const { photos } = collectTodayPhotos();
@@ -17994,7 +18365,161 @@ function shareOrCopyWaBrief(tryShare) {
 
 function generateWhatsAppBrief() { openWhatsAppBriefModal('quick'); }
 
-function buildDflPreviewInnerHtml(langOverride = null) {
+const PREVIEW_ATT_STATUSES = [
+    'Present / حاضر',
+    'Late / متأخر',
+    'Half Day / نصف يوم',
+    'Overtime / اوفرتايم',
+    'Absent / غائب'
+];
+const PREVIEW_TASK_STATUSES = [
+    'Completed / مكتمل',
+    'In Progress / جاري',
+    'Not Started / لم يبدأ',
+    'Blocked / متوقف'
+];
+const PREVIEW_TOOL_CONDS = [
+    'Good / جيد',
+    'Needs Maintenance / يحتاج صيانة',
+    'Out of Service / خارج الخدمة'
+];
+
+function toggleDflPreviewEditMode(langOverride = null) {
+    _dflPreviewEditMode = !_dflPreviewEditMode;
+    openTablePreviewModal(langOverride);
+}
+
+function previewEditMeta(field, val) {
+    const log = getDayLog();
+    if (field === 'dflNum') {
+        const n = parseInt(val, 10);
+        if (!isNaN(n) && n >= 1) {
+            pushUndo('تعديل رقم DFL من المعاينة');
+            log.dflNum = n;
+            const dInp = document.getElementById('dflNumInput');
+            if (dInp) dInp.value = n;
+        }
+    } else if (field === 'teamLead') {
+        pushUndo('تعديل قائد الفريق من المعاينة');
+        state.company.teamLead = String(val || '').trim() || state.company.teamLead;
+    } else if (field === 'teamLeadRole') {
+        pushUndo('تعديل الدور من المعاينة');
+        state.company.teamLeadRole = String(val || '').trim() || 'Team Lead  /  قائد الفريق';
+    } else if (field === 'supervisor') {
+        pushUndo('تعديل المشرف من المعاينة');
+        state.company.supervisor = String(val || '').trim();
+    } else if (field === 'textSignature') {
+        pushUndo('تعديل التوقيع من المعاينة');
+        state.company.textSignature = String(val || '').trim();
+    }
+    saveState(true);
+    showToast('✓ تم حفظ التعديل — سينزل مباشرة في ملف Excel');
+}
+
+function previewEditWx(field, val) {
+    const log = getDayLog();
+    const wx = ensureWeatherObj(log);
+    pushUndo('تعديل الطقس من المعاينة');
+    wx[field] = String(val ?? '').trim();
+    saveState(true);
+    renderReadingsAndTools(log);
+}
+
+function previewEditAtt(wIdx, field, val, langOverride = null) {
+    const log = getDayLog();
+    const w = (log.attendance || [])[wIdx];
+    if (!w) return;
+    pushUndo('تعديل الحضور من المعاينة');
+    w[field] = val;
+    saveState(true);
+    renderAttendance(log);
+    if (field === 'status') openTablePreviewModal(langOverride);
+}
+
+function previewEditTaskField(tIdx, field, val) {
+    const log = getDayLog();
+    const t = (log.tasks || [])[tIdx];
+    if (!t) return;
+    pushUndo('تعديل مهمة من المعاينة');
+    t[field] = String(val || '').trim();
+    saveState(true);
+    renderTasks(log);
+}
+
+function previewEditTaskZoneNote(tIdx, zoneName, val) {
+    const log = getDayLog();
+    const t = (log.tasks || [])[tIdx];
+    if (!t) return;
+    const rawClean = String(val || '').trim();
+    const clean = stripAutoSuffixFromNote(rawClean, t.autoNoteSuffix).trim();
+    pushUndo('تعديل ملاحظة مهمة من المعاينة');
+    const zList = (t.zones || 'عام / General').split(',').map(s => s.trim()).filter(Boolean);
+    if (zList.length > 1 && zoneName) {
+        if (!t.zoneNotes || typeof t.zoneNotes !== 'object') t.zoneNotes = {};
+        t.zoneNotes[zoneName] = clean ? [{ id: 'zn_' + Date.now(), text: clean }] : [];
+    } else {
+        t.notesList = clean ? [{ id: 'n_' + Date.now(), text: clean }] : [];
+        rebuildTaskNoteFromList(t);
+    }
+    saveState(true);
+    renderTasks(log);
+}
+
+function openTaskTimeControlFromPreview(tIdx) {
+    _returnToDflPreviewAfterTmc = true;
+    openTaskTimeControlModal(tIdx);
+}
+
+function previewEditTool(tlIdx, field, val) {
+    const log = getDayLog();
+    const tl = (log.tools || [])[tlIdx];
+    if (!tl) return;
+    pushUndo('تعديل معدة من المعاينة');
+    if (field === 'qty') {
+        const n = parseFloat(val);
+        if (!isNaN(n) && n > 0) tl.qty = n;
+    } else {
+        tl[field] = String(val || '').trim();
+    }
+    saveState(true);
+    renderReadingsAndTools(log);
+}
+
+function previewEditMeter(mIdx, field, val) {
+    updateMeterField(mIdx, field, val);
+}
+
+function previewEditPerf(field, val) {
+    const log = getDayLog();
+    if (!log.perf) log.perf = {};
+    pushUndo('تعديل أداء الري من المعاينة');
+    log.perf[field] = String(val || '').trim();
+    if (field === 'zonesIrrigated') log.perf.zonesManualEdit = true;
+    saveState(true);
+    renderReadingsAndTools(log);
+}
+
+function previewEditGauge(gIdx, val) {
+    const log = getDayLog();
+    const g = (log.gauges || [])[gIdx];
+    if (!g) return;
+    pushUndo('تعديل مقياس ضغط من المعاينة');
+    g.val = String(val || '').trim();
+    saveState(true);
+    renderReadingsAndTools(log);
+}
+
+function previewEditOar(field, val) {
+    const log = getDayLog();
+    if (!log.oar) log.oar = { obs: '', ana: '', rec: '' };
+    log.oar[field] = String(val || '').trim();
+    const domId = field === 'obs' ? 'oarObs' : (field === 'ana' ? 'oarAna' : 'oarRec');
+    const domEl = document.getElementById(domId);
+    if (domEl) domEl.value = log.oar[field];
+    saveState(true);
+}
+
+function buildDflPreviewInnerHtml(langOverride = null, editMode = false) {
     const site = getSite();
     const log = getDayLog();
     const dflLang = langOverride || (state.company && state.company.dflLangMode) || 'bilingual';
@@ -18016,9 +18541,16 @@ function buildDflPreviewInnerHtml(langOverride = null) {
             const stRange = getTaskDisplayTimeRangeStr(t);
             const repDur = getTaskReportDurationStr(t);
             zones.forEach((z, zIdx) => {
-                const zNoteOut = getTaskNoteForZone(t, z) || '-';
+                const rawNote = getTaskNoteForZone(t, z) || '';
+                const editNoteVal = stripAutoSuffixFromNote(rawNote, t.autoNoteSuffix).trim();
+                const zNoteOut = rawNote || '-';
                 const rawSt = t.status.includes('Carried Over') ? 'Not Started / لم يبدأ' : t.status;
                 rows.push({
+                    tIdx: i,
+                    rawZone: z,
+                    rawDesc: t.desc || '',
+                    rawStatus: t.status || 'Not Started / لم يبدأ',
+                    rawNote: editNoteVal,
                     task: fmtDflLang(t.task, dflLang),
                     desc: fmtDflLang(t.desc, dflLang),
                     zone: fmtDflLang(z, dflLang),
@@ -18046,15 +18578,25 @@ function buildDflPreviewInnerHtml(langOverride = null) {
         return rows.map((r, idx) => {
             const isFirst = idx === 0 || grpIds[idx] !== grpIds[idx - 1];
             const span = isFirst ? grpIds.filter(x => x === grpIds[idx]).length : 0;
+            const descCell = editMode
+                ? `<textarea class="dfl-pe-ta" rows="2" onchange="previewEditTaskField(${r.tIdx},'desc',this.value)">${esc(r.rawDesc)}</textarea>`
+                : esc(r.desc);
+            const timeCell = `${esc(r.dur)}<div style="font-size:9px;color:#0284c7;">${esc(r.startTime)}</div>${editMode ? `<button type="button" class="btn btn-blue btn-sm" style="margin-top:3px;padding:1px 5px;font-size:9.5px;" onclick="openTaskTimeControlFromPreview(${r.tIdx})">⏱️ وقت/عمال</button>` : ''}`;
+            const statusCell = editMode
+                ? `<select class="dfl-pe-sel" onchange="previewEditTaskField(${r.tIdx},'status',this.value)">${PREVIEW_TASK_STATUSES.map(st => `<option value="${esc(st)}" ${r.rawStatus === st ? 'selected' : ''}>${esc(st.split('/')[1] || st)}</option>`).join('')}${!PREVIEW_TASK_STATUSES.includes(r.rawStatus) ? `<option value="${esc(r.rawStatus)}" selected>${esc(r.rawStatus)}</option>` : ''}</select>`
+                : esc(r.status);
+            const noteCell = editMode
+                ? `<input class="dfl-pe-inp" value="${esc(r.rawNote)}" placeholder="ملاحظة..." onchange="previewEditTaskZoneNote(${r.tIdx},'${esc(r.rawZone).replace(/'/g, "\\'")}',this.value)">`
+                : esc(r.note);
             return `<tr>
                 ${isFirst ? `<td rowspan="${span}" style="padding:3px;background:#f1f5f9;font-weight:bold;">${grpIds[idx]}</td>` : ''}
                 ${isFirst ? `<td rowspan="${span}" style="padding:3px;">${esc(r.task)}</td>` : ''}
-                ${isFirst ? `<td rowspan="${span}" style="padding:3px;">${esc(r.desc)}</td>` : ''}
+                ${isFirst ? `<td rowspan="${span}" style="padding:3px;min-width:95px;">${descCell}</td>` : ''}
                 <td style="padding:3px;font-weight:bold;background:#fefce8;">${esc(r.zone)}</td>
-                ${isFirst ? `<td rowspan="${span}" style="padding:3px;">${esc(r.dur)}<div style="font-size:9px;color:#0284c7;">${esc(r.startTime)}</div></td>` : ''}
+                ${isFirst ? `<td rowspan="${span}" style="padding:3px;">${timeCell}</td>` : ''}
                 ${isFirst ? `<td rowspan="${span}" style="padding:3px;">${esc(r.wStr)}</td>` : ''}
-                <td style="padding:3px;">${esc(r.status)}</td>
-                <td style="padding:3px;text-align:center;">${esc(r.note)}</td>
+                <td style="padding:3px;">${statusCell}</td>
+                <td style="padding:3px;text-align:center;min-width:85px;">${noteCell}</td>
                 <td style="padding:3px;color:#0284c7;">${esc(r.pRef)}</td>
             </tr>`;
         }).join('');
@@ -18062,20 +18604,50 @@ function buildDflPreviewInnerHtml(langOverride = null) {
 
     return `
         <div dir="${isEn ? 'ltr' : 'rtl'}" style="text-align:${isEn ? 'left' : 'right'};">
-        <div style="background:#166534;color:white;padding:7px 10px;border-radius:6px;font-weight:bold;margin-bottom:7px;display:flex;justify-content:space-between;">
-            <span>The Food Forests — Daily Field Log (DFL-${log.dflNum})</span>
+        <div style="background:#166534;color:white;padding:7px 10px;border-radius:6px;font-weight:bold;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span>The Food Forests — Daily Field Log (DFL-${editMode ? `<input type="number" min="1" class="dfl-pe-inp" style="width:52px;display:inline-block;text-align:center;font-weight:bold;" value="${log.dflNum}" onchange="previewEditMeta('dflNum', this.value)">` : log.dflNum})</span>
             <span>${state.activeDate} (${dayDisp})</span>
         </div>
-        <div style="margin-bottom:8px;background:white;color:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1;line-height:1.55;">
+        <div style="margin-bottom:8px;background:white;color:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1;line-height:1.65;">
             <b>${L('الموقع:', 'Site:')}</b> ${esc(fmtDflLang(site.name, dflLang))} | <b>${L('الوردية:', 'Shift:')}</b> ${esc(fmtDflLang(getEffectiveDayShift(log), dflLang))}<br>
-            <b>${L('قائد الفريق:', 'Team Lead:')}</b> ${esc(fmtDflLang(state.company.teamLead, dflLang))} | <b>${L('الدور (F8):', 'Role (F8):')}</b> ${esc(fmtDflLang(state.company.teamLeadRole || 'Team Lead  /  قائد الفريق', dflLang))} | <b>${L('المشرف:', 'Supervisor:')}</b> ${esc(fmtDflLang(state.company.supervisor || '', dflLang))}<br>
-            <b>${L('الطقس:', 'Weather:')}</b> ${esc(fmtDflLang(wx.cond || '-', dflLang))} (${wx.tMin || '-'}°..${wx.tMax || '-'}°C | ${L('رياح', 'Wind')} ${wx.wind || '-'} km/h | ${L('رطوبة', 'Humidity')} ${wx.hum || '-'}%)
+            ${editMode ? `
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0;">
+                    <div><small style="color:#475569;">قائد الفريق (B8):</small><input class="dfl-pe-inp" value="${esc(state.company.teamLead)}" onchange="previewEditMeta('teamLead', this.value)"></div>
+                    <div><small style="color:#475569;">الدور (F8):</small><input class="dfl-pe-inp" value="${esc(state.company.teamLeadRole || 'Team Lead  /  قائد الفريق')}" onchange="previewEditMeta('teamLeadRole', this.value)"></div>
+                    <div><small style="color:#475569;">المشرف (F9):</small><input class="dfl-pe-inp" value="${esc(state.company.supervisor || '')}" onchange="previewEditMeta('supervisor', this.value)"></div>
+                    <div><small style="color:#475569;">الطقس (الأحوال):</small><input class="dfl-pe-inp" value="${esc(wx.cond || '')}" onchange="previewEditWx('cond', this.value)"></div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;">
+                    <div><small>صغرى °C</small><input type="number" step="0.1" class="dfl-pe-inp" value="${esc(wx.tMin ?? '')}" onchange="previewEditWx('tMin', this.value)"></div>
+                    <div><small>عظمى °C</small><input type="number" step="0.1" class="dfl-pe-inp" value="${esc(wx.tMax ?? '')}" onchange="previewEditWx('tMax', this.value)"></div>
+                    <div><small>رياح km/h</small><input type="number" step="0.1" class="dfl-pe-inp" value="${esc(wx.wind ?? '')}" onchange="previewEditWx('wind', this.value)"></div>
+                    <div><small>رطوبة %</small><input type="number" step="1" class="dfl-pe-inp" value="${esc(wx.hum ?? '')}" onchange="previewEditWx('hum', this.value)"></div>
+                </div>
+            ` : `
+                <b>${L('قائد الفريق:', 'Team Lead:')}</b> ${esc(fmtDflLang(state.company.teamLead, dflLang))} | <b>${L('الدور (F8):', 'Role (F8):')}</b> ${esc(fmtDflLang(state.company.teamLeadRole || 'Team Lead  /  قائد الفريق', dflLang))} | <b>${L('المشرف:', 'Supervisor:')}</b> ${esc(fmtDflLang(state.company.supervisor || '', dflLang))}<br>
+                <b>${L('الطقس:', 'Weather:')}</b> ${esc(fmtDflLang(wx.cond || '-', dflLang))} (${wx.tMin || '-'}°..${wx.tMax || '-'}°C | ${L('رياح', 'Wind')} ${wx.wind || '-'} km/h | ${L('رطوبة', 'Humidity')} ${wx.hum || '-'}%)
+            `}
         </div>
 
         <b style="display:block;margin-bottom:3px;color:#166534;">👷 ${L('القسم 2 — حضور الكادر', 'Section 2 — Crew Attendance')} (${presList.length}/${log.attendance.length}):</b>
         <table style="width:100%;border-collapse:collapse;text-align:center;background:white;color:#0f172a;margin-bottom:8px;font-size:10.5px;" border="1">
             <tr style="background:#dcfce7;font-weight:bold;"><td>#</td><td>${L('الاسم', 'Name')}</td><td>${L('النوع', 'Type')}</td><td>${L('الحالة', 'Status')}</td><td>${L('دخول', 'In')}</td><td>${L('خروج', 'Out')}</td><td>OT</td><td>${L('ملاحظات', 'Notes')}</td></tr>
-            ${(log.attendance || []).map((w, i) => `<tr><td>${i + 1}</td><td>${esc(fmtDflLang(w.name, dflLang))}</td><td>${esc(fmtDflLang(w.type, dflLang))}</td><td>${esc(fmtDflLang(w.status, dflLang))}</td><td>${w.status.includes('Absent') ? '-' : esc(w.tIn)}</td><td>${w.status.includes('Absent') ? '-' : esc(w.tOut)}</td><td>${(parseFloat(w.ot) > 0) ? esc(w.ot) : ''}</td><td>${esc(w.note || '')}</td></tr>`).join('')}
+            ${(log.attendance || []).map((w, i) => {
+                const isAbs = String(w.status || '').includes('Absent');
+                if (!editMode) {
+                    return `<tr><td>${i + 1}</td><td>${esc(fmtDflLang(w.name, dflLang))}</td><td>${esc(fmtDflLang(w.type, dflLang))}</td><td>${esc(fmtDflLang(w.status, dflLang))}</td><td>${isAbs ? '-' : esc(w.tIn)}</td><td>${isAbs ? '-' : esc(w.tOut)}</td><td>${(parseFloat(w.ot) > 0) ? esc(w.ot) : ''}</td><td>${esc(w.note || '')}</td></tr>`;
+                }
+                return `<tr>
+                    <td>${i + 1}</td>
+                    <td>${esc(fmtDflLang(w.name, dflLang))}</td>
+                    <td>${esc(fmtDflLang(w.type, dflLang))}</td>
+                    <td><select class="dfl-pe-sel" onchange="previewEditAtt(${i},'status',this.value,'${dflLang}')">${PREVIEW_ATT_STATUSES.map(st => `<option value="${esc(st)}" ${w.status === st ? 'selected' : ''}>${esc(st.split('/')[1] || st)}</option>`).join('')}${!PREVIEW_ATT_STATUSES.includes(w.status) ? `<option value="${esc(w.status)}" selected>${esc(w.status)}</option>` : ''}</select></td>
+                    <td>${isAbs ? '-' : `<input type="time" class="dfl-pe-inp" style="width:74px;" value="${esc(w.tIn || '08:00')}" onchange="previewEditAtt(${i},'tIn',this.value)">`}</td>
+                    <td>${isAbs ? '-' : `<input type="time" class="dfl-pe-inp" style="width:74px;" value="${esc(w.tOut || '16:00')}" onchange="previewEditAtt(${i},'tOut',this.value)">`}</td>
+                    <td><input type="number" step="0.5" min="0" class="dfl-pe-inp" style="width:42px;text-align:center;" value="${(parseFloat(w.ot) > 0) ? esc(w.ot) : ''}" onchange="previewEditAtt(${i},'ot',this.value)"></td>
+                    <td><input class="dfl-pe-inp" style="min-width:70px;" value="${esc(w.note || '')}" onchange="previewEditAtt(${i},'note',this.value)"></td>
+                </tr>`;
+            }).join('')}
         </table>
 
         <b style="display:block;margin-bottom:3px;color:#166534;">📋 ${L('القسم 3 — جدول المهام اليومية:', 'Section 3 — Daily Field Tasks:')}</b>
@@ -18093,25 +18665,54 @@ function buildDflPreviewInnerHtml(langOverride = null) {
             <tr style="background:#dcfce7;font-weight:bold;"><td>#</td><td>${L('الاسم', 'Item')}</td><td>${L('الفئة', 'Category')}</td><td>${L('الكمية', 'Qty')}</td><td>${L('الحالة', 'Condition')}</td><td>${L('ملاحظات', 'Notes')}</td></tr>
             ${log.tools.map((tl, i) => {
                 const tNote = [tl.note, tl.holder ? `${L('بعهدة', 'Holder')}: ${tl.holder}` : ''].filter(Boolean).join(' | ') || '-';
-                return `<tr><td>${i + 1}</td><td>${esc(fmtDflLang(tl.name, dflLang))}</td><td>${esc(fmtDflLang(tl.cat, dflLang))}</td><td>${tl.qty}</td><td>${esc(fmtDflLang(tl.cond, dflLang))}</td><td>${esc(tNote)}</td></tr>`;
+                if (!editMode) {
+                    return `<tr><td>${i + 1}</td><td>${esc(fmtDflLang(tl.name, dflLang))}</td><td>${esc(fmtDflLang(tl.cat, dflLang))}</td><td>${tl.qty}</td><td>${esc(fmtDflLang(tl.cond, dflLang))}</td><td>${esc(tNote)}</td></tr>`;
+                }
+                return `<tr>
+                    <td>${i + 1}</td>
+                    <td>${esc(fmtDflLang(tl.name, dflLang))}</td>
+                    <td>${esc(fmtDflLang(tl.cat, dflLang))}</td>
+                    <td><input type="number" step="any" min="0.5" class="dfl-pe-inp" style="width:46px;text-align:center;" value="${esc(tl.qty)}" onchange="previewEditTool(${i},'qty',this.value)"></td>
+                    <td><select class="dfl-pe-sel" onchange="previewEditTool(${i},'cond',this.value)">${PREVIEW_TOOL_CONDS.map(c => `<option value="${esc(c)}" ${tl.cond === c ? 'selected' : ''}>${esc(c.split('/')[1] || c)}</option>`).join('')}</select></td>
+                    <td><input class="dfl-pe-inp" value="${esc(tl.note || '')}" onchange="previewEditTool(${i},'note',this.value)"></td>
+                </tr>`;
             }).join('')}
         </table>` : ''}
 
         <b style="display:block;margin-bottom:3px;color:#166534;">💧 ${L('القسم 5 — الرطوبة (5A) والعدادات وأداء الري والضغط:', 'Section 5 — Moisture (5A), Meters, Irrigation & Pressure:')}</b>
-        <div style="background:white;color:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1;margin-bottom:8px;line-height:1.55;">
+        <div style="background:white;color:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1;margin-bottom:8px;line-height:1.6;">
             ${(() => {
                 const mFilled = (log.moisture || []).filter(mo => mo && (mo.zone || mo.pct !== ''));
                 return mFilled.length
                     ? `<div style="margin-bottom:4px;"><b>🌱 ${L('قراءات الرطوبة (5A):', 'Moisture Readings (5A):')}</b> ${mFilled.map(mo => `${esc(mo.zone || '-')}: ${mo.pct !== '' ? esc(mo.pct) + '%' : '-'}${mo.note ? ' (' + esc(mo.note) + ')' : ''}`).join(' | ')}</div>`
                     : `<div style="margin-bottom:4px;color:#64748b;"><b>🌱 ${L('قراءات الرطوبة (5A):', 'Moisture Readings (5A):')}</b> ${L('5 صفوف رسمية جاهزة (لم تُدخل قراءات اليوم)', '5 official rows preserved (no readings entered)')}</div>`;
             })()}
-            ${(log.meters || []).map(m => {
+            ${(log.meters || []).map((m, mIdx) => {
                 const diff = (m.status === 'working' && m.curr !== '' && !isNaN(parseFloat(m.curr))) ? (parseFloat(m.curr) - (parseFloat(m.prev) || 0)).toFixed(1) + ' m³' : '-';
-                return `<div>• <b>${esc(m.name)}:</b> ${m.status === 'faulty' ? L('عاطل', 'Faulty') : `${m.prev || 0} ⬅️ ${m.curr || '-'} (${diff}) | ${esc(fmtDflLang(m.visual || 'Clear / صافية', dflLang))}`}</div>`;
+                if (!editMode || m.status === 'faulty') {
+                    return `<div>• <b>${esc(m.name)}:</b> ${m.status === 'faulty' ? L('عاطل', 'Faulty') : `${m.prev || 0} ⬅️ ${m.curr || '-'} (${diff}) | ${esc(fmtDflLang(m.visual || 'Clear / صافية', dflLang))}`}</div>`;
+                }
+                return `<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:3px;">
+                    <span>• <b>${esc(m.name)}:</b></span>
+                    <input type="number" step="any" class="dfl-pe-inp" style="width:68px;" value="${esc(m.prev ?? '')}" placeholder="السابق" onchange="previewEditMeter(${mIdx},'prev',this.value)">
+                    <span>⬅️</span>
+                    <input type="number" step="any" class="dfl-pe-inp" style="width:68px;" value="${esc(m.curr ?? '')}" placeholder="الحالي" onchange="previewEditMeter(${mIdx},'curr',this.value)">
+                    <span style="color:#0369a1;font-weight:bold;">(${diff})</span>
+                </div>`;
             }).join('')}
-            <div><b>${L('حالة النظام:', 'System Status:')}</b> ${esc(fmtDflLang(log.perf.status || 'جيد', dflLang))} | <b>${L('المدة:', 'Duration:')}</b> ${esc(log.perf.duration || '-')} ${L('س', 'hrs')} | <b>${L('المناطق المروية:', 'Irrigated Zones:')}</b> ${esc(log.perf.zonesIrrigated || '-')}</div>
-            ${log.perf.notes ? `<div><b>${L('ملاحظات الأداء:', 'Performance Notes:')}</b> ${esc(log.perf.notes)}</div>` : ''}
-            ${(log.gauges || []).some(g => g.val !== '') ? `<div><b>${L('مقاييس الضغط:', 'Bar Gauges:')}</b> ${(log.gauges || []).filter(g => g.val !== '').map(g => `${esc(g.name)}: ${g.val} bar`).join(' | ')}</div>` : ''}
+            ${editMode ? `
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px;">
+                    <div><small>حالة النظام:</small><select class="dfl-pe-sel" style="width:100%;" onchange="previewEditPerf('status',this.value)">${Object.keys(PERF_STATUS_BILINGUAL).map(k => `<option value="${esc(k)}" ${(log.perf.status || 'جيد') === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></div>
+                    <div><small>المدة (ساعات):</small><input class="dfl-pe-inp" value="${esc(log.perf.duration || '')}" onchange="previewEditPerf('duration',this.value)"></div>
+                </div>
+                <div style="margin-top:4px;"><small>المناطق المروية:</small><input class="dfl-pe-inp" value="${esc(log.perf.zonesIrrigated || '')}" onchange="previewEditPerf('zonesIrrigated',this.value)"></div>
+                <div style="margin-top:4px;"><small>ملاحظات الأداء:</small><input class="dfl-pe-inp" value="${esc(log.perf.notes || '')}" onchange="previewEditPerf('notes',this.value)"></div>
+                ${(log.gauges && log.gauges.length) ? `<div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;"><small><b>مقاييس الضغط:</b></small>${log.gauges.map((g, gI) => `<span style="display:inline-flex;align-items:center;gap:2px;"><small>${esc(g.name)}:</small><input type="number" step="0.1" class="dfl-pe-inp" style="width:46px;" value="${esc(g.val || '')}" onchange="previewEditGauge(${gI},this.value)"></span>`).join('')}</div>` : ''}
+            ` : `
+                <div><b>${L('حالة النظام:', 'System Status:')}</b> ${esc(fmtDflLang(log.perf.status || 'جيد', dflLang))} | <b>${L('المدة:', 'Duration:')}</b> ${esc(log.perf.duration || '-')} ${L('س', 'hrs')} | <b>${L('المناطق المروية:', 'Irrigated Zones:')}</b> ${esc(log.perf.zonesIrrigated || '-')}</div>
+                ${log.perf.notes ? `<div><b>${L('ملاحظات الأداء:', 'Performance Notes:')}</b> ${esc(log.perf.notes)}</div>` : ''}
+                ${(log.gauges || []).some(g => g.val !== '') ? `<div><b>${L('مقاييس الضغط:', 'Bar Gauges:')}</b> ${(log.gauges || []).filter(g => g.val !== '').map(g => `${esc(g.name)}: ${g.val} bar`).join(' | ')}</div>` : ''}
+            `}
         </div>
 
         ${sickPlants.length ? `
@@ -18142,14 +18743,20 @@ function buildDflPreviewInnerHtml(langOverride = null) {
 
         <b style="display:block;margin-bottom:3px;color:#166534;">📝 ${L('القسم 9 — خلاصة قائد الفريق (OAR):', 'Section 9 — Team Lead Summary (OAR):')}</b>
         <div style="background:white;color:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1;margin-bottom:8px;line-height:1.5;">
-            <div><b>OBS:</b> ${esc(log.oar.obs || '-')}</div>
-            <div><b>ANA:</b> ${esc(log.oar.ana || '-')}</div>
-            <div><b>REC:</b> ${esc(log.oar.rec || '-')}</div>
+            ${editMode ? `
+                <div style="margin-bottom:4px;"><b>OBS:</b><textarea class="dfl-pe-ta" rows="2" onchange="previewEditOar('obs', this.value)">${esc(log.oar.obs || '')}</textarea></div>
+                <div style="margin-bottom:4px;"><b>ANA:</b><textarea class="dfl-pe-ta" rows="2" onchange="previewEditOar('ana', this.value)">${esc(log.oar.ana || '')}</textarea></div>
+                <div><b>REC:</b><textarea class="dfl-pe-ta" rows="2" onchange="previewEditOar('rec', this.value)">${esc(log.oar.rec || '')}</textarea></div>
+            ` : `
+                <div><b>OBS:</b> ${esc(log.oar.obs || '-')}</div>
+                <div><b>ANA:</b> ${esc(log.oar.ana || '-')}</div>
+                <div><b>REC:</b> ${esc(log.oar.rec || '-')}</div>
+            `}
         </div>
 
-        <div style="background:#eceff1;color:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:bold;">
+        <div style="background:#eceff1;color:#0f172a;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;font-weight:bold;">
             <span>${L('قائد الفريق:', 'Team Lead:')} ${esc(fmtDflLang(state.company.teamLead, dflLang))}</span>
-            <span>${L('التوقيع:', 'Signature:')} <span style="font-family:'${esc(sigFont)}',sans-serif;font-style:normal;color:${sigColCss};">${esc(state.company.textSignature || '')}</span></span>
+            <span>${L('التوقيع:', 'Signature:')} ${editMode ? `<input class="dfl-pe-inp" style="width:130px;display:inline-block;" value="${esc(state.company.textSignature || '')}" onchange="previewEditMeta('textSignature', this.value)">` : `<span style="font-family:'${esc(sigFont)}',sans-serif;font-style:normal;color:${sigColCss};">${esc(state.company.textSignature || '')}</span>`}</span>
             <span>${state.activeDate}</span>
         </div>
         </div>`;
@@ -18160,7 +18767,11 @@ function openTablePreviewModal(langOverride = null) {
     const curLang = langOverride || (state.company && state.company.dflLangMode) || 'bilingual';
     if (langOverride) { state.company.dflLangMode = langOverride; syncDflLangButtonsDom(); saveState(); }
     openModal(`
-        <h3 class="card-title">👁️ ${uiTr('معاينة التقرير الكامل', 'Full DFL Preview')} (DFL-${log.dflNum})</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px;flex-wrap:wrap;">
+            <h3 class="card-title" style="margin:0;">👁️ ${uiTr('معاينة التقرير الكامل', 'Full DFL Preview')} (DFL-${log.dflNum})</h3>
+            <button type="button" class="btn btn-sm ${_dflPreviewEditMode ? 'btn-orange' : 'btn-blue'}" style="padding:4px 10px;" onclick="toggleDflPreviewEditMode('${curLang}')">${_dflPreviewEditMode ? '✅ إنهاء التعديل' : '✏️ تعديل سريع'}</button>
+        </div>
+        ${_dflPreviewEditMode ? `<div style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:7px;padding:5px 8px;font-size:11px;font-weight:bold;margin-bottom:6px;">✏️ وضع التعديل المباشر مفعّل — أي تغيير يُحفظ فوراً وينزل مباشرة في ملف Excel.</div>` : ''}
         <div class="grid-3" style="margin-bottom:6px;">
             <button class="btn btn-sm ${curLang === 'bilingual' ? 'btn-green' : 'btn-outline'}" onclick="openTablePreviewModal('bilingual')">AR + EN</button>
             <button class="btn btn-sm ${curLang === 'ar' ? 'btn-green' : 'btn-outline'}" onclick="openTablePreviewModal('ar')">عربي كامل</button>
@@ -18181,13 +18792,13 @@ function openTablePreviewModal(langOverride = null) {
             </div>`;
         })()}
         <div style="max-height:380px;overflow-y:auto;font-size:11px;border:1px solid var(--border);border-radius:8px;padding:8px;background:#f8fafc;">
-            ${buildDflPreviewInnerHtml(curLang)}
+            ${buildDflPreviewInnerHtml(curLang, _dflPreviewEditMode)}
         </div>
         <div class="grid-2" style="margin-top:8px;margin-bottom:6px;">
             <button class="btn btn-purple" style="font-size:12px;" onclick="printDflPreviewAsPdf('${curLang}')">🖨️ ${uiTr('طباعة / حفظ PDF', 'Print / Save PDF')}</button>
-            <button class="btn btn-green" style="font-size:12px;" onclick="closeModal();runPreExportCheck('direct_excel')">📥 ${uiTr('توليد Excel الآن', 'Generate Excel')}</button>
+            <button class="btn btn-green" style="font-size:12px;" onclick="_dflPreviewEditMode=false;closeModal();runPreExportCheck('direct_excel')">📥 ${uiTr('توليد Excel الآن', 'Generate Excel')}</button>
         </div>
-        <button class="btn btn-outline btn-full" style="margin-bottom:0;" onclick="closeModal()">${uiTr('إغلاق', 'Close')}</button>
+        <button class="btn btn-outline btn-full" style="margin-bottom:0;" onclick="_dflPreviewEditMode=false;closeModal()">${uiTr('إغلاق', 'Close')}</button>
     `);
 }
 
@@ -18206,7 +18817,7 @@ function printDflPreviewAsPdf(langOverride = null) {
     <div class="no-print" style="margin-bottom:10px;text-align:center;">
         <button onclick="window.print()" style="background:#15803d;color:white;border:none;padding:8px 18px;border-radius:8px;font-weight:bold;cursor:pointer;">🖨️ ${isEn ? 'Print / Save as PDF' : 'طباعة / حفظ كـ PDF'}</button>
     </div>
-    ${buildDflPreviewInnerHtml(curLang)}
+    ${buildDflPreviewInnerHtml(curLang, false)}
     </body></html>`;
     const w = window.open('', '_blank');
     if (w) {
@@ -18221,7 +18832,7 @@ function printDflPreviewAsPdf(langOverride = null) {
         ifr.contentDocument.open();
         ifr.contentDocument.write(docHtml);
         ifr.contentDocument.close();
-        setTimeout(() => { try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch {} setTimeout(() => ifr.remove(), 2000); }, 300);
+        setTimeout(() => { try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch {} setTimeout(() => ifr.remove(), 2000); }, 350);
     }
 }
 
@@ -20094,7 +20705,7 @@ function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
 async function downloadCompressedBackupWithPhotos() {
     showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
     const cloneState = JSON.parse(JSON.stringify(state));
-    cloneState.schemaVersion = 'V20.7';
+    cloneState.schemaVersion = 'V20.8';
     cloneState.exportScope = 'full_with_photos';
     const compressArr = async arr => {
         if (!Array.isArray(arr) || !arr.length) return [];
@@ -22292,7 +22903,7 @@ function onBackupFileLoaded(e) {
 }
 
 function openModal(html) { document.getElementById('genericModalBody').innerHTML = html; document.getElementById('genericModal').classList.add('active'); setTimeout(triggerAllAutoGrows, 20); }
-function closeModal() { if (typeof stopSurveyCompassSensor === 'function') stopSurveyCompassSensor(); document.getElementById('genericModal').classList.remove('active'); }
+function closeModal() { if (typeof stopSurveyCompassSensor === 'function') stopSurveyCompassSensor(); _returnToDflPreviewAfterTmc = false; document.getElementById('genericModal').classList.remove('active'); }
 
 function initSmartBackNavigation() {
     if (_navGuardInstalled || !window.history || !window.history.pushState) return;
@@ -22407,7 +23018,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             navigator.serviceWorker.register('./sw.js').then(reg => {
                 reg.update().catch(() => {});
                 const pill = document.getElementById('savePill');
-                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V20.7 أوفلاين';
+                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V20.8 أوفلاين';
             }).catch(() => {});
         }
     } catch (e) {}
@@ -22424,7 +23035,7 @@ function openHeaderMoreMenuModal() {
     const mode = (state.company && state.company.themeMode) || 'light';
     const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
     openModal(`
-        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V20.7)</h3>
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V20.8)</h3>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
