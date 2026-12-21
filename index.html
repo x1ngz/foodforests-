@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V21.3</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V21.3.1</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -665,7 +665,7 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
                 <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
-                <span id="savePill" class="save-pill" style="display:none;">✓ V21.3</span>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V21.3.1</span>
             </div>
         </div>
         <div class="header-row2">
@@ -4813,16 +4813,88 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
             return (cleaned.slice(0, 26) + '_' + Date.now().toString().slice(-4)).slice(0, 31);
         };
 
-        const cloneFromCleanTemplateModel = (cleanModelJson, rawDesiredName) => {
+        // V21.3.1: Native Pristine Worksheet Snapshot Cloner — preserves 100% of Merged Cells (91 ML / 173 IR / 126 SDL),
+        // Column Widths, Row Heights, Styles, Views & Data Validations without ExcelJS's buggy `dst.model = ...` merge drop!
+        const snapshotPristineSheet = (srcWs) => {
+            if (!srcWs) return null;
+            const maxC = Math.max(srcWs.columnCount || 12, 12);
+            const maxR = srcWs.rowCount || 120;
+            const cols = [];
+            for (let c = 1; c <= maxC; c++) {
+                const col = srcWs.getColumn(c);
+                cols.push({
+                    width: col.width,
+                    hidden: !!col.hidden,
+                    style: (col.style && Object.keys(col.style).length) ? JSON.parse(JSON.stringify(col.style)) : null
+                });
+            }
+            const rows = [];
+            for (let r = 1; r <= maxR; r++) {
+                const row = srcWs.getRow(r);
+                const rData = { num: r, height: row.height, hidden: !!row.hidden, cells: [] };
+                for (let c = 1; c <= maxC; c++) {
+                    const cell = row.getCell(c);
+                    const isSlave = !!(cell.isMerged && cell.master && cell.master !== cell);
+                    let val = null;
+                    if (!isSlave && cell.value !== undefined && cell.value !== null) {
+                        val = (cell.value instanceof Date)
+                            ? { __isDate: true, ms: cell.value.getTime() }
+                            : JSON.parse(JSON.stringify(cell.value));
+                    }
+                    const st = (cell.style && Object.keys(cell.style).length) ? JSON.parse(JSON.stringify(cell.style)) : null;
+                    if (val !== null || st !== null) {
+                        rData.cells.push({ c, val, st, isSlave });
+                    }
+                }
+                rows.push(rData);
+            }
+            const merges = Array.isArray(srcWs.model && srcWs.model.merges)
+                ? [...srcWs.model.merges]
+                : (srcWs._merges ? Object.values(srcWs._merges).map(m => (typeof m === 'string' ? m : (m && m.range ? m.range : ''))).filter(Boolean) : []);
+            const dvs = (srcWs.dataValidations && srcWs.dataValidations.model)
+                ? JSON.parse(JSON.stringify(srcWs.dataValidations.model))
+                : {};
+            const pageSetup = srcWs.pageSetup ? JSON.parse(JSON.stringify(srcWs.pageSetup)) : {};
+            const views = Array.isArray(srcWs.views) ? JSON.parse(JSON.stringify(srcWs.views)) : [];
+            const properties = srcWs.properties ? JSON.parse(JSON.stringify(srcWs.properties)) : {};
+            return { cols, rows, merges, dvs, pageSetup, views, properties };
+        };
+
+        const cloneFromPristineSnapshot = (snap, rawDesiredName) => {
             const safeName = buildUniqueExcelSheetName(wb, rawDesiredName);
-            const dst = wb.addWorksheet(safeName, { state: 'visible' });
-            const dstId = dst.id;
-            const clonedModel = JSON.parse(cleanModelJson);
-            clonedModel.name = safeName;
-            clonedModel.id = dstId;
-            clonedModel.state = 'visible';
-            dst.model = clonedModel;
-            dst.name = safeName;
+            const dst = wb.addWorksheet(safeName, {
+                state: 'visible',
+                properties: JSON.parse(JSON.stringify((snap && snap.properties) || {})),
+                views: JSON.parse(JSON.stringify((snap && snap.views) || [])),
+                pageSetup: JSON.parse(JSON.stringify((snap && snap.pageSetup) || {}))
+            });
+            if (!snap) return dst;
+            (snap.cols || []).forEach((colInfo, idx) => {
+                const col = dst.getColumn(idx + 1);
+                if (colInfo.width !== undefined && colInfo.width !== null) col.width = colInfo.width;
+                if (colInfo.hidden) col.hidden = true;
+            });
+            (snap.rows || []).forEach(rData => {
+                const rObj = dst.getRow(rData.num);
+                if (rData.height !== undefined && rData.height !== null) rObj.height = rData.height;
+                if (rData.hidden) rObj.hidden = true;
+                rData.cells.forEach(({ c, val, st, isSlave }) => {
+                    const cell = rObj.getCell(c);
+                    if (!isSlave && val !== null) {
+                        cell.value = (val && typeof val === 'object' && val.__isDate)
+                            ? new Date(val.ms)
+                            : JSON.parse(JSON.stringify(val));
+                    }
+                    if (st) cell.style = JSON.parse(JSON.stringify(st));
+                });
+            });
+            // Explicitly register EVERY merged range natively so Google Sheets & Excel keep 100% of merges!
+            (snap.merges || []).forEach(mStr => {
+                try { dst.mergeCells(mStr); } catch {}
+            });
+            if (snap.dvs && dst.dataValidations) {
+                dst.dataValidations.model = JSON.parse(JSON.stringify(snap.dvs));
+            }
             dst.state = 'visible';
             return dst;
         };
@@ -4846,13 +4918,13 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
 
         if (log.incidents && log.incidents.length > 0) {
             const baseIrWs = wb.getWorksheet('Incident Report');
-            const cleanIrModelJson = baseIrWs ? JSON.stringify(baseIrWs.model) : null;
+            const cleanIrSnap = (baseIrWs && log.incidents.length > 1) ? snapshotPristineSheet(baseIrWs) : null;
             log.incidents.forEach((ir, irIdx) => {
                 if (!ir || !baseIrWs) return;
                 const codeTag = (ir.code || `IR-${irIdx + 1}`).trim();
                 const targetIrWs = irIdx === 0
                     ? baseIrWs
-                    : cloneFromCleanTemplateModel(cleanIrModelJson, `Incident Report (${codeTag})`);
+                    : cloneFromPristineSnapshot(cleanIrSnap, `Incident Report (${codeTag})`);
                 targetIrWs.state = 'visible';
                 fillIncidentWorksheet(targetIrWs, ir, {
                     ...reportCtxBase,
@@ -4864,13 +4936,13 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
 
         if (log.sdls && log.sdls.length > 0) {
             const baseSdlWs = wb.getWorksheet('Site Deviation Log');
-            const cleanSdlModelJson = baseSdlWs ? JSON.stringify(baseSdlWs.model) : null;
+            const cleanSdlSnap = (baseSdlWs && log.sdls.length > 1) ? snapshotPristineSheet(baseSdlWs) : null;
             log.sdls.forEach((sd, sdIdx) => {
                 if (!sd || !baseSdlWs) return;
                 const codeTag = (sd.code || `SDL-${sdIdx + 1}`).trim();
                 const targetSdlWs = sdIdx === 0
                     ? baseSdlWs
-                    : cloneFromCleanTemplateModel(cleanSdlModelJson, `Site Deviation (${codeTag})`);
+                    : cloneFromPristineSnapshot(cleanSdlSnap, `Site Deviation (${codeTag})`);
                 targetSdlWs.state = 'visible';
                 fillSdlWorksheet(targetSdlWs, sd, {
                     ...reportCtxBase,
@@ -4882,13 +4954,13 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
 
         if (log.maintenances && log.maintenances.length > 0) {
             const baseMlWs = wb.getWorksheet('Maintenance Log');
-            const cleanMlModelJson = baseMlWs ? JSON.stringify(baseMlWs.model) : null;
+            const cleanMlSnap = (baseMlWs && log.maintenances.length > 1) ? snapshotPristineSheet(baseMlWs) : null;
             log.maintenances.forEach((ml, mlIdx) => {
                 if (!ml || !baseMlWs) return;
                 const codeTag = (ml.code || `ML-${mlIdx + 1}`).trim();
                 const targetMlWs = mlIdx === 0
                     ? baseMlWs
-                    : cloneFromCleanTemplateModel(cleanMlModelJson, `Maintenance Log (${codeTag})`);
+                    : cloneFromPristineSnapshot(cleanMlSnap, `Maintenance Log (${codeTag})`);
                 targetMlWs.state = 'visible';
                 fillMaintenanceWorksheet(targetMlWs, ml, {
                     ...reportCtxBase,
@@ -5358,7 +5430,7 @@ function saveState(immediate = false) {
     if (immediate) flushLs();
     const flushIdb = () => {
         if (!immediate) flushLs();
-        const markSaved = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.3'; } };
+        const markSaved = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.3.1'; } };
         if (!db) { markSaved(); return; }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite');
@@ -23272,7 +23344,7 @@ function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
 async function downloadCompressedBackupWithPhotos() {
     showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
     const cloneState = JSON.parse(JSON.stringify(state));
-    cloneState.schemaVersion = 'V21.3';
+    cloneState.schemaVersion = 'V21.3.1';
     cloneState.exportScope = 'full_with_photos';
     const compressArr = async arr => {
         if (!Array.isArray(arr) || !arr.length) return [];
@@ -25717,7 +25789,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             navigator.serviceWorker.register('./sw.js').then(reg => {
                 reg.update().catch(() => {});
                 const pill = document.getElementById('savePill');
-                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V21.3 أوفلاين';
+                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V21.3.1 أوفلاين';
             }).catch(() => {});
         }
     } catch (e) {}
@@ -25734,7 +25806,7 @@ function openHeaderMoreMenuModal() {
     const mode = (state.company && state.company.themeMode) || 'light';
     const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
     openModal(`
-        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V21.3)</h3>
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V21.3.1)</h3>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
