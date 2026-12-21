@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V21.1</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V21.2</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -665,7 +665,7 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
                 <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
-                <span id="savePill" class="save-pill" style="display:none;">✓ V21.1</span>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V21.2</span>
             </div>
         </div>
         <div class="header-row2">
@@ -4476,7 +4476,7 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
         }
         ws.pageSetup.printArea = `A1:L${finalLastRow}`;
 
-        // Hide empty optional IR / SDL sheets so workbook stays super clean
+        // Hide empty optional IR / SDL / ML sheets so workbook stays super clean
         if (!log.incidents || log.incidents.length === 0) {
             const irSheet = wb.getWorksheet('Incident Report');
             if (irSheet) irSheet.state = 'hidden';
@@ -4490,222 +4490,104 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
             if (mlSheet) mlSheet.state = 'hidden';
         }
 
-        // 16. Fill ALL Incident Report & Site Deviation Log sheets (cloning sheets if >1 report)
-        const cloneSheetModel = (srcSheet, newName) => {
-            const dst = wb.addWorksheet(newName, { state: 'visible' });
-            dst.model = JSON.parse(JSON.stringify(srcSheet.model));
-            dst.name = newName;
+        // 16. V21.2: Crash-Free Clean Template Snapshot Cloner for Multi-Report Days (IR / SDL / ML)
+        // Snapshot PRISTINE template models BEFORE mutating sheet #1 so sheet #2+ never inherits sheet #1's stale values,
+        // and mutate clonedModel.name + delete clonedModel.id BEFORE assigning dst.model so ExcelJS never throws "Worksheet name already exists"!
+        const buildUniqueExcelSheetName = (wbInst, rawCandidate) => {
+            const cleaned = String(rawCandidate || 'Sheet')
+                .replace(/[\\/?*\[\]:]/g, '-')
+                .trim() || 'Sheet';
+            let cand = cleaned.slice(0, 31);
+            const exists = nm => wbInst.worksheets.some(w => w && String(w.name || '').toLowerCase() === nm.toLowerCase());
+            if (!exists(cand)) return cand;
+            for (let n = 2; n <= 99; n++) {
+                const sfx = ` (${n})`;
+                const tryName = cleaned.slice(0, 31 - sfx.length) + sfx;
+                if (!exists(tryName)) return tryName;
+            }
+            return (cleaned.slice(0, 26) + '_' + Date.now().toString().slice(-4)).slice(0, 31);
+        };
+
+        const cloneFromCleanTemplateModel = (cleanModelJson, rawDesiredName) => {
+            const safeName = buildUniqueExcelSheetName(wb, rawDesiredName);
+            const dst = wb.addWorksheet(safeName, { state: 'visible' });
+            const dstId = dst.id;
+            const clonedModel = JSON.parse(cleanModelJson);
+            clonedModel.name = safeName;
+            clonedModel.id = dstId;
+            clonedModel.state = 'visible';
+            dst.model = clonedModel;
+            dst.name = safeName;
             dst.state = 'visible';
             return dst;
         };
 
+        const reportCtxBase = {
+            siteName: fmtDflLang(site.name, dflLang),
+            dateStr: targetDate,
+            dflNum: log.dflNum,
+            dflLang,
+            teamLead: fmtDflLang(state.company.teamLead, dflLang),
+            tlRole: fmtDflLang(tlRoleStr, dflLang),
+            supervisor: fmtDflLang(state.company.supervisor || 'Maitham Ibrahim', dflLang),
+            clientPoc: state.company.clientPoc || '',
+            applyRichTextSignature,
+            setCellFontSafe,
+            setCellAlignSafe,
+            calcAutoRowHeight
+        };
+
         if (log.incidents && log.incidents.length > 0) {
             const baseIrWs = wb.getWorksheet('Incident Report');
+            const cleanIrModelJson = baseIrWs ? JSON.stringify(baseIrWs.model) : null;
             log.incidents.forEach((ir, irIdx) => {
-                const targetIrWs = irIdx === 0 ? baseIrWs : (baseIrWs ? cloneSheetModel(baseIrWs, `Incident Report ${irIdx + 1}`) : null);
-                if (!targetIrWs || !ir) return;
-                targetIrWs.getCell('G5').value = ir.code;
-                targetIrWs.getCell('D6').value = 'The Food Forests (TFF)';
-                targetIrWs.getCell('G6').value = fmtDflLang(site.name, dflLang);
-                targetIrWs.getCell('D7').value = targetDate;
-                targetIrWs.getCell('G7').value = ir.time;
-                targetIrWs.getCell('D8').value = fmtDflLang(ir.reportedBy || state.company.teamLead, dflLang);
-                targetIrWs.getCell('G8').value = fmtDflLang(ir.reportedByRole || tlRoleStr, dflLang);
-                targetIrWs.getCell('D9').value = `DFL-${log.dflNum}`;
-                targetIrWs.getCell('G9').value = targetDate;
-                targetIrWs.getCell('D12').value = ir.severity;
-                targetIrWs.getCell('H12').value = ir.escalation || (ir.severity.includes('Major') || ir.severity.includes('Critical') ? 'Consultant + GM' : (ir.severity.includes('Moderate') ? 'Supervisor' : 'Team Lead'));
-                targetIrWs.getCell('D16').value = fmtDflLang(site.name, dflLang);
-                targetIrWs.getCell('G16').value = ir.zone;
-                targetIrWs.getCell('D19').value = fmtDflLang(ir.type, dflLang);
-
-                const pList = (Array.isArray(ir.personsList) && ir.personsList.length)
-                    ? ir.personsList
-                    : (ir.persons ? [{ name: ir.persons, role: '', empType: 'Outside Worker / عامل خارجي', impact: ir.impact || '-' }] : []);
-                pList.slice(0, 5).forEach((p, pIdx) => {
-                    const pr = 23 + pIdx;
-                    targetIrWs.getCell(`C${pr}`).value = p.name || '-';
-                    targetIrWs.getCell(`E${pr}`).value = p.role || '';
-                    targetIrWs.getCell(`F${pr}`).value = p.empType || '';
-                    targetIrWs.getCell(`G${pr}`).value = p.impact || '-';
+                if (!ir || !baseIrWs) return;
+                const codeTag = (ir.code || `IR-${irIdx + 1}`).trim();
+                const targetIrWs = irIdx === 0
+                    ? baseIrWs
+                    : cloneFromCleanTemplateModel(cleanIrModelJson, `Incident Report (${codeTag})`);
+                targetIrWs.state = 'visible';
+                fillIncidentWorksheet(targetIrWs, ir, {
+                    ...reportCtxBase,
+                    photoNames: (irPhotoRefs[irIdx] || '').split(' / ').filter(Boolean),
+                    photoLinks: (irPhotoLinks[irIdx] || []).filter(Boolean)
                 });
-
-                const tSteps = (Array.isArray(ir.timelineSteps) && ir.timelineSteps.length)
-                    ? ir.timelineSteps
-                    : (ir.timeline ? [{ t: ir.time, d: ir.timeline }] : []);
-                tSteps.slice(0, 6).forEach((stItem, sIdx) => {
-                    const sr = 31 + sIdx;
-                    targetIrWs.getCell(`C${sr}`).value = stItem.t || ir.time;
-                    targetIrWs.getCell(`D${sr}`).value = stItem.d || '';
-                });
-
-                targetIrWs.getCell('B39').value = ir.action;
-                targetIrWs.getCell('D45').value = ir.medical;
-                if (ir.medProvider) targetIrWs.getCell('D46').value = ir.medProvider;
-                if (ir.hospital) targetIrWs.getCell('G46').value = ir.hospital;
-                if (ir.medNotes) targetIrWs.getCell('D47').value = ir.medNotes;
-
-                const wList = (Array.isArray(ir.witnessesList) && ir.witnessesList.length)
-                    ? ir.witnessesList
-                    : (ir.witnesses ? [{ name: ir.witnesses, role: '', contact: '' }] : []);
-                wList.slice(0, 4).forEach((wt, wIdx) => {
-                    const wr = 51 + wIdx;
-                    targetIrWs.getCell(`C${wr}`).value = wt.name || '';
-                    targetIrWs.getCell(`E${wr}`).value = wt.role || '';
-                    targetIrWs.getCell(`G${wr}`).value = wt.contact || '';
-                });
-
-                if (Array.isArray(ir.ppe)) {
-                    ir.ppe.forEach(pItem => {
-                        if (pItem.row >= 59 && pItem.row <= 67) {
-                            targetIrWs.getCell(`E${pItem.row}`).value = pItem.status;
-                            if (pItem.note) targetIrWs.getCell(`F${pItem.row}`).value = pItem.note;
-                        }
-                    });
-                }
-                if (ir.ppeOverall) targetIrWs.getCell('D68').value = ir.ppeOverall;
-                if (ir.hseExplain) targetIrWs.getCell('G68').value = ir.hseExplain;
-
-                const irNames = (irPhotoRefs[irIdx] || '').split(' / ').filter(Boolean);
-                const irLinks = (irPhotoLinks[irIdx] || []).filter(Boolean);
-                irNames.slice(0, 5).forEach((fn, pIdx) => {
-                    const prRow = 72 + pIdx;
-                    if (irLinks[pIdx]) {
-                        const irC = targetIrWs.getCell(`C${prRow}`);
-                        irC.value = { text: fn, hyperlink: irLinks[pIdx] };
-                        setCellFontSafe(irC, { name: 'Calibri', size: 10, bold: true, underline: true, color: { argb: 'FF0284C7' } });
-                        targetIrWs.getCell(`G${prRow}`).value = `${ir.type} (${ir.zone}) — ${irLinks[pIdx]}`;
-                    } else {
-                        targetIrWs.getCell(`C${prRow}`).value = fn;
-                        targetIrWs.getCell(`G${prRow}`).value = `${ir.type} (${ir.zone})`;
-                    }
-                    targetIrWs.getCell(`F${prRow}`).value = 'Photo / صورة';
-                });
-
-                const acList = (Array.isArray(ir.correctiveList) && ir.correctiveList.length)
-                    ? ir.correctiveList
-                    : [{ action: ir.correctiveAction || ir.action, responsible: state.company.teamLead, targetDate: targetDate, status: 'Pending / معلق' }];
-                acList.slice(0, 5).forEach((ac, aIdx) => {
-                    const ar = 80 + aIdx;
-                    targetIrWs.getCell(`C${ar}`).value = ac.action || '';
-                    targetIrWs.getCell(`E${ar}`).value = ac.responsible || state.company.teamLead;
-                    targetIrWs.getCell(`F${ar}`).value = ac.targetDate || targetDate;
-                    targetIrWs.getCell(`G${ar}`).value = ac.status || 'Pending / معلق';
-                });
-
-                const repList = (Array.isArray(ir.reportedToList) && ir.reportedToList.length)
-                    ? ir.reportedToList
-                    : [{ name: state.company.supervisor || 'Maitham Ibrahim', role: 'Supervisor / المشرف', dateTime: `${targetDate} ${ir.time}`, confirmed: 'Yes / نعم' }];
-                repList.slice(0, 3).forEach((rp, rIdx) => {
-                    const rr = 88 + rIdx;
-                    targetIrWs.getCell(`B${rr}`).value = rp.name || '';
-                    targetIrWs.getCell(`D${rr}`).value = rp.role || '';
-                    targetIrWs.getCell(`F${rr}`).value = rp.dateTime || `${targetDate} ${ir.time}`;
-                    targetIrWs.getCell(`H${rr}`).value = rp.confirmed || 'Yes / نعم';
-                });
-
-                targetIrWs.getCell('B95').value = ir.obs || ir.timeline;
-                targetIrWs.getCell('B97').value = ir.ana || '';
-                targetIrWs.getCell('B99').value = ir.rec || ir.correctiveAction || '';
-                targetIrWs.getCell('B104').value = `Name  /  الاسم: ${fmtDflLang(state.company.teamLead, dflLang)}`;
-                applyRichTextSignature(targetIrWs.getCell('B105'), 'Signature  /  التوقيع: ', state.company.textSignature || '');
-                targetIrWs.getCell('B106').value = `Date  /  التاريخ: ${targetDate}`;
-
-                for (let rr = 5; rr <= 106; rr++) {
-                    for (let cc = 2; cc <= 8; cc++) {
-                        const cell = targetIrWs.getRow(rr).getCell(cc);
-                        if (cell.isMerged && cell.master && cell.master !== cell) continue;
-                        if (cell.value !== null && cell.value !== undefined && cell.value !== '') {
-                            const prevAl = (cell.alignment && typeof cell.alignment === 'object') ? cell.alignment : {};
-                            setCellAlignSafe(cell, { ...prevAl, horizontal: 'center', vertical: 'middle', wrapText: true });
-                        }
-                    }
-                }
             });
         }
 
         if (log.sdls && log.sdls.length > 0) {
             const baseSdlWs = wb.getWorksheet('Site Deviation Log');
+            const cleanSdlModelJson = baseSdlWs ? JSON.stringify(baseSdlWs.model) : null;
             log.sdls.forEach((sd, sdIdx) => {
-                const targetSdlWs = sdIdx === 0 ? baseSdlWs : (baseSdlWs ? cloneSheetModel(baseSdlWs, `Site Deviation Log ${sdIdx + 1}`) : null);
-                if (!targetSdlWs || !sd) return;
-                targetSdlWs.getCell('G5').value = sd.code;
-                targetSdlWs.getCell('D6').value = 'The Food Forests (TFF)';
-                targetSdlWs.getCell('G6').value = fmtDflLang(site.name, dflLang);
-                targetSdlWs.getCell('D7').value = targetDate;
-                targetSdlWs.getCell('G7').value = sd.time || '08:00';
-                targetSdlWs.getCell('D8').value = fmtDflLang(state.company.teamLead, dflLang);
-                targetSdlWs.getCell('G8').value = fmtDflLang(tlRoleStr, dflLang);
-                targetSdlWs.getCell('G9').value = fmtDflLang(state.company.supervisor || 'Maitham Ibrahim', dflLang);
-                targetSdlWs.getCell('D11').value = sd.status || 'Open / مفتوح';
-                targetSdlWs.getCell('G11').value = sd.severity;
-                targetSdlWs.getCell('D15').value = sd.subject;
-                targetSdlWs.getCell('D16').value = sd.zone;
-                targetSdlWs.getCell('D17').value = sd.type;
-                targetSdlWs.getCell('D18').value = sd.party;
-                if (sd.authority) targetSdlWs.getCell('D19').value = sd.authority;
-                targetSdlWs.getCell('B31').value = sd.obs;
-                targetSdlWs.getCell('B33').value = sd.ana;
-                targetSdlWs.getCell('B35').value = sd.rec;
-                const sdNames = (sdlPhotoRefs[sdIdx] || '').split(' / ').filter(Boolean);
-                const sdLinks = (sdlPhotoLinks[sdIdx] || []).filter(Boolean);
-                sdNames.slice(0, 6).forEach((fn, pIdx) => {
-                    const prRow = 38 + pIdx;
-                    if (sdLinks[pIdx]) {
-                        const sdC = targetSdlWs.getCell(`C${prRow}`);
-                        sdC.value = { text: fn, hyperlink: sdLinks[pIdx] };
-                        setCellFontSafe(sdC, { name: 'Calibri', size: 10, bold: true, underline: true, color: { argb: 'FF0284C7' } });
-                        targetSdlWs.getCell(`G${prRow}`).value = `${sd.subject} (${sd.zone}) — ${sdLinks[pIdx]}`;
-                    } else {
-                        targetSdlWs.getCell(`C${prRow}`).value = fn;
-                        targetSdlWs.getCell(`G${prRow}`).value = `${sd.subject} (${sd.zone})`;
-                    }
-                    targetSdlWs.getCell(`F${prRow}`).value = 'Photo / صورة';
+                if (!sd || !baseSdlWs) return;
+                const codeTag = (sd.code || `SDL-${sdIdx + 1}`).trim();
+                const targetSdlWs = sdIdx === 0
+                    ? baseSdlWs
+                    : cloneFromCleanTemplateModel(cleanSdlModelJson, `Site Deviation (${codeTag})`);
+                targetSdlWs.state = 'visible';
+                fillSdlWorksheet(targetSdlWs, sd, {
+                    ...reportCtxBase,
+                    photoNames: (sdlPhotoRefs[sdIdx] || '').split(' / ').filter(Boolean),
+                    photoLinks: (sdlPhotoLinks[sdIdx] || []).filter(Boolean)
                 });
-                if (sd.resolution) {
-                    targetSdlWs.getCell('D52').value = sd.resolution.dateResolved;
-                    targetSdlWs.getCell('G52').value = sd.resolution.resolvedBy;
-                    targetSdlWs.getCell('D53').value = sd.resolution.actionsTaken;
-                    targetSdlWs.getCell('D54').value = sd.resolution.resolvedBy;
-                    targetSdlWs.getCell('G54').value = sd.resolution.dateResolved;
-                    targetSdlWs.getCell('D55').value = sd.resolution.preventiveMeasure;
-                    if (sd.resolution.preventiveRef) targetSdlWs.getCell('G55').value = sd.resolution.preventiveRef;
-                    targetSdlWs.getCell('H47').value = 'Yes / نعم';
-                }
-                targetSdlWs.getCell('B59').value = `Name  /  الاسم: ${fmtDflLang(state.company.teamLead, dflLang)}`;
-                applyRichTextSignature(targetSdlWs.getCell('B60'), 'Signature  /  التوقيع: ', state.company.textSignature || '');
-                targetSdlWs.getCell('B61').value = `Date  /  التاريخ: ${targetDate}`;
-                for (let rr = 5; rr <= 61; rr++) {
-                    for (let cc = 2; cc <= 8; cc++) {
-                        const cell = targetSdlWs.getRow(rr).getCell(cc);
-                        if (cell.isMerged && cell.master && cell.master !== cell) continue;
-                        if (cell.value !== null && cell.value !== undefined && cell.value !== '') {
-                            const prevAl = (cell.alignment && typeof cell.alignment === 'object') ? cell.alignment : {};
-                            setCellAlignSafe(cell, { ...prevAl, horizontal: 'center', vertical: 'middle', wrapText: true });
-                        }
-                    }
-                }
             });
         }
 
-
         if (log.maintenances && log.maintenances.length > 0) {
             const baseMlWs = wb.getWorksheet('Maintenance Log');
+            const cleanMlModelJson = baseMlWs ? JSON.stringify(baseMlWs.model) : null;
             log.maintenances.forEach((ml, mlIdx) => {
-                const targetMlWs = mlIdx === 0 ? baseMlWs : (baseMlWs ? cloneSheetModel(baseMlWs, `Maintenance Log ${mlIdx + 1}`) : null);
-                if (!targetMlWs || !ml) return;
+                if (!ml || !baseMlWs) return;
+                const codeTag = (ml.code || `ML-${mlIdx + 1}`).trim();
+                const targetMlWs = mlIdx === 0
+                    ? baseMlWs
+                    : cloneFromCleanTemplateModel(cleanMlModelJson, `Maintenance Log (${codeTag})`);
                 targetMlWs.state = 'visible';
                 fillMaintenanceWorksheet(targetMlWs, ml, {
-                    siteName: fmtDflLang(site.name, dflLang),
-                    dateStr: targetDate,
-                    teamLead: fmtDflLang(state.company.teamLead, dflLang),
+                    ...reportCtxBase,
                     tlRole: fmtDflLang(ml.role || tlRoleStr, dflLang),
-                    supervisor: fmtDflLang(state.company.supervisor || '', dflLang),
                     photoNames: (mlPhotoRefs[mlIdx] || '').split(' / ').filter(Boolean),
-                    photoLinks: (mlPhotoLinks[mlIdx] || []).filter(Boolean),
-                    applyRichTextSignature,
-                    setCellFontSafe,
-                    setCellAlignSafe
+                    photoLinks: (mlPhotoLinks[mlIdx] || []).filter(Boolean)
                 });
             });
         }
@@ -4960,6 +4842,7 @@ function normalizeState() {
     if (!state.company.dflReportMode) state.company.dflReportMode = 'single_day';
     if (typeof state.company.photoWatermark !== 'boolean') state.company.photoWatermark = true;
     if (!Array.isArray(state.company.supervisors) || !state.company.supervisors.length) state.company.supervisors = ['Maitham Ibrahim'];
+    if (typeof state.company.clientPoc !== 'string') state.company.clientPoc = '';
 
     if (!state.sites || typeof state.sites !== 'object' || !Object.keys(state.sites).length) {
         state.sites = {
@@ -5004,6 +4887,9 @@ function normalizeState() {
         if (!Array.isArray(s.workerPayments)) s.workerPayments = [];
         if (!s.logs || typeof s.logs !== 'object') s.logs = {};
         if (!s.nextDfl) s.nextDfl = 187;
+        if (!s.nextMlNum || isNaN(parseInt(s.nextMlNum, 10))) s.nextMlNum = 1;
+        if (!s.nextIrNum || isNaN(parseInt(s.nextIrNum, 10))) s.nextIrNum = 1;
+        if (!s.nextSdlNum || isNaN(parseInt(s.nextSdlNum, 10))) s.nextSdlNum = 1;
         if (typeof s.lat !== 'number' || isNaN(s.lat)) s.lat = 32.6105;
         if (typeof s.lon !== 'number' || isNaN(s.lon)) s.lon = 44.3828;
         if (!s.cityLabel || s.cityLabel === 'بابل — المحاويل / الحلة (Babil)') s.cityLabel = 'بابل — المحاويل (Mahawil)';
@@ -5148,14 +5034,14 @@ function saveState(immediate = false) {
     try { localStorage.setItem(DB_NAME, JSON.stringify(state)); } catch (lsErr) { if (!db) showToast(uiTr('⚠️ مساحة المتصفح ممتلئة — احفظ نسخة احتياطية ونظّف الصور القديمة!', '⚠️ Storage full — export backup & purge old photos!')); }
     const flushIdb = () => {
         if (!db) {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.1'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.2'; }
             return;
         }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(state, 'root');
-            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.1'; } };
+            tx.onsuccess = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.2'; } };
         } catch {
-            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.1'; }
+            if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.2'; }
         }
     };
     clearTimeout(saveTimer);
@@ -17201,6 +17087,7 @@ function renderExportAndIssues(site, log) {
                 <div style="font-size:12px;margin:4px 0;">${esc(ir.type)}: ${esc(ir.timeline || ir.action)}</div>
                 <div style="display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;">
                     <button class="btn btn-blue btn-sm" onclick="openIncidentModal(${i})">✏️ تعديل</button>
+                    <button class="btn btn-green btn-sm" onclick="exportSingleIncidentExcel(${i})" title="تصدير ملف إكسيل مستقل لهذا الحادث">📥 إكسيل</button>
                     <button class="btn btn-outline btn-sm" onclick="openPhotoSourceChoice('ir', ${i})">📸 +صورة (${pArr.length})</button>
                     <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="deleteIncident(${i})">🗑️ حذف</button>
                 </div>
@@ -17219,6 +17106,7 @@ function renderExportAndIssues(site, log) {
                 <div style="display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;">
                     <button class="btn btn-blue btn-sm" onclick="openSdlModal(${i})">✏️ تعديل</button>
                     ${!isRes ? `<button class="btn btn-green btn-sm" onclick="openSdlResolveModal(${i})">✓ تم الحل</button>` : ''}
+                    <button class="btn btn-purple btn-sm" onclick="exportSingleSdlExcel(${i})" title="تصدير ملف إكسيل مستقل لهذا الانحراف">📥 إكسيل</button>
                     <button class="btn btn-outline btn-sm" onclick="openPhotoSourceChoice('sdl', ${i})">📸 +صورة (${pArr.length})</button>
                     <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="deleteSdl(${i})">🗑️ حذف</button>
                 </div>
@@ -17276,6 +17164,56 @@ function getNextSequentialCode(items, prefix, padLen = 2) {
         }
     });
     return `${prefix}-${String(maxNum + 1).padStart(padLen, '0')}`;
+}
+
+function getNextSiteReportCode(site, kind, padLen = 3) {
+    const s = site || getSite();
+    const map = {
+        ml:  { prefix: 'ML',  logArrKey: 'maintenances', counterKey: 'nextMlNum' },
+        sdl: { prefix: 'SDL', logArrKey: 'sdls',         counterKey: 'nextSdlNum' },
+        ir:  { prefix: 'IR',  logArrKey: 'incidents',    counterKey: 'nextIrNum' }
+    }[kind];
+    if (!map || !s) return 'ML-001';
+
+    let maxAcrossDays = 0;
+    Object.values(s.logs || {}).forEach(dl => {
+        if (!dl || !Array.isArray(dl[map.logArrKey])) return;
+        dl[map.logArrKey].forEach(item => {
+            const m = String((item && item.code) || '').match(/(\d+)$/);
+            if (m) {
+                const num = parseInt(m[1], 10);
+                if (!isNaN(num) && num > maxAcrossDays) maxAcrossDays = num;
+            }
+        });
+    });
+    const storedNext = parseInt(s[map.counterKey], 10) || 1;
+    const nextNum = Math.max(maxAcrossDays + 1, storedNext);
+    return `${map.prefix}-${String(nextNum).padStart(padLen, '0')}`;
+}
+
+function advanceSiteReportCounterFromCode(site, kind, savedCode, padLen = 3) {
+    const s = site || getSite();
+    const map = {
+        ml:  { prefix: 'ML',  counterKey: 'nextMlNum' },
+        sdl: { prefix: 'SDL', counterKey: 'nextSdlNum' },
+        ir:  { prefix: 'IR',  counterKey: 'nextIrNum' }
+    }[kind];
+    if (!map || !s) return savedCode;
+    let raw = String(savedCode || '').trim();
+    if (/^\d+$/.test(raw)) {
+        raw = `${map.prefix}-${String(parseInt(raw, 10)).padStart(padLen, '0')}`;
+    } else if (!raw) {
+        raw = getNextSiteReportCode(s, kind, padLen);
+    }
+    const m = raw.match(/(\d+)$/);
+    if (m) {
+        const num = parseInt(m[1], 10);
+        if (!isNaN(num) && num >= 1) {
+            const curNext = parseInt(s[map.counterKey], 10) || 1;
+            if (num + 1 > curNext) s[map.counterKey] = num + 1;
+        }
+    }
+    return raw;
 }
 
 function saveNewIssue() {
@@ -17531,6 +17469,7 @@ function openIncidentModal(editIdx = null) {
     const repBy = existing && existing.reportedBy ? existing.reportedBy : state.company.teamLead;
     const repRole = existing && existing.reportedByRole ? existing.reportedByRole : (state.company.teamLeadRole || 'Team Lead  /  قائد الفريق');
     const escDefault = existing && existing.escalation ? existing.escalation : 'Supervisor notified / إشعار المشرف';
+    const nextIrCode = existing ? (existing.code || getNextSiteReportCode(getSite(), 'ir', 3)) : getNextSiteReportCode(getSite(), 'ir', 3);
 
     tempIrSteps = existing && Array.isArray(existing.timelineSteps) && existing.timelineSteps.length
         ? JSON.parse(JSON.stringify(existing.timelineSteps))
@@ -17557,9 +17496,10 @@ function openIncidentModal(editIdx = null) {
 
         <div class="ir-sub-card">
             <label class="lbl" style="color:var(--blue);">📋 البيانات التعريفية والتصعيد (Metadata & Escalation):</label>
-            <div class="grid-2">
+            <div class="grid-3">
+                <div><label class="lbl">رقم التقرير (G5):</label><input id="irCodeInp" class="inp" style="font-weight:bold;direction:ltr;text-align:center;" value="${esc(nextIrCode)}" placeholder="IR-001"></div>
                 <div><label class="lbl">وقت الحادث (G7):</label><input type="time" id="irTime" class="inp" value="${esc(defaultTime)}"></div>
-                <div><label class="lbl">الموقع المحدد / المنطقة (G16):</label><input id="irZone" list="globalZonesList" class="inp" value="${esc(existing ? existing.zone : '')}" placeholder="مثلاً: B1"></div>
+                <div><label class="lbl">المنطقة (G16):</label><input id="irZone" list="globalZonesList" class="inp" value="${esc(existing ? existing.zone : '')}" placeholder="مثلاً: B1"></div>
             </div>
             <div class="grid-2">
                 <div><label class="lbl">أُبلغ بواسطة (D8):</label><input id="irReportedBy" list="globalAttendanceList" class="inp" value="${esc(repBy)}"></div>
@@ -17686,7 +17626,8 @@ function saveIncident(editIdx = null) {
     const isEdit = editIdx !== null && editIdx !== undefined;
     pushUndo(isEdit ? 'تعديل تقرير حادث' : 'إضافة تقرير حادث');
     const log = getDayLog();
-    const code = isEdit ? log.incidents[editIdx].code : getNextSequentialCode(log.incidents, 'IR', 3);
+    const rawIrCode = (document.getElementById('irCodeInp')?.value || '').trim() || (isEdit ? log.incidents[editIdx].code : getNextSiteReportCode(getSite(), 'ir', 3));
+    const code = advanceSiteReportCounterFromCode(getSite(), 'ir', rawIrCode, 3);
     const zone = document.getElementById('irZone').value.trim() || 'General';
     const irType = document.getElementById('irType').value.trim() || 'Site Incident';
     const cleanSteps = tempIrSteps.filter(s => (s.d || '').trim());
@@ -17747,39 +17688,135 @@ function saveIncident(editIdx = null) {
 }
 function deleteIncident(i) { pushUndo('حذف تقرير حادث'); getDayLog().incidents.splice(i, 1); saveState(); renderExportAndIssues(getSite(), getDayLog()); }
 
+/* ================= V21.2: Complete Official SDL, IR & Maintenance Log Suite (Site-Wide Sequential IDs, Full Template Alignment & Standalone Exporters) ================= */
+const SDL_DIST_METHODS = ['WhatsApp', 'Email', 'In Person / شخصياً'];
+const SDL_DIST_CONFIRM = ['Pending / معلق', 'Yes / نعم', 'No / لا'];
+let tempSdlRefs = [];
+
+function renderSdlCrossRefsList() {
+    const wrap = document.getElementById('sdlCrossRefsWrap');
+    if (!wrap) return;
+    if (!tempSdlRefs.length) {
+        wrap.innerHTML = `<div style="font-size:11px;color:var(--muted);text-align:center;padding:5px;">لا توجد مراجع وثائقية مضافة (اختياري — حتى 5 مراجع SOP / IR / SDL)</div>`;
+        return;
+    }
+    wrap.innerHTML = tempSdlRefs.map((rf, i) => `
+        <div style="display:flex;gap:4px;align-items:center;margin-bottom:4px;">
+            <span style="font-weight:bold;font-size:11px;color:var(--purple);min-width:16px;">${i + 1}.</span>
+            <input class="inp" style="margin:0;padding:4px 6px;flex:1.2;font-size:11.5px;" value="${esc(rf.docName || '')}" placeholder="اسم الوثيقة / SOP (C${23 + i})..." onchange="tempSdlRefs[${i}].docName=this.value">
+            <input class="inp" style="margin:0;padding:4px 6px;flex:0.8;font-size:11.5px;" value="${esc(rf.refId || '')}" placeholder="المرجع ID (E${23 + i})..." onchange="tempSdlRefs[${i}].refId=this.value">
+            <input class="inp" style="margin:0;padding:4px 6px;flex:1;font-size:11.5px;" value="${esc(rf.relevance || '')}" placeholder="الصلة (G${23 + i})..." onchange="tempSdlRefs[${i}].relevance=this.value">
+            <button type="button" class="btn btn-outline btn-sm" style="color:var(--red);padding:2px 6px;" onclick="tempSdlRefs.splice(${i},1);renderSdlCrossRefsList()">✕</button>
+        </div>
+    `).join('');
+}
+
+function addSdlCrossRefRow() {
+    if (tempSdlRefs.length >= 5) { showToast('⚠️ الحد الأقصى في القالب الرسمي 5 مراجع وثائقية'); return; }
+    tempSdlRefs.push({ docName: '', refId: '', relevance: '' });
+    renderSdlCrossRefsList();
+}
+
 function openSdlModal(editIdx = null) {
     const isEdit = editIdx !== null && editIdx !== undefined;
+    const site = getSite();
     const log = getDayLog();
     const existing = isEdit ? log.sdls[editIdx] : null;
     tempModalPhotos = existing ? [...ensurePhotosArr(existing)] : [];
+    tempSdlRefs = (existing && Array.isArray(existing.crossRefs)) ? JSON.parse(JSON.stringify(existing.crossRefs)) : [];
 
     const now = new Date();
     const defaultTime = existing ? (existing.time || '08:00') : `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const sevVal = existing ? existing.severity : 'Moderate / متوسط';
+    const sevVal = existing ? (existing.severity || 'Moderate / متوسط') : 'Moderate / متوسط';
+    const nextCode = existing ? (existing.code || getNextSiteReportCode(site, 'sdl', 3)) : getNextSiteReportCode(site, 'sdl', 3);
+    const raisedByDef = existing && existing.raisedBy ? existing.raisedBy : (state.company.teamLead || '');
+    const raisedRoleDef = existing && existing.raisedRole ? existing.raisedRole : (state.company.teamLeadRole || 'Team Lead  /  قائد الفريق');
+    const clientPocDef = existing && existing.clientPoc !== undefined ? existing.clientPoc : (state.company.clientPoc || '');
+    const dist = (existing && existing.distribution && typeof existing.distribution === 'object') ? existing.distribution : {};
+    const supMethod = (dist.sup && dist.sup.method) || 'WhatsApp';
+    const supConf = (dist.sup && dist.sup.confirmed) || 'Yes / نعم';
+    const pocMethod = (dist.poc && dist.poc.method) || 'WhatsApp';
+    const pocConf = (dist.poc && dist.poc.confirmed) || 'Pending / معلق';
+    const gmMethod = (dist.gm && dist.gm.method) || 'WhatsApp';
+    const gmConf = (dist.gm && dist.gm.confirmed) || 'Pending / معلق';
 
     openModal(`
-        <h3 class="card-title">${isEdit ? `✏️ تعديل سجل الانحراف (${esc(existing.code)})` : '📑 سجل انحراف موقع (Site Deviation Log)'}</h3>
-        <label class="lbl">موضوع الانحراف:</label><input id="sdlSub" class="inp" value="${esc(existing ? existing.subject : '')}" placeholder="مثلاً: أعمال حفر المقاول">
-        <div class="grid-2">
-            <div><label class="lbl">المنطقة:</label><input id="sdlZone" list="globalZonesList" class="inp" value="${esc(existing ? existing.zone : '')}"></div>
-            <div><label class="lbl">الوقت:</label><input type="time" id="sdlTime" class="inp" value="${esc(defaultTime)}"></div>
+        <h3 class="card-title">${isEdit ? `✏️ تعديل سجل الانحراف (${esc(existing.code)})` : '📑 سجل انحراف موقع متكامل (Site Deviation Log)'}</h3>
+
+        <div class="ir-sub-card" style="margin-bottom:8px;">
+            <label class="lbl" style="color:var(--purple);">📋 البيانات التعريفية (Metadata):</label>
+            <div class="grid-3">
+                <div><label class="lbl">رقم السجل (G5):</label><input id="sdlCodeInp" class="inp" style="font-weight:bold;direction:ltr;text-align:center;" value="${esc(nextCode)}" placeholder="SDL-001"></div>
+                <div><label class="lbl">المنطقة (D16):</label><input id="sdlZone" list="globalZonesList" class="inp" value="${esc(existing ? existing.zone : '')}" placeholder="مثلاً: AL2"></div>
+                <div><label class="lbl">الوقت (G7):</label><input type="time" id="sdlTime" class="inp" value="${esc(defaultTime)}"></div>
+            </div>
+            <div class="grid-2">
+                <div><label class="lbl">رفعه (Raised By — D8):</label><input id="sdlRaisedBy" list="globalAttendanceList" class="inp" value="${esc(raisedByDef)}"></div>
+                <div><label class="lbl">الدور (Role — G8):</label><input id="sdlRaisedRole" class="inp" value="${esc(raisedRoleDef)}"></div>
+            </div>
+            <div>
+                <label class="lbl">مسؤول العميل (Client POC — D9):</label>
+                <input id="sdlClientPoc" class="inp" style="margin-bottom:0;" value="${esc(clientPocDef)}" placeholder="اسم ممثل / مهندس العميل بالموقع...">
+            </div>
         </div>
-        <div class="grid-2">
-            <div><label class="lbl">الحالة (DFL Status):</label><select id="sdlStatus" class="inp">
-                ${SDL_STATUS_OPTIONS.map(st => `<option value="${esc(st)}" ${(existing ? existing.status : 'Open / مفتوح') === st ? 'selected' : ''}>${esc(st)}</option>`).join('')}
-            </select></div>
-            <div><label class="lbl">الخطورة:</label><select id="sdlSev" class="inp">
-                ${SEVERITY_IR_SDL_OPTIONS.map(sv => `<option value="${esc(sv)}" ${sevVal === sv || sevVal.includes(sv.split('/')[0].trim()) ? 'selected' : ''}>${esc(sv)}</option>`).join('')}
-            </select></div>
+
+        <div class="ir-sub-card" style="margin-bottom:8px;">
+            <label class="lbl" style="color:var(--purple);">1️⃣ الحالة وتفاصيل الانحراف:</label>
+            <label class="lbl">موضوع الانحراف (D15):</label>
+            <input id="sdlSub" class="inp" value="${esc(existing ? existing.subject : '')}" placeholder="مثلاً: أعمال حفر المقاول بدون تنسيق">
+            <div class="grid-2">
+                <div><label class="lbl">الحالة (D11):</label><select id="sdlStatus" class="inp">
+                    ${SDL_STATUS_OPTIONS.map(st => `<option value="${esc(st)}" ${(existing ? existing.status : 'Open / مفتوح') === st ? 'selected' : ''}>${esc(st)}</option>`).join('')}
+                </select></div>
+                <div><label class="lbl">الخطورة (G11):</label><select id="sdlSev" class="inp">
+                    ${SEVERITY_IR_SDL_OPTIONS.map(sv => `<option value="${esc(sv)}" ${sevVal === sv || sevVal.includes(sv.split('/')[0].trim()) ? 'selected' : ''}>${esc(sv)}</option>`).join('')}
+                </select></div>
+            </div>
+            <label class="lbl">نوع الانحراف (D17):</label>
+            <input id="sdlType" class="inp" value="${esc(existing ? existing.type : '')}" placeholder="تجاوز تشغيلي / تأخير / تداخل مقاول...">
+            <div class="grid-2">
+                <div><label class="lbl">الطرف المسؤول (D18):</label><input id="sdlParty" list="globalAttendanceList" class="inp" style="margin-bottom:0;" value="${esc(existing ? existing.party : '')}" placeholder="المقاول / الجهة"></div>
+                <div><label class="lbl">الصلاحية المنتهكة (D19):</label><input id="sdlAuth" class="inp" style="margin-bottom:0;" value="${esc(existing ? existing.authority : '')}" placeholder="SOP / نطاق العمل..."></div>
+            </div>
         </div>
-        <label class="lbl">نوع الانحراف:</label><input id="sdlType" class="inp" value="${esc(existing ? existing.type : '')}" placeholder="تجاوز / تأخير / تنفيذ">
-        <div class="grid-2">
-            <div><label class="lbl">الطرف المسؤول / المُبلِّغ:</label><input id="sdlParty" list="globalAttendanceList" class="inp" value="${esc(existing ? existing.party : '')}" placeholder="المقاول / الجهة"></div>
-            <div><label class="lbl">الصلاحية المنتهكة:</label><input id="sdlAuth" class="inp" value="${esc(existing ? existing.authority : '')}" placeholder="اختياري..."></div>
+
+        <div class="ir-sub-card" style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <label class="lbl" style="margin:0;color:#0f766e;">🔗 2. المراجع الوثائقية (Cross-References — الصفوف 23..27):</label>
+                <button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;" onclick="addSdlCrossRefRow()">+ مرجع</button>
+            </div>
+            <div id="sdlCrossRefsWrap"></div>
         </div>
-        <label class="lbl">الملاحظة (OBS):</label><div class="inp-wrap"><textarea id="sdlObs" class="inp auto-grow" rows="2">${esc(existing ? existing.obs : '')}</textarea><button class="clr-btn top-align" onclick="startDictation('sdlObs')">🎤</button></div>
-        <label class="lbl">التحليل (ANA):</label><div class="inp-wrap"><textarea id="sdlAna" class="inp auto-grow" rows="2">${esc(existing ? existing.ana : '')}</textarea><button class="clr-btn top-align" onclick="startDictation('sdlAna')">🎤</button></div>
-        <label class="lbl">التوصية (REC):</label><div class="inp-wrap"><textarea id="sdlRec" class="inp auto-grow" rows="2">${esc(existing ? existing.rec : '')}</textarea><button class="clr-btn top-align" onclick="startDictation('sdlRec')">🎤</button></div>
+
+        <label class="lbl">3️⃣ الملاحظة (OBS — B31):</label><div class="inp-wrap"><textarea id="sdlObs" class="inp auto-grow" rows="2">${esc(existing ? existing.obs : '')}</textarea><button class="clr-btn top-align" onclick="startDictation('sdlObs')">🎤</button></div>
+        <label class="lbl">التحليل (ANA — B33):</label><div class="inp-wrap"><textarea id="sdlAna" class="inp auto-grow" rows="2">${esc(existing ? existing.ana : '')}</textarea><button class="clr-btn top-align" onclick="startDictation('sdlAna')">🎤</button></div>
+        <label class="lbl">التوصية (REC — B35):</label><div class="inp-wrap"><textarea id="sdlRec" class="inp auto-grow" rows="2">${esc(existing ? existing.rec : '')}</textarea><button class="clr-btn top-align" onclick="startDictation('sdlRec')">🎤</button></div>
+
+        <div class="ir-sub-card" style="margin-bottom:8px;">
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;justify-content:space-between;" onclick="toggleSectionCollapse('sdlDistBodyWrap', 'sdlDistColIco')">
+                <span>📨 5. جدول التوزيع والإبلاغ (Distribution — الصفوف 47..49)</span>
+                <span id="sdlDistColIco">▼ فتح</span>
+            </button>
+            <div id="sdlDistBodyWrap" style="display:none;margin-top:7px;">
+                <div style="font-size:11px;color:var(--muted);margin-bottom:5px;">المشرف ومسؤول العميل يستلمان جميع السجلات، والمدير العام (GM) للسجلات الكبيرة والحرجة:</div>
+                <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:4px;align-items:center;margin-bottom:4px;font-size:11.5px;">
+                    <b>المشرف (صف 47):</b>
+                    <select id="sdlDistSupMethod" class="inp" style="margin:0;padding:4px;">${SDL_DIST_METHODS.map(m => `<option value="${esc(m)}" ${supMethod === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+                    <select id="sdlDistSupConf" class="inp" style="margin:0;padding:4px;">${SDL_DIST_CONFIRM.map(c => `<option value="${esc(c)}" ${supConf === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+                </div>
+                <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:4px;align-items:center;margin-bottom:4px;font-size:11.5px;">
+                    <b>مسؤول العميل (48):</b>
+                    <select id="sdlDistPocMethod" class="inp" style="margin:0;padding:4px;">${SDL_DIST_METHODS.map(m => `<option value="${esc(m)}" ${pocMethod === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+                    <select id="sdlDistPocConf" class="inp" style="margin:0;padding:4px;">${SDL_DIST_CONFIRM.map(c => `<option value="${esc(c)}" ${pocConf === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+                </div>
+                <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:4px;align-items:center;font-size:11.5px;">
+                    <b>المدير العام GM (49):</b>
+                    <select id="sdlDistGmMethod" class="inp" style="margin:0;padding:4px;">${SDL_DIST_METHODS.map(m => `<option value="${esc(m)}" ${gmMethod === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+                    <select id="sdlDistGmConf" class="inp" style="margin:0;padding:4px;">${SDL_DIST_CONFIRM.map(c => `<option value="${esc(c)}" ${gmConf === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+                </div>
+            </div>
+        </div>
+
         <div class="grid-2" style="margin-bottom:6px;">
             <button class="btn btn-blue btn-sm" onclick="triggerInlineModalPhoto('camFileInput')">📸 كاميرا</button>
             <button class="btn btn-green btn-sm" onclick="triggerInlineModalPhoto('galFileInput')">🖼️ استوديو</button>
@@ -17788,34 +17825,53 @@ function openSdlModal(editIdx = null) {
             ${tempModalPhotos.map(u => `<div class="photo-item-wrap"><img src="${getPhotoUrl(u)}" class="photo-thumb" onclick="previewSinglePhoto('${esc(u)}')"><button class="photo-del-badge" onclick="removeInlineModalPhoto('${esc(u)}')">✕</button></div>`).join('')}
         </div>
         <div class="grid-2">
-            <button class="btn btn-purple" onclick="saveSdl(${isEdit ? editIdx : 'null'})">${isEdit ? '💾 حفظ التعديلات' : 'حفظ'}</button>
+            <button class="btn btn-purple" onclick="saveSdl(${isEdit ? editIdx : 'null'})">${isEdit ? '💾 حفظ التعديلات' : '💾 حفظ سجل الانحراف'}</button>
             <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
         </div>
     `);
+    setTimeout(renderSdlCrossRefsList, 20);
 }
 
 function saveSdl(editIdx = null) {
     const isEdit = editIdx !== null && editIdx !== undefined;
-    pushUndo(isEdit ? 'تعديل سجل انحراف' : 'إضافة سجل انحراف');
+    const site = getSite();
     const log = getDayLog();
+    const subject = (document.getElementById('sdlSub')?.value || '').trim();
+    if (!subject) { showToast('⚠️ اكتب موضوع الانحراف أولاً'); return; }
+    pushUndo(isEdit ? 'تعديل سجل انحراف' : 'إضافة سجل انحراف');
     const prevObj = isEdit ? log.sdls[editIdx] : null;
-    const code = prevObj ? prevObj.code : getNextSequentialCode(log.sdls, 'SDL', 3);
-    const zone = document.getElementById('sdlZone').value.trim() || 'General';
+    const rawCode = (document.getElementById('sdlCodeInp')?.value || '').trim() || (prevObj ? prevObj.code : getNextSiteReportCode(site, 'sdl', 3));
+    const code = advanceSiteReportCounterFromCode(site, 'sdl', rawCode, 3);
+    const zone = (document.getElementById('sdlZone')?.value || '').trim() || 'General';
+    const clientPoc = (document.getElementById('sdlClientPoc')?.value || '').trim();
+    if (clientPoc) state.company.clientPoc = clientPoc;
+
+    const cleanRefs = (tempSdlRefs || []).filter(r => (r.docName || '').trim() || (r.refId || '').trim() || (r.relevance || '').trim());
+    const distribution = {
+        sup: { method: document.getElementById('sdlDistSupMethod')?.value || 'WhatsApp', confirmed: document.getElementById('sdlDistSupConf')?.value || 'Yes / نعم' },
+        poc: { method: document.getElementById('sdlDistPocMethod')?.value || 'WhatsApp', confirmed: document.getElementById('sdlDistPocConf')?.value || 'Pending / معلق' },
+        gm:  { method: document.getElementById('sdlDistGmMethod')?.value || 'WhatsApp',  confirmed: document.getElementById('sdlDistGmConf')?.value || 'Pending / معلق' }
+    };
 
     const record = {
         code,
         status: document.getElementById('sdlStatus')?.value || (prevObj ? (prevObj.status || 'Open / مفتوح') : 'Open / مفتوح'),
         resolution: prevObj ? (prevObj.resolution || null) : null,
-        subject: document.getElementById('sdlSub').value.trim(),
+        raisedBy: (document.getElementById('sdlRaisedBy')?.value || state.company.teamLead || '').trim(),
+        raisedRole: (document.getElementById('sdlRaisedRole')?.value || state.company.teamLeadRole || 'Team Lead  /  قائد الفريق').trim(),
+        clientPoc,
+        subject,
         zone,
-        time: document.getElementById('sdlTime').value,
-        severity: document.getElementById('sdlSev').value,
-        type: document.getElementById('sdlType').value.trim(),
-        party: document.getElementById('sdlParty').value.trim(),
-        authority: document.getElementById('sdlAuth').value.trim(),
-        obs: document.getElementById('sdlObs').value.trim(),
-        ana: document.getElementById('sdlAna').value.trim(),
-        rec: document.getElementById('sdlRec').value.trim(),
+        time: document.getElementById('sdlTime')?.value || '08:00',
+        severity: document.getElementById('sdlSev')?.value || 'Moderate / متوسط',
+        type: (document.getElementById('sdlType')?.value || '').trim(),
+        party: (document.getElementById('sdlParty')?.value || '').trim(),
+        authority: (document.getElementById('sdlAuth')?.value || '').trim(),
+        crossRefs: JSON.parse(JSON.stringify(cleanRefs)),
+        distribution,
+        obs: (document.getElementById('sdlObs')?.value || '').trim(),
+        ana: (document.getElementById('sdlAna')?.value || '').trim(),
+        rec: (document.getElementById('sdlRec')?.value || '').trim(),
         photos: [...tempModalPhotos]
     };
 
@@ -17826,27 +17882,33 @@ function saveSdl(editIdx = null) {
         log.sdls.push(record);
         logSectionHistory('issues', 'sdl', `سجل انحراف ${code} [${zone}]`, {});
     }
-    tempModalPhotos = []; closeModal(); saveState(); renderExportAndIssues(getSite(), log);
+    tempModalPhotos = []; tempSdlRefs = [];
+    closeModal(); saveState(); renderExportAndIssues(site, log);
     showToast(isEdit ? `✅ تم تحديث سجل الانحراف ${code}` : `📑 تم حفظ سجل الانحراف ${code}`);
 }
 
 function openSdlResolveModal(idx) {
     const sd = getDayLog().sdls[idx];
     if (!sd) return;
+    const res = sd.resolution || {};
     openModal(`
         <h3 class="card-title">✓ إغلاق وحل الانحراف (${esc(sd.code)})</h3>
         <div class="grid-2">
-            <div><label class="lbl">تاريخ الحل:</label><input type="date" id="sdlResDate" class="inp" value="${state.activeDate}"></div>
-            <div><label class="lbl">حُلّ بواسطة:</label><input id="sdlResBy" class="inp" value="${esc(state.company.teamLead)}"></div>
-        </div>
-        <label class="lbl">الإجراءات المتخذة لإغلاق الانحراف:</label>
-        <textarea id="sdlResActions" class="inp auto-grow" rows="2" placeholder="اشرح كيف تمت معالجة الانحراف..."></textarea>
-        <div class="grid-2">
-            <div><label class="lbl">هل أُضيف إجراء وقائي؟</label><select id="sdlResPrev" class="inp"><option value="Yes / نعم">Yes / نعم</option><option value="No / لا">No / لا</option></select></div>
-            <div><label class="lbl">مرجع الإجراء الوقائي:</label><input id="sdlResRef" class="inp" placeholder="اختياري..."></div>
+            <div><label class="lbl">تاريخ الحل (D52):</label><input type="date" id="sdlResDate" class="inp" value="${esc(res.dateResolved || state.activeDate)}"></div>
+            <div><label class="lbl">حُلّ بواسطة (G52):</label><input id="sdlResBy" list="globalAttendanceList" class="inp" value="${esc(res.resolvedBy || state.company.teamLead)}"></div>
         </div>
         <div class="grid-2">
-            <button class="btn btn-green" onclick="confirmSdlResolve(${idx})">اعتماد الإغلاق</button>
+            <div><label class="lbl">تحقّق بواسطة (Verified By — D54):</label><input id="sdlVerBy" list="globalSupervisorsList" class="inp" value="${esc(res.verifiedBy || state.company.supervisor || state.company.teamLead)}"></div>
+            <div><label class="lbl">تاريخ التحقّق (G54):</label><input type="date" id="sdlVerDate" class="inp" value="${esc(res.verificationDate || state.activeDate)}"></div>
+        </div>
+        <label class="lbl">الإجراءات المتخذة لإغلاق الانحراف (D53):</label>
+        <textarea id="sdlResActions" class="inp auto-grow" rows="2" placeholder="اشرح كيف تمت معالجة الانحراف...">${esc(res.actionsTaken || '')}</textarea>
+        <div class="grid-2">
+            <div><label class="lbl">هل أُضيف إجراء وقائي؟ (D55):</label><select id="sdlResPrev" class="inp"><option value="Yes / نعم" ${res.preventiveMeasure !== 'No / لا' ? 'selected' : ''}>Yes / نعم</option><option value="No / لا" ${res.preventiveMeasure === 'No / لا' ? 'selected' : ''}>No / لا</option></select></div>
+            <div><label class="lbl">مرجع الإجراء الوقائي (G55):</label><input id="sdlResRef" class="inp" value="${esc(res.preventiveRef || '')}" placeholder="اختياري..."></div>
+        </div>
+        <div class="grid-2">
+            <button class="btn btn-green" onclick="confirmSdlResolve(${idx})">✓ اعتماد الإغلاق</button>
             <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
         </div>
     `);
@@ -17855,13 +17917,18 @@ function openSdlResolveModal(idx) {
 function confirmSdlResolve(idx) {
     pushUndo('إغلاق سجل انحراف');
     const sd = getDayLog().sdls[idx];
+    if (!sd) return;
+    const dRes = document.getElementById('sdlResDate')?.value || state.activeDate;
+    const rBy = (document.getElementById('sdlResBy')?.value || '').trim() || state.company.teamLead;
     sd.status = 'Resolved / محلول';
     sd.resolution = {
-        dateResolved: document.getElementById('sdlResDate').value || state.activeDate,
-        resolvedBy: document.getElementById('sdlResBy').value.trim() || state.company.teamLead,
-        actionsTaken: document.getElementById('sdlResActions').value.trim(),
-        preventiveMeasure: document.getElementById('sdlResPrev').value,
-        preventiveRef: document.getElementById('sdlResRef').value.trim()
+        dateResolved: dRes,
+        resolvedBy: rBy,
+        verifiedBy: (document.getElementById('sdlVerBy')?.value || '').trim() || rBy,
+        verificationDate: document.getElementById('sdlVerDate')?.value || dRes,
+        actionsTaken: (document.getElementById('sdlResActions')?.value || '').trim(),
+        preventiveMeasure: document.getElementById('sdlResPrev')?.value || 'Yes / نعم',
+        preventiveRef: (document.getElementById('sdlResRef')?.value || '').trim()
     };
     logSectionHistory('issues', 'sdl', `إغلاق انحراف ${sd.code} [${sd.zone}]`, {});
     closeModal(); saveState(); renderExportAndIssues(getSite(), getDayLog());
@@ -17870,7 +17937,314 @@ function confirmSdlResolve(idx) {
 
 function deleteSdl(i) { pushUndo('حذف سجل انحراف'); getDayLog().sdls.splice(i, 1); saveState(); renderExportAndIssues(getSite(), getDayLog()); }
 
-/* ================= V19.9: Official Maintenance Log Module (Integrated like IR & SDL) ================= */
+// ---------------- Complete Worksheet Fillers for IR, SDL & ML ----------------
+function fillIncidentWorksheet(wsIr, ir, ctx) {
+    if (!wsIr || !ir) return;
+    const dflLang = ctx.dflLang || 'bilingual';
+    const targetDate = ctx.dateStr || state.activeDate;
+    const calcH = ctx.calcAutoRowHeight || ((pairs, minH) => minH);
+
+    wsIr.getCell('G5').value = ir.code || 'IR-001';
+    wsIr.getCell('D6').value = 'The Food Forests (TFF)';
+    wsIr.getCell('G6').value = ctx.siteName || '';
+    wsIr.getCell('D7').value = targetDate;
+    wsIr.getCell('G7').value = ir.time || '09:00';
+    wsIr.getCell('D8').value = fmtDflLang(ir.reportedBy || state.company.teamLead, dflLang);
+    wsIr.getCell('G8').value = fmtDflLang(ir.reportedByRole || ctx.tlRole, dflLang);
+    wsIr.getCell('D9').value = `DFL-${ctx.dflNum || getDayLog(targetDate).dflNum}`;
+    wsIr.getCell('G9').value = targetDate;
+    wsIr.getCell('D12').value = ir.severity || 'Moderate / متوسط';
+    const sevStr = String(ir.severity || '');
+    wsIr.getCell('H12').value = ir.escalation || (sevStr.includes('Major') || sevStr.includes('Critical') ? 'Consultant + GM' : (sevStr.includes('Moderate') ? 'Supervisor' : 'Team Lead'));
+    wsIr.getCell('D16').value = ctx.siteName || '';
+    wsIr.getCell('G16').value = ir.zone || '';
+    wsIr.getCell('D19').value = fmtDflLang(ir.type || '', dflLang);
+
+    const pList = (Array.isArray(ir.personsList) && ir.personsList.length)
+        ? ir.personsList
+        : (ir.persons ? [{ name: ir.persons, role: '', empType: 'Outside Worker / عامل خارجي', impact: ir.impact || '-' }] : []);
+    for (let pIdx = 0; pIdx < 5; pIdx++) {
+        const pr = 23 + pIdx;
+        const p = pList[pIdx];
+        wsIr.getCell(`C${pr}`).value = p ? (p.name || '-') : '';
+        wsIr.getCell(`E${pr}`).value = p ? (p.role || '') : '';
+        wsIr.getCell(`F${pr}`).value = p ? (p.empType || '') : '';
+        wsIr.getCell(`G${pr}`).value = p ? (p.impact || '-') : '';
+    }
+
+    const tSteps = (Array.isArray(ir.timelineSteps) && ir.timelineSteps.length)
+        ? ir.timelineSteps
+        : (ir.timeline ? [{ t: ir.time, d: ir.timeline }] : []);
+    for (let sIdx = 0; sIdx < 6; sIdx++) {
+        const sr = 31 + sIdx;
+        const stItem = tSteps[sIdx];
+        wsIr.getCell(`C${sr}`).value = stItem ? (stItem.t || ir.time || '') : '';
+        wsIr.getCell(`D${sr}`).value = stItem ? (stItem.d || '') : '';
+        if (stItem && stItem.d) wsIr.getRow(sr).height = calcH([[stItem.d, 55]], 22);
+    }
+
+    wsIr.getCell('B39').value = ir.action || '';
+    if (ir.action) wsIr.getRow(39).height = calcH([[ir.action, 75]], 26);
+    wsIr.getCell('D45').value = ir.medical || 'No / لا';
+    wsIr.getCell('D46').value = ir.medProvider || '';
+    wsIr.getCell('G46').value = ir.hospital || '';
+    wsIr.getCell('D47').value = ir.medNotes || '';
+
+    const wList = (Array.isArray(ir.witnessesList) && ir.witnessesList.length)
+        ? ir.witnessesList
+        : (ir.witnesses ? [{ name: ir.witnesses, role: '', contact: '' }] : []);
+    for (let wIdx = 0; wIdx < 4; wIdx++) {
+        const wr = 51 + wIdx;
+        const wt = wList[wIdx];
+        wsIr.getCell(`C${wr}`).value = wt ? (wt.name || '') : '';
+        wsIr.getCell(`E${wr}`).value = wt ? (wt.role || '') : '';
+        wsIr.getCell(`G${wr}`).value = wt ? (wt.contact || '') : '';
+    }
+
+    if (Array.isArray(ir.ppe)) {
+        ir.ppe.forEach(pItem => {
+            if (pItem.row >= 59 && pItem.row <= 67) {
+                wsIr.getCell(`E${pItem.row}`).value = pItem.status;
+                wsIr.getCell(`F${pItem.row}`).value = pItem.note || '';
+            }
+        });
+    }
+    wsIr.getCell('D68').value = ir.ppeOverall || 'Yes / نعم';
+    wsIr.getCell('G68').value = ir.hseExplain || '';
+
+    const irNames = Array.isArray(ctx.photoNames) ? ctx.photoNames : [];
+    const irLinks = Array.isArray(ctx.photoLinks) ? ctx.photoLinks : [];
+    for (let pIdx = 0; pIdx < 5; pIdx++) {
+        const prRow = 72 + pIdx;
+        const fn = irNames[pIdx] || '';
+        if (fn) {
+            if (irLinks[pIdx]) {
+                const irC = wsIr.getCell(`C${prRow}`);
+                irC.value = { text: fn, hyperlink: irLinks[pIdx] };
+                if (ctx.setCellFontSafe) ctx.setCellFontSafe(irC, { name: 'Calibri', size: 10, bold: true, underline: true, color: { argb: 'FF0284C7' } });
+                wsIr.getCell(`G${prRow}`).value = `${ir.type || 'Incident'} (${ir.zone || ''}) — ${irLinks[pIdx]}`;
+            } else {
+                wsIr.getCell(`C${prRow}`).value = fn;
+                wsIr.getCell(`G${prRow}`).value = `${ir.type || 'Incident'} (${ir.zone || ''})`;
+            }
+            wsIr.getCell(`F${prRow}`).value = 'Photo / صورة';
+        } else {
+            wsIr.getCell(`C${prRow}`).value = '';
+            wsIr.getCell(`F${prRow}`).value = '';
+            wsIr.getCell(`G${prRow}`).value = '';
+        }
+    }
+
+    const acList = (Array.isArray(ir.correctiveList) && ir.correctiveList.length)
+        ? ir.correctiveList
+        : ((ir.correctiveAction || ir.action) ? [{ action: ir.correctiveAction || ir.action, responsible: state.company.teamLead, targetDate, status: 'Pending / معلق' }] : []);
+    for (let aIdx = 0; aIdx < 5; aIdx++) {
+        const ar = 80 + aIdx;
+        const ac = acList[aIdx];
+        wsIr.getCell(`C${ar}`).value = ac ? (ac.action || '') : '';
+        wsIr.getCell(`E${ar}`).value = ac ? (ac.responsible || ctx.teamLead || '') : '';
+        wsIr.getCell(`F${ar}`).value = ac ? (ac.targetDate || targetDate) : '';
+        wsIr.getCell(`G${ar}`).value = ac ? (ac.status || 'Pending / معلق') : '';
+    }
+
+    const repList = (Array.isArray(ir.reportedToList) && ir.reportedToList.length)
+        ? ir.reportedToList
+        : [{ name: ctx.supervisor || 'Maitham Ibrahim', role: 'Supervisor / المشرف', dateTime: `${targetDate} ${ir.time || ''}`.trim(), confirmed: 'Yes / نعم' }];
+    for (let rIdx = 0; rIdx < 3; rIdx++) {
+        const rr = 88 + rIdx;
+        const rp = repList[rIdx];
+        wsIr.getCell(`B${rr}`).value = rp ? (rp.name || '') : '';
+        wsIr.getCell(`D${rr}`).value = rp ? (rp.role || '') : '';
+        wsIr.getCell(`F${rr}`).value = rp ? (rp.dateTime || '') : '';
+        wsIr.getCell(`H${rr}`).value = rp ? (rp.confirmed || 'Yes / نعم') : '';
+    }
+
+    // Overwrite template instructional placeholders cleanly in B95, B97, B99
+    const obsTxt = ir.obs || ir.timeline || '';
+    const anaTxt = ir.ana || '';
+    const recTxt = ir.rec || ir.correctiveAction || '';
+    wsIr.getCell('B95').value = obsTxt;
+    wsIr.getCell('B97').value = anaTxt;
+    wsIr.getCell('B99').value = recTxt;
+    wsIr.getRow(95).height = calcH([[obsTxt, 80]], 44);
+    wsIr.getRow(97).height = calcH([[anaTxt, 80]], 44);
+    wsIr.getRow(99).height = calcH([[recTxt, 80]], 44);
+
+    wsIr.getCell('B104').value = `Name  /  الاسم: ${ctx.teamLead || ''}`;
+    if (ctx.applyRichTextSignature) {
+        ctx.applyRichTextSignature(wsIr.getCell('B105'), 'Signature  /  التوقيع: ', (state.company && state.company.textSignature) || '');
+    } else {
+        wsIr.getCell('B105').value = `Signature  /  التوقيع: ${(state.company && state.company.textSignature) || ''}`;
+    }
+    wsIr.getCell('B106').value = `Date  /  التاريخ: ${targetDate}`;
+    if (ctx.supervisor) {
+        wsIr.getCell('D104').value = `Name  /  الاسم: ${ctx.supervisor}`;
+    }
+
+    if (ctx.setCellAlignSafe) {
+        for (let rr = 5; rr <= 106; rr++) {
+            for (let cc = 2; cc <= 8; cc++) {
+                const cell = wsIr.getRow(rr).getCell(cc);
+                if (cell.isMerged && cell.master && cell.master !== cell) continue;
+                if (cell.value !== null && cell.value !== undefined && cell.value !== '') {
+                    const prevAl = (cell.alignment && typeof cell.alignment === 'object') ? cell.alignment : {};
+                    ctx.setCellAlignSafe(cell, { ...prevAl, horizontal: 'center', vertical: 'middle', wrapText: true });
+                }
+            }
+        }
+    }
+    wsIr.pageSetup.printArea = 'B1:H108';
+}
+
+function fillSdlWorksheet(wsSdl, sd, ctx) {
+    if (!wsSdl || !sd) return;
+    const dflLang = ctx.dflLang || 'bilingual';
+    const targetDate = ctx.dateStr || state.activeDate;
+    const calcH = ctx.calcAutoRowHeight || ((pairs, minH) => minH);
+    const raisedByDisp = fmtDflLang(sd.raisedBy || ctx.teamLead || state.company.teamLead, dflLang);
+    const raisedRoleDisp = fmtDflLang(sd.raisedRole || ctx.tlRole || 'Team Lead  /  قائد الفريق', dflLang);
+    const clientPocDisp = sd.clientPoc || ctx.clientPoc || '';
+
+    wsSdl.getCell('G5').value = sd.code || 'SDL-001';
+    wsSdl.getCell('D6').value = 'The Food Forests (TFF)';
+    wsSdl.getCell('G6').value = ctx.siteName || '';
+    wsSdl.getCell('D7').value = targetDate;
+    wsSdl.getCell('G7').value = sd.time || '08:00';
+    wsSdl.getCell('D8').value = raisedByDisp;
+    wsSdl.getCell('G8').value = raisedRoleDisp;
+    wsSdl.getCell('D9').value = clientPocDisp;
+    wsSdl.getCell('G9').value = ctx.supervisor || '';
+
+    wsSdl.getCell('D11').value = sd.status || 'Open / مفتوح';
+    wsSdl.getCell('G11').value = sd.severity || 'Moderate / متوسط';
+    wsSdl.getRow(11).height = 28; // Normalize inflated 82.5pt template row height
+
+    wsSdl.getCell('D15').value = sd.subject || '';
+    wsSdl.getCell('D16').value = sd.zone || '';
+    wsSdl.getCell('D17').value = sd.type || '';
+    wsSdl.getCell('D18').value = sd.party || '';
+    wsSdl.getCell('D19').value = sd.authority || '';
+
+    // Section 2: Document Cross-References (Rows 23..27)
+    const refs = Array.isArray(sd.crossRefs) ? sd.crossRefs : [];
+    for (let rIdx = 0; rIdx < 5; rIdx++) {
+        const rr = 23 + rIdx;
+        const rf = refs[rIdx];
+        wsSdl.getCell(`C${rr}`).value = rf ? (rf.docName || '') : '';
+        wsSdl.getCell(`E${rr}`).value = rf ? (rf.refId || '') : '';
+        wsSdl.getCell(`G${rr}`).value = rf ? (rf.relevance || '') : '';
+    }
+
+    // Section 3: Deviation Analysis (B31, B33, B35)
+    wsSdl.getCell('B31').value = sd.obs || '';
+    wsSdl.getCell('B33').value = sd.ana || '';
+    wsSdl.getCell('B35').value = sd.rec || '';
+    wsSdl.getRow(31).height = calcH([[sd.obs || '', 78]], 48);
+    wsSdl.getRow(33).height = calcH([[sd.ana || '', 78]], 48);
+    wsSdl.getRow(35).height = calcH([[sd.rec || '', 78]], 48);
+
+    // Section 4: Photo & Document Evidence (Rows 38..43 — fix template Row 38 inflated 190.5pt height!)
+    const sdNames = Array.isArray(ctx.photoNames) ? ctx.photoNames : [];
+    const sdLinks = Array.isArray(ctx.photoLinks) ? ctx.photoLinks : [];
+    for (let pIdx = 0; pIdx < 6; pIdx++) {
+        const prRow = 38 + pIdx;
+        const fn = sdNames[pIdx] || '';
+        wsSdl.getRow(prRow).height = 22;
+        if (fn) {
+            if (sdLinks[pIdx]) {
+                const sdC = wsSdl.getCell(`C${prRow}`);
+                sdC.value = { text: fn, hyperlink: sdLinks[pIdx] };
+                if (ctx.setCellFontSafe) ctx.setCellFontSafe(sdC, { name: 'Calibri', size: 10, bold: true, underline: true, color: { argb: 'FF0284C7' } });
+                wsSdl.getCell(`G${prRow}`).value = `${sd.subject || 'SDL'} (${sd.zone || ''}) — ${sdLinks[pIdx]}`;
+            } else {
+                wsSdl.getCell(`C${prRow}`).value = fn;
+                wsSdl.getCell(`G${prRow}`).value = `${sd.subject || 'SDL'} (${sd.zone || ''})`;
+            }
+            wsSdl.getCell(`F${prRow}`).value = 'Photo / صورة';
+        } else {
+            wsSdl.getCell(`C${prRow}`).value = '';
+            wsSdl.getCell(`F${prRow}`).value = '';
+            wsSdl.getCell(`G${prRow}`).value = '';
+        }
+    }
+
+    // Section 5: Distribution Table (Rows 47=Supervisor, 48=Client POC, 49=GM on Major/Critical)
+    const dist = (sd.distribution && typeof sd.distribution === 'object') ? sd.distribution : {};
+    const sevStr = String(sd.severity || '');
+    const isMajorOrCrit = sevStr.includes('Major') || sevStr.includes('Critical');
+    const isResolved = String(sd.status || '').includes('Resolved') || !!sd.resolution;
+
+    wsSdl.getCell('D47').value = ctx.supervisor || 'Supervisor / المشرف';
+    wsSdl.getCell('F47').value = targetDate;
+    wsSdl.getCell('G47').value = (dist.sup && dist.sup.method) || 'WhatsApp';
+    wsSdl.getCell('H47').value = isResolved ? 'Yes / نعم' : ((dist.sup && dist.sup.confirmed) || 'Yes / نعم');
+
+    wsSdl.getCell('D48').value = clientPocDisp || 'Client Representative';
+    wsSdl.getCell('F48').value = targetDate;
+    wsSdl.getCell('G48').value = (dist.poc && dist.poc.method) || 'WhatsApp';
+    wsSdl.getCell('H48').value = (dist.poc && dist.poc.confirmed) || 'Pending / معلق';
+
+    if (isMajorOrCrit || (dist.gm && dist.gm.confirmed === 'Yes / نعم')) {
+        wsSdl.getCell('D49').value = 'General Manager / المدير العام';
+        wsSdl.getCell('F49').value = targetDate;
+        wsSdl.getCell('G49').value = (dist.gm && dist.gm.method) || 'WhatsApp';
+        wsSdl.getCell('H49').value = (dist.gm && dist.gm.confirmed) || 'Pending / معلق';
+    } else {
+        wsSdl.getCell('D49').value = '';
+        wsSdl.getCell('F49').value = '';
+        wsSdl.getCell('G49').value = '';
+        wsSdl.getCell('H49').value = '';
+    }
+
+    // Section 6: Resolution (Rows 52..55) & Section 7: Sign-Off (Rows 59..61)
+    wsSdl.getCell('B59').value = `Name  /  الاسم: ${raisedByDisp}`;
+    if (ctx.applyRichTextSignature) {
+        ctx.applyRichTextSignature(wsSdl.getCell('B60'), 'Signature  /  التوقيع: ', (state.company && state.company.textSignature) || '');
+    } else {
+        wsSdl.getCell('B60').value = `Signature  /  التوقيع: ${(state.company && state.company.textSignature) || ''}`;
+    }
+    wsSdl.getCell('B61').value = `Date  /  التاريخ: ${targetDate}`;
+
+    if (sd.resolution) {
+        const resByDisp = fmtDflLang(sd.resolution.resolvedBy || raisedByDisp, dflLang);
+        const verByDisp = fmtDflLang(sd.resolution.verifiedBy || sd.resolution.resolvedBy || ctx.supervisor || raisedByDisp, dflLang);
+        const resDate = sd.resolution.dateResolved || targetDate;
+        const verDate = sd.resolution.verificationDate || resDate;
+        wsSdl.getCell('D52').value = resDate;
+        wsSdl.getCell('G52').value = resByDisp;
+        wsSdl.getCell('D53').value = sd.resolution.actionsTaken || '';
+        if (sd.resolution.actionsTaken) wsSdl.getRow(53).height = calcH([[sd.resolution.actionsTaken, 60]], 24);
+        wsSdl.getCell('D54').value = verByDisp;
+        wsSdl.getCell('G54').value = verDate;
+        wsSdl.getCell('D55').value = sd.resolution.preventiveMeasure || 'Yes / نعم';
+        wsSdl.getCell('G55').value = sd.resolution.preventiveRef || '';
+        // Closed By Sign-Off column (D59:D61)
+        wsSdl.getCell('D59').value = `Name  /  الاسم: ${resByDisp}`;
+        if (ctx.applyRichTextSignature && resByDisp === (ctx.teamLead || raisedByDisp)) {
+            ctx.applyRichTextSignature(wsSdl.getCell('D60'), 'Signature  /  التوقيع: ', (state.company && state.company.textSignature) || '');
+        } else {
+            wsSdl.getCell('D60').value = `Signature  /  التوقيع: ${resByDisp}`;
+        }
+        wsSdl.getCell('D61').value = `Date  /  التاريخ: ${resDate}`;
+    } else {
+        ['D52', 'G52', 'D53', 'D54', 'G54', 'D55', 'G55'].forEach(ad => { wsSdl.getCell(ad).value = ''; });
+    }
+
+    if (ctx.setCellAlignSafe) {
+        for (let rr = 5; rr <= 61; rr++) {
+            for (let cc = 2; cc <= 8; cc++) {
+                const cell = wsSdl.getRow(rr).getCell(cc);
+                if (cell.isMerged && cell.master && cell.master !== cell) continue;
+                if (cell.value !== null && cell.value !== undefined && cell.value !== '') {
+                    const prevAl = (cell.alignment && typeof cell.alignment === 'object') ? cell.alignment : {};
+                    ctx.setCellAlignSafe(cell, { ...prevAl, horizontal: 'center', vertical: 'middle', wrapText: true });
+                }
+            }
+        }
+    }
+    wsSdl.pageSetup.printArea = 'B1:H62';
+}
+
 const ML_WORK_TYPES = [
     'Routine Check / فحص روتيني',
     'Repair / إصلاح',
@@ -17903,13 +18277,17 @@ const ML_ITEM_CATEGORIES = [
 
 function fillMaintenanceWorksheet(wsMl, ml, ctx) {
     if (!wsMl || !ml) return;
+    const calcH = ctx.calcAutoRowHeight || ((pairs, minH) => minH);
     const setDarkVal = (addr, val) => {
         const c = wsMl.getCell(addr);
         c.value = val !== undefined && val !== null ? val : '';
         if (ctx.setCellFontSafe) {
-            ctx.setCellFontSafe(c, { name: 'Arial', size: 10, bold: addr === 'E32', italic: false, color: { argb: 'FF1B1B1B' } });
+            ctx.setCellFontSafe(c, { name: 'Calibri', size: 10, bold: addr === 'E32' || addr === 'H5', italic: false, color: { argb: 'FF1B1B1B' } });
         }
     };
+    const pNames = Array.isArray(ctx.photoNames) ? ctx.photoNames : [];
+    const pLinks = Array.isArray(ctx.photoLinks) ? ctx.photoLinks : [];
+
     setDarkVal('D5', 'Maintenance Log  /  سجل الصيانة');
     setDarkVal('H5', ml.code || 'ML-001');
     setDarkVal('D6', 'The Food Forests (TFF)');
@@ -17924,26 +18302,37 @@ function fillMaintenanceWorksheet(wsMl, ml, ctx) {
     setDarkVal('D12', ml.condFound || '');
     setDarkVal('H12', ml.condAfter || '');
     setDarkVal('D13', ml.partsUsed || '');
+    if (ml.partsUsed) wsMl.getRow(13).height = calcH([[ml.partsUsed, 58]], 30);
 
-    setDarkVal('D16', ml.workType || '');
-    setDarkVal('G16', ml.duration !== '' && ml.duration !== undefined ? ml.duration : '');
+    setDarkVal('D16', ml.workType || 'Repair / إصلاح');
+    const durNum = parseFloat(ml.duration);
+    setDarkVal('G16', (!isNaN(durNum) && durNum >= 0) ? durNum : (ml.duration || ''));
     setDarkVal('B18', ml.workDesc || '');
+    wsMl.getRow(18).height = calcH([[ml.workDesc || '', 78]], 44);
 
     setDarkVal('D21', ml.safetyFollowed || 'Yes / نعم');
-    setDarkVal('G21', ml.filmingDone || 'No / لا');
+    // Auto-upgrade Filming Completed (G21) to 'Yes / نعم' when photos are attached!
+    const effFilming = (pNames.length > 0 && (!ml.filmingDone || ml.filmingDone.startsWith('No')))
+        ? 'Yes / نعم'
+        : (ml.filmingDone || (pNames.length > 0 ? 'Yes / نعم' : 'No / لا'));
+    setDarkVal('G21', effFilming);
 
     setDarkVal('B25', ml.obs || '');
     setDarkVal('B27', ml.ana || '');
     setDarkVal('B29', ml.rec || '');
+    wsMl.getRow(25).height = calcH([[ml.obs || '', 78]], 44);
+    wsMl.getRow(27).height = calcH([[ml.ana || '', 78]], 44);
+    wsMl.getRow(29).height = calcH([[ml.rec || '', 78]], 44);
 
-    setDarkVal('E32', ml.escalation || 'No / لا');
-    setDarkVal('H32', ml.escalationReason || '');
+    const escVal = ml.escalation || 'No / لا';
+    setDarkVal('E32', escVal);
+    setDarkVal('H32', escVal.startsWith('No') ? (ml.escalationReason || '') : (ml.escalationReason || ''));
 
-    const pNames = Array.isArray(ctx.photoNames) ? ctx.photoNames : [];
-    const pLinks = Array.isArray(ctx.photoLinks) ? ctx.photoLinks : [];
+    const pTypesArr = Array.isArray(ml.photoTypes) ? ml.photoTypes : [];
     for (let pIdx = 0; pIdx < 4; pIdx++) {
         const prRow = 37 + pIdx;
         const fn = pNames[pIdx] || '';
+        wsMl.getRow(prRow).height = 21;
         if (fn) {
             if (pLinks[pIdx]) {
                 const cFile = wsMl.getCell(`C${prRow}`);
@@ -17954,7 +18343,8 @@ function fillMaintenanceWorksheet(wsMl, ml, ctx) {
                 setDarkVal(`C${prRow}`, fn);
                 setDarkVal(`G${prRow}`, `${ml.itemName || 'Maintenance'}${ml.workType ? ' (' + ml.workType + ')' : ''}`);
             }
-            setDarkVal(`F${prRow}`, ml.photoType || 'Before / قبل');
+            const defaultRowType = pIdx === 0 ? (ml.photoType || 'Before / قبل') : (pIdx === 1 && ml.photoType === 'Before / قبل' ? 'After / بعد' : (ml.photoType || 'After / بعد'));
+            setDarkVal(`F${prRow}`, pTypesArr[pIdx] || defaultRowType);
         } else {
             wsMl.getCell(`C${prRow}`).value = '';
             wsMl.getCell(`F${prRow}`).value = '';
@@ -17962,6 +18352,7 @@ function fillMaintenanceWorksheet(wsMl, ml, ctx) {
         }
     }
 
+    // Sign-off authority rule (Row B43): Minor -> Team Lead; Supervisor/Major -> Supervisor; Consultant -> Consultant
     setDarkVal('B45', `Name  /  الاسم: ${ctx.teamLead || ''}`);
     if (ctx.applyRichTextSignature) {
         ctx.applyRichTextSignature(wsMl.getCell('B46'), 'Signature  /  التوقيع: ', (state.company && state.company.textSignature) || '');
@@ -17969,8 +18360,15 @@ function fillMaintenanceWorksheet(wsMl, ml, ctx) {
         setDarkVal('B46', `Signature  /  التوقيع: ${(state.company && state.company.textSignature) || ''}`);
     }
     setDarkVal('B47', `Date  /  التاريخ: ${ctx.dateStr || state.activeDate}`);
-    if (ctx.supervisor) {
+
+    const catStr = String(ml.category || '');
+    const needsSupSign = escVal.includes('Supervisor') || escVal.includes('Consultant') || catStr.includes('Machinery') || catStr.includes('Pumps') || catStr.includes('Vehicle');
+    if (needsSupSign && ctx.supervisor) {
         setDarkVal('E45', `Name  /  الاسم: ${ctx.supervisor}`);
+        setDarkVal('E47', `Date  /  التاريخ: ${ctx.dateStr || state.activeDate}`);
+    } else {
+        wsMl.getCell('E45').value = 'Name  /  الاسم: _______________________';
+        wsMl.getCell('E47').value = 'Date  /  التاريخ: _______________________';
     }
 
     if (ctx.setCellAlignSafe) {
@@ -17980,15 +18378,17 @@ function fillMaintenanceWorksheet(wsMl, ml, ctx) {
                 if (cell.isMerged && cell.master && cell.master !== cell) continue;
                 if (cell.value !== null && cell.value !== undefined && cell.value !== '') {
                     const prevAl = (cell.alignment && typeof cell.alignment === 'object') ? cell.alignment : {};
-                    ctx.setCellAlignSafe(cell, { ...prevAl, vertical: 'middle', wrapText: true });
+                    ctx.setCellAlignSafe(cell, { ...prevAl, horizontal: 'center', vertical: 'middle', wrapText: true });
                 }
             }
         }
     }
+    wsMl.pageSetup.printArea = 'B1:I49';
 }
 
 function openMaintenanceModal(editIdx = null) {
     const isEdit = editIdx !== null && editIdx !== undefined;
+    const site = getSite();
     const log = getDayLog();
     if (!Array.isArray(log.maintenances)) log.maintenances = [];
     const existing = isEdit ? log.maintenances[editIdx] : null;
@@ -18004,18 +18404,23 @@ function openMaintenanceModal(editIdx = null) {
         'مركبة النقل E3W'
     ].filter(Boolean)));
 
+    const nextMlCode = existing ? (existing.code || getNextSiteReportCode(site, 'ml', 3)) : getNextSiteReportCode(site, 'ml', 3);
     const perfDefault = existing ? (existing.performedBy || '') : (state.company.teamLead || '');
     const roleDefault = existing ? (existing.role || '') : (state.company.teamLeadRole || 'Team Lead  /  قائد الفريق');
 
     openModal(`
-        <h3 class="card-title">${isEdit ? `✏️ تعديل سجل الصيانة (${esc(existing.code)})` : '🔧 سجل صيانة رسمي (Maintenance Log)'}</h3>
-        <div class="grid-2">
+        <h3 class="card-title">${isEdit ? `✏️ تعديل سجل الصيانة (${esc(existing.code)})` : `🔧 سجل صيانة رسمي جديد (${esc(nextMlCode)})`}</h3>
+        <div class="grid-3">
             <div>
-                <label class="lbl">مرجع الجدول (Schedule Ref):</label>
+                <label class="lbl">رقم السجل (H5):</label>
+                <input id="mlCodeInp" class="inp" style="font-weight:bold;direction:ltr;text-align:center;background:#f0fdf4;border-color:#86efac;" value="${esc(nextMlCode)}" placeholder="ML-001">
+            </div>
+            <div>
+                <label class="lbl">مرجع الجدول (H7):</label>
                 <input id="mlSchedRef" class="inp" value="${esc(existing ? (existing.scheduleRef || 'PMS-') : 'PMS-')}" placeholder="PMS-01">
             </div>
             <div>
-                <label class="lbl">المدة (ساعات — Duration):</label>
+                <label class="lbl">المدة ساعات (G16):</label>
                 <input type="number" step="0.25" min="0" id="mlDuration" class="inp" value="${esc(existing ? (existing.duration || '') : '')}" placeholder="مثلاً: 1.5">
             </div>
         </div>
@@ -18096,7 +18501,7 @@ function openMaintenanceModal(editIdx = null) {
                     </select>
                 </div>
                 <div>
-                    <label class="lbl">نوع الصور المرفقة:</label>
+                    <label class="lbl">نوع الصور الافتراضي:</label>
                     <select id="mlPhotoType" class="inp" style="margin:0;background:white;">
                         ${ML_PHOTO_TYPES.map(v => `<option value="${esc(v)}" ${(existing ? existing.photoType : 'Before / قبل') === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}
                     </select>
@@ -18122,6 +18527,7 @@ function openMaintenanceModal(editIdx = null) {
 
 function saveMaintenance(editIdx = null) {
     const isEdit = editIdx !== null && editIdx !== undefined;
+    const site = getSite();
     const log = getDayLog();
     if (!Array.isArray(log.maintenances)) log.maintenances = [];
     const itemName = (document.getElementById('mlItemName')?.value || '').trim();
@@ -18129,10 +18535,15 @@ function saveMaintenance(editIdx = null) {
 
     pushUndo(isEdit ? 'تعديل سجل صيانة' : 'إضافة سجل صيانة');
     const prevObj = isEdit ? log.maintenances[editIdx] : null;
-    const code = prevObj ? prevObj.code : getNextSequentialCode(log.maintenances, 'ML', 3);
+    const rawCode = (document.getElementById('mlCodeInp')?.value || '').trim() || (prevObj ? prevObj.code : getNextSiteReportCode(site, 'ml', 3));
+    const code = advanceSiteReportCounterFromCode(site, 'ml', rawCode, 3);
     const workDesc = (document.getElementById('mlWorkDesc')?.value || '').trim();
     const condFound = (document.getElementById('mlCondFound')?.value || '').trim();
     const condAfter = (document.getElementById('mlCondAfter')?.value || '').trim();
+    const photosArr = [...tempModalPhotos];
+    const rawFilming = document.getElementById('mlFilming')?.value || 'No / لا';
+    const filmingDone = (photosArr.length > 0 && rawFilming.startsWith('No')) ? 'Yes / نعم' : rawFilming;
+
     const record = {
         code,
         scheduleRef: (document.getElementById('mlSchedRef')?.value || 'PMS-').trim(),
@@ -18147,14 +18558,14 @@ function saveMaintenance(editIdx = null) {
         workType: document.getElementById('mlWorkType')?.value || 'Repair / إصلاح',
         workDesc,
         safetyFollowed: document.getElementById('mlSafety')?.value || 'Yes / نعم',
-        filmingDone: document.getElementById('mlFilming')?.value || 'No / لا',
+        filmingDone,
         obs: (document.getElementById('mlObs')?.value || '').trim() || condFound,
         ana: (document.getElementById('mlAna')?.value || '').trim(),
         rec: (document.getElementById('mlRec')?.value || '').trim(),
         escalation: document.getElementById('mlEscalation')?.value || 'No / لا',
         escalationReason: (document.getElementById('mlEscReason')?.value || '').trim(),
         photoType: document.getElementById('mlPhotoType')?.value || 'Before / قبل',
-        photos: [...tempModalPhotos]
+        photos: photosArr
     };
 
     if (isEdit) {
@@ -18165,8 +18576,8 @@ function saveMaintenance(editIdx = null) {
         logSectionHistory('issues', 'ml', `إضافة سجل صيانة ${code} (${itemName})`, {});
     }
     tempModalPhotos = [];
-    closeModal(); saveState(); renderExportAndIssues(getSite(), log);
-    showToast(isEdit ? `✓ تم تحديث سجل الصيانة ${code}` : `🔧 تم تسجيل سجل الصيانة ${code} (سيندمج تلقائياً بورقة Maintenance Log عند تصدير الـ DFL)`);
+    closeModal(); saveState(); renderExportAndIssues(site, log);
+    showToast(isEdit ? `✓ تم تحديث سجل الصيانة ${code}` : `🔧 تم تسجيل سجل الصيانة ${code} (التسلسل مستمر تلقائياً لليوم التالي)`);
 }
 
 function deleteMaintenance(i) {
@@ -18177,16 +18588,12 @@ function deleteMaintenance(i) {
     showToast('🗑️ تم حذف سجل الصيانة');
 }
 
-async function exportSingleMaintenanceExcel(idx) {
+async function exportSingleOfficialSheetExcel(sheetTemplateName, filePrefix, codeStr, fillCallback) {
     if (typeof ExcelJS === 'undefined') {
         showToast('⚠️ مكتبة الإكسيل غير محملة — افتح التطبيق بالإنترنت مرة واحدة');
         return;
     }
-    const site = getSite();
-    const log = getDayLog();
-    const ml = (log.maintenances || [])[idx];
-    if (!ml) return;
-    showToast(`⏳ جاري تجهيز ملف صيانة مستقل (${ml.code})...`);
+    showToast(`⏳ جاري تجهيز ملف مستقل (${codeStr})...`);
     try {
         const bin = atob(EMBEDDED_DFL_V04_B64);
         const bytes = new Uint8Array(bin.length);
@@ -18194,21 +18601,39 @@ async function exportSingleMaintenanceExcel(idx) {
         const wb = new ExcelJS.Workbook();
         await wb.xlsx.load(bytes.buffer);
         wb.worksheets.slice().forEach(s => {
-            if (s.name !== 'Maintenance Log') wb.removeWorksheet(s.id);
+            if (s.name !== sheetTemplateName && s.name !== '_StaffLists') wb.removeWorksheet(s.id);
         });
-        const wsMl = wb.getWorksheet('Maintenance Log');
-        if (!wsMl) throw new Error('Maintenance Log template sheet not found');
-        wsMl.state = 'visible';
-        const dflLang = (state.company && state.company.dflLangMode) || 'bilingual';
-        const tlRoleStr = state.company.teamLeadRole || 'Team Lead  /  قائد الفريق';
-        const { mlPhotoRefs, mlPhotoLinks } = collectTodayPhotos(state.activeDate);
+        const staffWs = wb.getWorksheet('_StaffLists');
+        if (staffWs) staffWs.state = 'veryHidden';
+        const wsTarget = wb.getWorksheet(sheetTemplateName);
+        if (!wsTarget) throw new Error(`${sheetTemplateName} template sheet not found`);
+        wsTarget.state = 'visible';
+
+        // Deep-isolate cell.style before mutating font/alignment so neighboring template fills & borders remain untouched!
+        const isolateStyle = cell => {
+            cell.style = cell.style ? JSON.parse(JSON.stringify(cell.style)) : {};
+        };
         const setCellFontSafe = (cell, fObj) => {
-            cell.style = { ...(cell.style || {}), font: { ...(cell.font || {}), ...fObj } };
+            isolateStyle(cell);
+            cell.font = { ...(cell.font || {}), ...fObj };
         };
         const setCellAlignSafe = (cell, aObj) => {
-            cell.style = { ...(cell.style || {}), alignment: { ...(cell.alignment || {}), ...aObj } };
+            isolateStyle(cell);
+            cell.alignment = { ...(cell.alignment || {}), ...aObj };
+        };
+        const calcAutoRowHeight = (pairs, minH) => {
+            let maxLines = 1;
+            pairs.forEach(([txt, colChars]) => {
+                const s = String(txt || '').trim();
+                if (!s) return;
+                let lines = 0;
+                s.split(/\r?\n/).forEach(line => { lines += Math.max(1, Math.ceil(line.length / Math.max(8, colChars))); });
+                if (lines > maxLines) maxLines = lines;
+            });
+            return Math.max(minH, Math.min(220, maxLines * 15 + 10));
         };
         const applyRichTextSignature = (cell, labelPrefix, sigText) => {
+            isolateStyle(cell);
             const cleanSig = String(sigText || '').trim();
             if (!cleanSig) { cell.value = labelPrefix; return; }
             const sigFnt = (state.company && state.company.sigFont) || 'Calibri';
@@ -18220,29 +18645,92 @@ async function exportSingleMaintenanceExcel(idx) {
                 ]
             };
         };
+
+        fillCallback(wsTarget, { setCellFontSafe, setCellAlignSafe, calcAutoRowHeight, applyRichTextSignature });
+
+        const buf = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${filePrefix}_${codeStr}_${state.activeDate}.xlsx`;
+        a.click();
+        showToast(`✅ تم تنزيل ملف (${codeStr}) المستقل بنجاح!`);
+    } catch (err) {
+        console.error(err);
+        showToast('⚠️ تعذر تصدير الملف المستقل: ' + err.message);
+    }
+}
+
+async function exportSingleMaintenanceExcel(idx) {
+    const site = getSite();
+    const log = getDayLog();
+    const ml = (log.maintenances || [])[idx];
+    if (!ml) return;
+    const dflLang = (state.company && state.company.dflLangMode) || 'bilingual';
+    const tlRoleStr = state.company.teamLeadRole || 'Team Lead  /  قائد الفريق';
+    const { mlPhotoRefs, mlPhotoLinks } = collectTodayPhotos(state.activeDate);
+    await exportSingleOfficialSheetExcel('Maintenance Log', 'Maintenance_Log', ml.code || 'ML', (wsMl, helpers) => {
         fillMaintenanceWorksheet(wsMl, ml, {
             siteName: fmtDflLang(site.name, dflLang),
             dateStr: state.activeDate,
+            dflLang,
             teamLead: fmtDflLang(state.company.teamLead, dflLang),
             tlRole: fmtDflLang(ml.role || tlRoleStr, dflLang),
             supervisor: fmtDflLang(state.company.supervisor || '', dflLang),
             photoNames: (mlPhotoRefs[idx] || '').split(' / ').filter(Boolean),
             photoLinks: (mlPhotoLinks[idx] || []).filter(Boolean),
-            applyRichTextSignature,
-            setCellFontSafe,
-            setCellAlignSafe
+            ...helpers
         });
-        const buf = await wb.xlsx.writeBuffer();
-        const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `Maintenance_Log_${ml.code}_${state.activeDate}.xlsx`;
-        a.click();
-        showToast(`✅ تم تنزيل ملف الصيانة المستقل (${ml.code}) بنجاح!`);
-    } catch (err) {
-        console.error(err);
-        showToast('⚠️ تعذر تصدير ملف الصيانة: ' + err.message);
-    }
+    });
+}
+
+async function exportSingleSdlExcel(idx) {
+    const site = getSite();
+    const log = getDayLog();
+    const sd = (log.sdls || [])[idx];
+    if (!sd) return;
+    const dflLang = (state.company && state.company.dflLangMode) || 'bilingual';
+    const tlRoleStr = state.company.teamLeadRole || 'Team Lead  /  قائد الفريق';
+    const { sdlPhotoRefs, sdlPhotoLinks } = collectTodayPhotos(state.activeDate);
+    await exportSingleOfficialSheetExcel('Site Deviation Log', 'Site_Deviation_Log', sd.code || 'SDL', (wsSdl, helpers) => {
+        fillSdlWorksheet(wsSdl, sd, {
+            siteName: fmtDflLang(site.name, dflLang),
+            dateStr: state.activeDate,
+            dflNum: log.dflNum,
+            dflLang,
+            teamLead: fmtDflLang(state.company.teamLead, dflLang),
+            tlRole: fmtDflLang(tlRoleStr, dflLang),
+            supervisor: fmtDflLang(state.company.supervisor || 'Maitham Ibrahim', dflLang),
+            clientPoc: state.company.clientPoc || '',
+            photoNames: (sdlPhotoRefs[idx] || '').split(' / ').filter(Boolean),
+            photoLinks: (sdlPhotoLinks[idx] || []).filter(Boolean),
+            ...helpers
+        });
+    });
+}
+
+async function exportSingleIncidentExcel(idx) {
+    const site = getSite();
+    const log = getDayLog();
+    const ir = (log.incidents || [])[idx];
+    if (!ir) return;
+    const dflLang = (state.company && state.company.dflLangMode) || 'bilingual';
+    const tlRoleStr = state.company.teamLeadRole || 'Team Lead  /  قائد الفريق';
+    const { irPhotoRefs, irPhotoLinks } = collectTodayPhotos(state.activeDate);
+    await exportSingleOfficialSheetExcel('Incident Report', 'Incident_Report', ir.code || 'IR', (wsIr, helpers) => {
+        fillIncidentWorksheet(wsIr, ir, {
+            siteName: fmtDflLang(site.name, dflLang),
+            dateStr: state.activeDate,
+            dflNum: log.dflNum,
+            dflLang,
+            teamLead: fmtDflLang(state.company.teamLead, dflLang),
+            tlRole: fmtDflLang(tlRoleStr, dflLang),
+            supervisor: fmtDflLang(state.company.supervisor || 'Maitham Ibrahim', dflLang),
+            photoNames: (irPhotoRefs[idx] || '').split(' / ').filter(Boolean),
+            photoLinks: (irPhotoLinks[idx] || []).filter(Boolean),
+            ...helpers
+        });
+    });
 }
 
 
@@ -20542,7 +21030,7 @@ async function exportLightweightDFL() {
         log.perf.duration = (autoIrrMins / 60).toFixed(1);
     }
 
-    const { photos, taskPhotoRefs, taskPhotoLinks, meterPhotoRefs, meterPhotoLinks, sickPlants, activeIssues, issuePhotoRefs, issuePhotoLinks, irPhotoRefs, irPhotoLinks, sdlPhotoRefs, sdlPhotoLinks, driveFolderLink } = collectTodayPhotos();
+    const { photos, taskPhotoRefs, taskPhotoLinks, meterPhotoRefs, meterPhotoLinks, sickPlants, activeIssues, issuePhotoRefs, issuePhotoLinks, irPhotoRefs, irPhotoLinks, sdlPhotoRefs, sdlPhotoLinks, mlPhotoRefs, mlPhotoLinks, driveFolderLink } = collectTodayPhotos();
     const rowOffset = Math.max(0, log.attendance.length - 5);
     const presentCount = log.attendance.filter(w => !w.status.includes('Absent')).length;
 
@@ -20707,6 +21195,11 @@ async function exportLightweightDFL() {
             ...r,
             imageRef: sdlPhotoRefs[idx] || '',
             driveLinks: (sdlPhotoLinks[idx] || []).filter(Boolean)
+        })),
+        maintenanceLogsSheet: (log.maintenances || []).map(({ photos: _p, ...r }, idx) => ({
+            ...r,
+            imageRef: mlPhotoRefs[idx] || '',
+            driveLinks: (mlPhotoLinks[idx] || []).filter(Boolean)
         }))
     };
 
@@ -21769,7 +22262,7 @@ function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
 async function downloadCompressedBackupWithPhotos() {
     showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
     const cloneState = JSON.parse(JSON.stringify(state));
-    cloneState.schemaVersion = 'V21.1';
+    cloneState.schemaVersion = 'V21.2';
     cloneState.exportScope = 'full_with_photos';
     const compressArr = async arr => {
         if (!Array.isArray(arr) || !arr.length) return [];
@@ -21932,6 +22425,9 @@ function buildBackupExportPayload(scope = 'light') {
                     id: site.id,
                     name: site.name,
                     nextDfl: site.nextDfl,
+                    nextMlNum: site.nextMlNum || 1,
+                    nextIrNum: site.nextIrNum || 1,
+                    nextSdlNum: site.nextSdlNum || 1,
                     zones: [...(site.zones || [])],
                     meters: JSON.parse(JSON.stringify(site.meters || [])),
                     gauges: JSON.parse(JSON.stringify(site.gauges || [])),
@@ -22331,6 +22827,9 @@ function executeBackupSmartMerge() {
         if (incSite.nextDfl && (!curSite.nextDfl || incSite.nextDfl > curSite.nextDfl)) {
             curSite.nextDfl = incSite.nextDfl;
         }
+        ['nextMlNum', 'nextIrNum', 'nextSdlNum'].forEach(ck => {
+            if (incSite[ck] && (!curSite[ck] || incSite[ck] > curSite[ck])) curSite[ck] = incSite[ck];
+        });
         // Merge inventory zones/plants without duplicating existing entries
         if (!Array.isArray(curSite.inventory)) curSite.inventory = [];
         (incSite.inventory || []).forEach(incZ => {
@@ -23362,19 +23861,24 @@ function parseDflExcelWorkbook(wb, fileName = '') {
         }
     }
 
-    // 15. Optional Incident Report & Site Deviation Log sheets
+    // 15. Optional Incident Report, Site Deviation Log & Maintenance Log sheets (supports multiple cloned sheets!)
     const incidents = [];
     const sdls = [];
+    const maintenances = [];
     wb.worksheets.forEach(sh => {
+        if (sh.state === 'hidden' || sh.state === 'veryHidden') return;
         if (/^Incident Report/i.test(sh.name)) {
             const iType = xlCellText(sh.getCell('D19'));
             const iAction = xlCellText(sh.getCell('B39'));
             const iTimeline = xlCellText(sh.getCell('D31'));
             if ((iType && !/^type/i.test(iType)) || (iAction && !/^describe/i.test(iAction)) || iTimeline) {
                 incidents.push({
-                    code: xlCellText(sh.getCell('G5')) || `IR-${dflNum}`,
+                    code: xlCellText(sh.getCell('G5')) || `IR-${String(incidents.length + 1).padStart(3, '0')}`,
                     time: xlParseTimeHHMM(sh.getCell('G7'), '09:00'),
+                    reportedBy: xlCellText(sh.getCell('D8')),
+                    reportedByRole: xlCellText(sh.getCell('G8')),
                     severity: xlCellText(sh.getCell('D12')) || 'Moderate / متوسط',
+                    escalation: xlCellText(sh.getCell('H12')),
                     zone: xlCellText(sh.getCell('G16')) || 'عام / General',
                     type: iType || 'Incident',
                     persons: xlCellText(sh.getCell('C23')),
@@ -23382,7 +23886,9 @@ function parseDflExcelWorkbook(wb, fileName = '') {
                     timeline: iTimeline,
                     action: iAction,
                     medical: xlCellText(sh.getCell('D45')) || 'No / لا',
+                    medProvider: xlCellText(sh.getCell('D46')),
                     hospital: xlCellText(sh.getCell('G46')),
+                    medNotes: xlCellText(sh.getCell('D47')),
                     witnesses: xlCellText(sh.getCell('C51')),
                     obs: isOarPlaceholder(xlCellText(sh.getCell('B95'))) ? '' : xlCellText(sh.getCell('B95')),
                     ana: isOarPlaceholder(xlCellText(sh.getCell('B97'))) ? '' : xlCellText(sh.getCell('B97')),
@@ -23390,13 +23896,32 @@ function parseDflExcelWorkbook(wb, fileName = '') {
                     photos: []
                 });
             }
-        } else if (/^Site Deviation Log/i.test(sh.name)) {
+        } else if (/^Site Deviation/i.test(sh.name)) {
             const sSubj = xlCellText(sh.getCell('D15'));
             const sObs = xlCellText(sh.getCell('B31'));
             if (sSubj || (sObs && !isOarPlaceholder(sObs))) {
+                const crossRefs = [];
+                for (let rr = 23; rr <= 27; rr++) {
+                    const dn = xlCellText(sh.getCell(`C${rr}`)), rid = xlCellText(sh.getCell(`E${rr}`)), rel = xlCellText(sh.getCell(`G${rr}`));
+                    if (dn || rid || rel) crossRefs.push({ docName: dn, refId: rid, relevance: rel });
+                }
+                const resDate = xlCellText(sh.getCell('D52'));
+                const resActions = xlCellText(sh.getCell('D53'));
+                const resolution = (resDate || resActions) ? {
+                    dateResolved: resDate || dateStr,
+                    resolvedBy: xlCellText(sh.getCell('G52')),
+                    actionsTaken: resActions,
+                    verifiedBy: xlCellText(sh.getCell('D54')),
+                    verificationDate: xlCellText(sh.getCell('G54')) || resDate || dateStr,
+                    preventiveMeasure: xlCellText(sh.getCell('D55')) || 'Yes / نعم',
+                    preventiveRef: xlCellText(sh.getCell('G55'))
+                } : null;
                 sdls.push({
-                    code: xlCellText(sh.getCell('G5')) || `SDL-${dflNum}`,
+                    code: xlCellText(sh.getCell('G5')) || `SDL-${String(sdls.length + 1).padStart(3, '0')}`,
                     time: xlParseTimeHHMM(sh.getCell('G7'), '08:00'),
+                    raisedBy: xlCellText(sh.getCell('D8')),
+                    raisedRole: xlCellText(sh.getCell('G8')),
+                    clientPoc: xlCellText(sh.getCell('D9')),
                     status: xlCellText(sh.getCell('D11')) || 'Open / مفتوح',
                     severity: xlCellText(sh.getCell('G11')) || 'Moderate / متوسط',
                     subject: sSubj || 'Site Deviation',
@@ -23404,9 +23929,40 @@ function parseDflExcelWorkbook(wb, fileName = '') {
                     type: xlCellText(sh.getCell('D17')) || 'Other / أخرى',
                     party: xlCellText(sh.getCell('D18')) || '',
                     authority: xlCellText(sh.getCell('D19')) || '',
+                    crossRefs,
+                    resolution,
                     obs: isOarPlaceholder(sObs) ? '' : sObs,
                     ana: isOarPlaceholder(xlCellText(sh.getCell('B33'))) ? '' : xlCellText(sh.getCell('B33')),
                     rec: isOarPlaceholder(xlCellText(sh.getCell('B35'))) ? '' : xlCellText(sh.getCell('B35')),
+                    photos: []
+                });
+            }
+        } else if (/^Maintenance Log/i.test(sh.name)) {
+            const mItem = xlCellText(sh.getCell('D11'));
+            const mDesc = xlCellText(sh.getCell('B18'));
+            const mObs = xlCellText(sh.getCell('B25'));
+            if (mItem || mDesc || (mObs && !isOarPlaceholder(mObs))) {
+                maintenances.push({
+                    code: xlCellText(sh.getCell('H5')) || `ML-${String(maintenances.length + 1).padStart(3, '0')}`,
+                    scheduleRef: xlCellText(sh.getCell('H7')) || 'PMS-',
+                    performedBy: xlCellText(sh.getCell('D8')),
+                    role: xlCellText(sh.getCell('H8')),
+                    itemName: mItem || 'Maintenance Item',
+                    category: xlCellText(sh.getCell('H11')),
+                    condFound: xlCellText(sh.getCell('D12')),
+                    condAfter: xlCellText(sh.getCell('H12')),
+                    partsUsed: xlCellText(sh.getCell('D13')),
+                    workType: xlCellText(sh.getCell('D16')) || 'Repair / إصلاح',
+                    duration: xlCellText(sh.getCell('G16')),
+                    workDesc: mDesc,
+                    safetyFollowed: xlCellText(sh.getCell('D21')) || 'Yes / نعم',
+                    filmingDone: xlCellText(sh.getCell('G21')) || 'No / لا',
+                    obs: isOarPlaceholder(mObs) ? '' : mObs,
+                    ana: isOarPlaceholder(xlCellText(sh.getCell('B27'))) ? '' : xlCellText(sh.getCell('B27')),
+                    rec: isOarPlaceholder(xlCellText(sh.getCell('B29'))) ? '' : xlCellText(sh.getCell('B29')),
+                    escalation: xlCellText(sh.getCell('E32')) || 'No / لا',
+                    escalationReason: xlCellText(sh.getCell('H32')),
+                    photoType: xlCellText(sh.getCell('F37')) || 'Before / قبل',
                     photos: []
                 });
             }
@@ -23444,6 +24000,7 @@ function parseDflExcelWorkbook(wb, fileName = '') {
         oar,
         incidents,
         sdls,
+        maintenances,
         autoFixes,
         reviewWarnings
     };
@@ -23619,8 +24176,9 @@ function confirmDflExcelImport() {
             moisture: JSON.parse(JSON.stringify(rec.moisture)),
             perf: JSON.parse(JSON.stringify(rec.perf)),
             tools: JSON.parse(JSON.stringify(rec.tools)),
-            incidents: JSON.parse(JSON.stringify(rec.incidents)),
-            sdls: JSON.parse(JSON.stringify(rec.sdls)),
+            incidents: JSON.parse(JSON.stringify(rec.incidents || [])),
+            sdls: JSON.parse(JSON.stringify(rec.sdls || [])),
+            maintenances: JSON.parse(JSON.stringify(rec.maintenances || [])),
             driveFolderLink: rec.driveFolderLink || '',
             photoLinks: {},
             secHistory: { att: [], tasks: [], tools: [], inv: [], issues: [] },
@@ -23710,6 +24268,7 @@ function confirmDflExcelImport() {
                 tools: [],
                 incidents: [],
                 sdls: [],
+                maintenances: [],
                 driveFolderLink: '',
                 photoLinks: {},
                 secHistory: { att: [], tasks: [], tools: [], inv: [], issues: [] },
@@ -23780,6 +24339,11 @@ function confirmDflExcelImport() {
     window._pendingExcelImports = null;
     normalizeState();
     (targetSite.meters || []).forEach(sm => syncSiteMeterLastReading(targetSite, sm.id, sm.name));
+    Object.values(targetSite.logs || {}).forEach(dl => {
+        (dl.maintenances || []).forEach(ml => advanceSiteReportCounterFromCode(targetSite, 'ml', ml.code, 3));
+        (dl.sdls || []).forEach(sd => advanceSiteReportCounterFromCode(targetSite, 'sdl', sd.code, 3));
+        (dl.incidents || []).forEach(ir => advanceSiteReportCounterFromCode(targetSite, 'ir', ir.code, 3));
+    });
     closeModal();
     saveState();
     renderAll();
@@ -24095,7 +24659,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             navigator.serviceWorker.register('./sw.js').then(reg => {
                 reg.update().catch(() => {});
                 const pill = document.getElementById('savePill');
-                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V21.1 أوفلاين';
+                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V21.2 أوفلاين';
             }).catch(() => {});
         }
     } catch (e) {}
@@ -24112,7 +24676,7 @@ function openHeaderMoreMenuModal() {
     const mode = (state.company && state.company.themeMode) || 'light';
     const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
     openModal(`
-        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V21.1)</h3>
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V21.2)</h3>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
