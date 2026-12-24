@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>غابات الغذاء - إدارة العمليات الميدانية V21.3.1</title>
+    <title>غابات الغذاء - إدارة العمليات الميدانية V21.4</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#15803d">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -665,7 +665,7 @@ body.dark-mode .oar-chip-item.is-custom { background:#172554; border-color:#1d4e
                 <button class="icon-btn" onclick="openFullArchiveModal()" title="أرشيف الأيام">📅</button>
                 <button class="icon-btn" onclick="openSettingsModal()" title="الإعدادات">⚙️</button>
                 <button class="icon-btn" onclick="openHeaderMoreMenuModal()" title="القائمة والأدوات">☰</button>
-                <span id="savePill" class="save-pill" style="display:none;">✓ V21.3.1</span>
+                <span id="savePill" class="save-pill" style="display:none;">✓ V21.4</span>
             </div>
         </div>
         <div class="header-row2">
@@ -3106,9 +3106,11 @@ function wxRoundOrEmpty(val, decimals = 1) {
     return Math.round(num * mult) / mult;
 }
 
+const WEATHER_SOURCE_LITERAL_URL = 'https://open-meteo.com/';
+
 function isAutoWeatherNote(noteStr) {
     const s = String(noteStr || '').trim();
-    return !s || s.startsWith('Temp @') || s.startsWith('Auto-fetched');
+    return !s || s.startsWith('Temp @') || s.startsWith('Auto-fetched') || s === WEATHER_SOURCE_LITERAL_URL;
 }
 
 function applyWeatherHourSnapshot(log, hourInt) {
@@ -3141,7 +3143,8 @@ function applyWeatherHourSnapshot(log, hourInt) {
             const site = getSite();
             const cityShort = ((site && site.cityLabel) || 'بابل — المحاويل').split('(')[0].trim();
             const rainSuffix = (Number(wx.dailyPrecipSum) > 0) ? ` | Rain: ${wx.dailyPrecipSum}mm` : '';
-            wx.notes = tempAtH !== '' ? `Temp @ ${hStr}: ${tempAtH}°C (${cityShort})${rainSuffix}` : `Auto-fetched (${cityShort} @ ${hStr})`;
+            const baseWxNote = tempAtH !== '' ? `Temp @ ${hStr}: ${tempAtH}°C (${cityShort})${rainSuffix}` : `Auto-fetched (${cityShort} @ ${hStr})`;
+            wx.notes = `${baseWxNote} | ${WEATHER_SOURCE_LITERAL_URL}`;
         }
         return true;
     }
@@ -4330,7 +4333,22 @@ async function buildDflExcelForDate(targetDate = state.activeDate) {
         ws.getCell('H13').value = wxEntered ? safeWxNum(wx.press) : null;
         ws.getCell('I13').value = wxEntered ? safeWxNum(wx.precip, 0) : null;
         ws.getCell('J13').value = wxEntered ? (wx.time || '08:00') : '';
-        ws.getCell('K13').value = wx.notes || '';
+        let k13NoteText = String(wx.notes || '').trim();
+        if (wxEntered) {
+            if (!k13NoteText) {
+                k13NoteText = WEATHER_SOURCE_LITERAL_URL;
+            } else if (isAutoWeatherNote(k13NoteText) && !k13NoteText.includes('open-meteo.com')) {
+                k13NoteText = `${k13NoteText} | ${WEATHER_SOURCE_LITERAL_URL}`;
+            }
+        }
+        const k13UrlMatch = k13NoteText.match(/https?:\/\/[^\s|]+/i);
+        const k13Cell = ws.getCell('K13');
+        if (k13UrlMatch) {
+            k13Cell.value = { text: k13NoteText, hyperlink: k13UrlMatch[0] };
+            setCellFontSafe(k13Cell, { name: 'Calibri', size: 10, bold: false, underline: true, color: { argb: 'FF0284C7' } });
+        } else {
+            k13Cell.value = k13NoteText;
+        }
         if (dm.stationEnabled) {
             ws.getRow(14).hidden = false;
             ws.getRow(14).height = 32;
@@ -5430,7 +5448,7 @@ function saveState(immediate = false) {
     if (immediate) flushLs();
     const flushIdb = () => {
         if (!immediate) flushLs();
-        const markSaved = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.3.1'; } };
+        const markSaved = () => { if (pill) { pill.className = 'save-pill'; pill.textContent = '✓ V21.4'; } };
         if (!db) { markSaved(); return; }
         try {
             const tx = db.transaction(DB_STORE, 'readwrite');
@@ -5867,26 +5885,40 @@ function toggleTaskStoppedForToday(tIdx) {
         logSectionHistory('tasks', 'status', `استكمال العمل بالمهمة الجارية: ${t.zones}`, { taskId: t.id });
         showToast(`▶️ تم استكمال العمل بالمهمة الجارية (${t.zones})`);
     } else {
-        // Stop for end of workday while keeping status = In Progress / جاري
+        // V21.4: Stop for end of workday cleanly without EVER rewriting night/late tasks back to 08:00–16:00 (7hr bug fix!)
         const capMs = getTaskShiftEndCapMs(t, state.activeDate);
+        const eodMax = hhmmToDateMs('23:59', state.activeDate) || now;
+        let sMs = t.fixedStartTime
+            ? hhmmToDateMs(t.fixedStartTime, state.activeDate)
+            : ((t.startTimeMs && getLocalDateStr(t.startTimeMs) === state.activeDate) ? t.startTimeMs : null);
+        if (!sMs) {
+            const fallbackNow = (state.activeDate === todayStr) ? Math.min(now, eodMax) : (capMs || hhmmToDateMs('16:00', state.activeDate) || now);
+            const planM = Math.max(15, parseDurationToMins(t.plannedDur || t.dur) || 60);
+            sMs = Math.max(hhmmToDateMs('05:00', state.activeDate) || 0, fallbackNow - planM * 60000);
+            t.fixedStartTime = formatTime24FromMs(sMs);
+        }
+        const isAfterHoursTask = !!(capMs && sMs >= capMs - 60000);
         let endMs = t.fixedEndTime ? hhmmToDateMs(t.fixedEndTime, state.activeDate) : null;
         if (!endMs) {
-            if (state.activeDate === todayStr) {
-                endMs = capMs ? Math.min(now, capMs) : now;
+            if (t.pausedAtMs && t.pausedAtMs > sMs) {
+                endMs = t.pausedAtMs;
+            } else if (state.activeDate === todayStr) {
+                if (isAfterHoursTask || t.allowOvertime || (parseFloat(t.manualOt) > 0)) {
+                    endMs = Math.min(now, eodMax);
+                } else {
+                    endMs = capMs ? Math.min(now, capMs) : Math.min(now, eodMax);
+                }
             } else {
-                endMs = capMs || now;
+                if (isAfterHoursTask) {
+                    const planM = Math.max(15, parseDurationToMins(t.plannedDur || t.dur) || 60);
+                    endMs = Math.min(eodMax, sMs + planM * 60000);
+                } else {
+                    endMs = capMs || Math.min(eodMax, sMs + (parseDurationToMins(t.plannedDur || t.dur) || 60) * 60000);
+                }
             }
         }
-        let sMs = t.fixedStartTime ? hhmmToDateMs(t.fixedStartTime, state.activeDate) : (t.startTimeMs || null);
-        // If task was just clicked In-Progress at/near end of shift (<= 5 min span), anchor start to 08:00 and end to shift cap
-        if (!sMs || (endMs - sMs) <= 5 * 60000) {
-            const morningStart = hhmmToDateMs('08:00', state.activeDate);
-            const targetEnd = capMs || hhmmToDateMs('16:00', state.activeDate);
-            if (morningStart && targetEnd && targetEnd > morningStart) {
-                sMs = morningStart;
-                endMs = targetEnd;
-                t.fixedStartTime = '08:00';
-            }
+        if (endMs <= sMs) {
+            endMs = Math.min(eodMax, Math.max(sMs + 60000, (state.activeDate === todayStr ? now : sMs + 60000)));
         }
         if (t.pausedAtMs) {
             finalizeOpenTaskPause(t, endMs);
@@ -6050,20 +6082,22 @@ function getTaskActiveIntervals(t, nowMs = Date.now(), dateStr = state.activeDat
             const todayStr = getLocalDateStr(nowMs);
             const capMs = getTaskShiftEndCapMs(t, dateStr);
             const eodMax = hhmmToDateMs('23:59', dateStr);
+            const startedAfterShift = !!(capMs && sMs >= capMs - 60000);
             if (dateStr === todayStr) {
                 eMs = eodMax ? Math.min(nowMs, eodMax) : nowMs;
-                // V19.9: Automatically cap open tasks at shift end unless OT is enabled
-                if (!t.allowOvertime && !(parseFloat(t.manualOt) > 0) && capMs && eMs > capMs) {
+                // V21.4: Cap daytime tasks at shift end unless OT is enabled, but NEVER clamp night/after-hours tasks backwards!
+                if (!startedAfterShift && !t.allowOvertime && !(parseFloat(t.manualOt) > 0) && capMs && eMs > capMs) {
                     eMs = capMs;
                 }
             } else if (t.startTimeMs && getLocalDateStr(t.startTimeMs) === todayStr) {
                 const liveElapsed = Math.max(0, nowMs - t.startTimeMs);
                 eMs = Math.min(eodMax || (sMs + liveElapsed), sMs + liveElapsed);
             } else {
-                eMs = capMs || advanceEndMsSkippingCuts(sMs, (parseDurationToMins(t.dur) || 60) * 60000, mergedCuts);
-                if (capMs && sMs >= capMs) {
-                    const fallbackStart = hhmmToDateMs('08:00', dateStr);
-                    if (fallbackStart && fallbackStart < capMs) sMs = fallbackStart;
+                if (startedAfterShift) {
+                    const planEnd = advanceEndMsSkippingCuts(sMs, (parseDurationToMins(t.dur) || 60) * 60000, mergedCuts);
+                    eMs = eodMax ? Math.min(eodMax, planEnd) : planEnd;
+                } else {
+                    eMs = capMs || advanceEndMsSkippingCuts(sMs, (parseDurationToMins(t.dur) || 60) * 60000, mergedCuts);
                 }
             }
         }
@@ -6461,19 +6495,62 @@ function clampPauseStartMsForTask(t, candidateMs, nowMs = Date.now()) {
     return res;
 }
 
-function shiftPauseModalTimeInput(deltaMins) {
+function updatePauseModalNetPreview(tIdx) {
+    const box = document.getElementById('pauseModalNetPreview');
+    const inp = document.getElementById('pauseStartTimeInp');
+    const t = (getDayLog().tasks || [])[tIdx];
+    if (!box || !inp || !t) return;
+    const now = Date.now();
+    const chosenHHMM = (inp.value || '').trim();
+    const reqMs = chosenHHMM ? (hhmmToDateMs(chosenHHMM, state.activeDate) || now) : now;
+    const effPauseMs = clampPauseStartMsForTask(t, reqMs, now);
+    const startStr = t.fixedStartTime || (t.startTimeMs ? formatTime24FromMs(t.startTimeMs) : formatTime24FromMs(effPauseMs));
+    const simTask = { ...t, status: 'In Progress / جاري', pausedAtMs: effPauseMs, fixedEndTime: '' };
+    const netMs = getTaskNetElapsedMs(simTask, effPauseMs, state.activeDate);
+    const durTxt = netMs > 0 ? formatMsAsHrMin(netMs, true) : '0:00 hr';
+    const hrsNum = netMs / 3600000;
+    box.innerHTML = `⏱️ بداية المهمة: <b>${esc(startStr)}</b> ⬅️ التوقف: <b>${esc(formatTime24FromMs(effPauseMs))}</b> | صافي العمل المحسوب: <b style="color:${hrsNum >= 6 ? '#b91c1c' : '#166534'};">${esc(durTxt)}</b>`;
+}
+
+function shiftPauseModalTimeInput(deltaMins, tIdx = null) {
     const inp = document.getElementById('pauseStartTimeInp');
     if (!inp) return;
     const nowMs = Date.now();
-    const baseMs = hhmmToDateMs(inp.value || '', state.activeDate) || nowMs;
-    const nextMs = deltaMins === 0 ? nowMs : Math.min(nowMs, baseMs + deltaMins * 60000);
+    const eodMax = hhmmToDateMs('23:59', state.activeDate) || nowMs;
+    const maxBound = (state.activeDate === getLocalDateStr(nowMs)) ? nowMs : eodMax;
+    const baseMs = hhmmToDateMs(inp.value || '', state.activeDate) || maxBound;
+    let nextMs;
+    if (deltaMins === 0) {
+        nextMs = maxBound;
+    } else if (deltaMins === 'shift_end') {
+        const t = (tIdx !== null && (getDayLog().tasks || [])[tIdx]) || null;
+        const capMs = t ? getTaskShiftEndCapMs(t, state.activeDate) : hhmmToDateMs('16:00', state.activeDate);
+        nextMs = capMs ? Math.min(maxBound, capMs) : maxBound;
+    } else {
+        nextMs = Math.min(maxBound, baseMs + deltaMins * 60000);
+    }
     inp.value = formatTime24FromMs(nextMs);
+    if (tIdx !== null) updatePauseModalNetPreview(tIdx);
 }
 
 function openPauseReasonModal(tIdx) {
     const t = getDayLog().tasks[tIdx];
     if (!t) return;
-    const nowStr = formatTime24FromMs(Date.now());
+    const now = Date.now();
+    const nowStr = formatTime24FromMs(now);
+    const todayStr = getLocalDateStr(now);
+    const capMs = getTaskShiftEndCapMs(t, state.activeDate);
+    const sMs = t.fixedStartTime ? hhmmToDateMs(t.fixedStartTime, state.activeDate) : (t.startTimeMs || null);
+    const startedBeforeShiftEnd = !!(sMs && capMs && sMs < capMs - 60000);
+    // Smart default pause time: if opening pause late at night on a daytime task, default to shift end (e.g. 16:00) instead of 22:00 unless OT is on!
+    let defPauseMs = now;
+    if (state.activeDate === todayStr && startedBeforeShiftEnd && !t.allowOvertime && !(parseFloat(t.manualOt) > 0) && capMs && now > capMs) {
+        defPauseMs = capMs;
+    } else if (state.activeDate !== todayStr && startedBeforeShiftEnd && capMs) {
+        defPauseMs = capMs;
+    }
+    const defPauseStr = formatTime24FromMs(defPauseMs);
+    const capStr = capMs ? formatTime24FromMs(capMs) : '16:00';
     const reasons = [
         { lbl: '⚡ انقطاع الكهرباء', val: 'انقطاع التيار الكهربائي' },
         { lbl: '🔧 كسر أو تسريب أنبوب', val: 'إصلاح كسر أو تسريب في أنبوب الري' },
@@ -6485,15 +6562,17 @@ function openPauseReasonModal(tIdx) {
         <h3 class="card-title">⏸️ توقف مؤقت للمهمة (${esc(t.zones)})</h3>
         <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:8px;margin-bottom:8px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">
-                <label class="lbl" style="margin:0;color:#92400e;">🕒 توقفت الساعة (عدّلها إذا نسيت الإيقاف):</label>
-                <input type="time" id="pauseStartTimeInp" class="inp" style="width:112px;margin:0;padding:4px 6px;font-weight:bold;text-align:center;background:white;" value="${esc(nowStr)}">
+                <label class="lbl" style="margin:0;color:#92400e;">🕒 توقفت الساعة (عدّلها بحرية):</label>
+                <input type="time" id="pauseStartTimeInp" class="inp" style="width:112px;margin:0;padding:4px 6px;font-weight:bold;text-align:center;background:white;" value="${esc(defPauseStr)}" oninput="updatePauseModalNetPreview(${tIdx})">
             </div>
-            <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                <span class="chip" style="margin:0;background:white;" onclick="shiftPauseModalTimeInput(-15)">-15 د</span>
-                <span class="chip" style="margin:0;background:white;" onclick="shiftPauseModalTimeInput(-30)">-30 د</span>
-                <span class="chip" style="margin:0;background:white;" onclick="shiftPauseModalTimeInput(-60)">-1 س</span>
-                <span class="chip" style="margin:0;background:#e0f2fe;color:#0369a1;" onclick="shiftPauseModalTimeInput(0)">الآن (${esc(nowStr)})</span>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;">
+                <span class="chip" style="margin:0;background:white;" onclick="shiftPauseModalTimeInput(-15, ${tIdx})">-15 د</span>
+                <span class="chip" style="margin:0;background:white;" onclick="shiftPauseModalTimeInput(-30, ${tIdx})">-30 د</span>
+                <span class="chip" style="margin:0;background:white;" onclick="shiftPauseModalTimeInput(-60, ${tIdx})">-1 س</span>
+                <span class="chip" style="margin:0;background:#dcfce7;color:#166534;" onclick="shiftPauseModalTimeInput('shift_end', ${tIdx})">نهاية الدوام (${esc(capStr)})</span>
+                <span class="chip" style="margin:0;background:#e0f2fe;color:#0369a1;" onclick="shiftPauseModalTimeInput(0, ${tIdx})">الآن (${esc(nowStr)})</span>
             </div>
+            <div id="pauseModalNetPreview" style="font-size:11px;background:white;border:1px dashed #fbbf24;border-radius:6px;padding:4px 7px;color:#334155;"></div>
         </div>
         <p style="font-size:11px;color:var(--muted);margin:0 0 6px 0;">اختر السبب لتوثيق التوقف فوراً في ملاحظات المهمة:</p>
         <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;">
@@ -6513,6 +6592,7 @@ function openPauseReasonModal(tIdx) {
         </div>
         <button class="btn btn-outline btn-full" style="margin-bottom:0;" onclick="closeModal()">إلغاء</button>
     `);
+    setTimeout(() => updatePauseModalNetPreview(tIdx), 15);
 }
 
 function confirmTaskPauseWithReason(tIdx, reasonText, customPauseHHMM = '') {
@@ -6521,9 +6601,15 @@ function confirmTaskPauseWithReason(tIdx, reasonText, customPauseHHMM = '') {
     const t = log.tasks[tIdx];
     if (!t) return;
     const now = Date.now();
-    if (!t.startTimeMs) t.startTimeMs = hhmmToDateMs(t.fixedStartTime || '08:00', state.activeDate) || now;
     const nowHHMM = formatTime24FromMs(now);
-    const requestedMs = (customPauseHHMM && customPauseHHMM !== nowHHMM) ? (hhmmToDateMs(customPauseHHMM, state.activeDate) || now) : now;
+    const requestedMs = customPauseHHMM
+        ? (hhmmToDateMs(customPauseHHMM, state.activeDate) || now)
+        : now;
+    // Never silently anchor a missing startTime to 08:00 when pausing at night!
+    if (!t.startTimeMs) {
+        t.startTimeMs = t.fixedStartTime ? (hhmmToDateMs(t.fixedStartTime, state.activeDate) || requestedMs) : requestedMs;
+        if (!t.fixedStartTime) t.fixedStartTime = formatTime24FromMs(t.startTimeMs);
+    }
     const effPauseMs = clampPauseStartMsForTask(t, requestedMs, now);
     const cleanReason = String(reasonText || '').trim();
     t.pausedAtMs = effPauseMs;
@@ -6532,10 +6618,13 @@ function confirmTaskPauseWithReason(tIdx, reasonText, customPauseHHMM = '') {
     const startStr = formatTime24FromMs(effPauseMs);
     const pLog = ensureTaskPauseLog(t);
     pLog.push({ id: 'pl_' + now, from: startStr, fromMs: effPauseMs, to: '', toMs: null, reason: cleanReason, autoKey: t.pauseActiveKey });
+    recomputePausedTotalMsFromLog(t);
     syncPauseLogAutoNotes(t, true);
+    const netNowMs = getTaskNetElapsedMs(t, effPauseMs, state.activeDate);
+    if (netNowMs > 0) t.dur = formatMsAsHrMin(netNowMs, true);
     closeModal();
     saveState(); renderTasks(log); renderAttendance(log); checkTaskTimers();
-    showToast(`⏸️ توقف مؤقت بدءاً من ${startStr}${cleanReason ? ' (' + cleanReason + ')' : ''} — حُفظ بالملاحظات`);
+    showToast(`⏸️ توقف مؤقت بدءاً من ${startStr} (صافي العمل: ${t.dur})${cleanReason ? ' — ' + cleanReason : ''}`);
 }
 
 function quickShiftActivePauseMins(tIdx, deltaMins) {
@@ -8687,7 +8776,10 @@ function saveTaskTimeControl(tIdx) {
         const wantStopped = stoppedChk ? stoppedChk.checked : !!eStr;
         if (wantStopped && !eStr) {
             const capMs = getTaskShiftEndCapMs({ ...t, fixedEndTime: '', manualOt }, state.activeDate);
-            eStr = formatTime24FromMs(capMs || Date.now());
+            const curStartMs = hhmmToDateMs(sStr, state.activeDate);
+            const isAfterShift = !!(capMs && curStartMs && curStartMs >= capMs - 60000);
+            const fallbackEndMs = isAfterShift ? Date.now() : (capMs || Date.now());
+            eStr = formatTime24FromMs(fallbackEndMs);
         }
         t.stoppedForToday = wantStopped;
         t.fixedEndTime = eStr;
@@ -21231,8 +21323,10 @@ function collectTodayPhotos(targetDate = state.activeDate) {
 
     const taskPhotoRefs = [];
     const taskPhotoLinks = [];
-    log.tasks.forEach(t => {
-        const r = regArr(ensurePhotosArr(t), 'Section 3 - Tasks', `${t.task} - ${t.zones}`);
+    let _taskDisplayNo = 0;
+    (log.tasks || []).forEach((t, tIdx) => {
+        if (tIdx === 0 || !t.syncWithPrev) _taskDisplayNo++;
+        const r = regArr(ensurePhotosArr(t), 'Section 3 - Tasks', `Task ${_taskDisplayNo} — ${t.task} - ${t.zones}`);
         taskPhotoRefs.push(r.refStr);
         taskPhotoLinks.push(r.linksArr);
     });
@@ -22145,7 +22239,7 @@ async function exportLightweightDFL() {
             H13_pressureHpa: (hasWeatherData(wx) && wx.press !== '') ? Number(wx.press) : '',
             I13_precipMm: (hasWeatherData(wx) && wx.precip !== '') ? Number(wx.precip) : '',
             J13_timeOfRecording: hasWeatherData(wx) ? (wx.time || '08:00') : '',
-            K13_notes: wx.notes || ''
+            K13_notes: (wx.notes && isAutoWeatherNote(wx.notes) && !String(wx.notes).includes('open-meteo.com')) ? `${wx.notes} | ${WEATHER_SOURCE_LITERAL_URL}` : (wx.notes || (hasWeatherData(wx) ? WEATHER_SOURCE_LITERAL_URL : ''))
         },
         section2_attendance: log.attendance.map((w, idx) => ({
             seq: idx + 1,
@@ -23344,7 +23438,7 @@ function compressDataUrlForBackup(dataUrl, maxDim = 900, quality = 0.65) {
 async function downloadCompressedBackupWithPhotos() {
     showToast('⏳ جاري ضغط الصور وتجهيز ملف النسخ الاحتياطي...');
     const cloneState = JSON.parse(JSON.stringify(state));
-    cloneState.schemaVersion = 'V21.3.1';
+    cloneState.schemaVersion = 'V21.4';
     cloneState.exportScope = 'full_with_photos';
     const compressArr = async arr => {
         if (!Array.isArray(arr) || !arr.length) return [];
@@ -23732,142 +23826,328 @@ function mergeMatchingTaskFields(ct, it) {
     return changed;
 }
 
-function mergeTwoDayLogsSafely(curLog, incLog) {
+function getDefaultSmartMergeOpts() {
+    return {
+        tasks: true,
+        attendance: true,
+        readings: true,
+        tools: true,
+        incidents: true,
+        sdls: true,
+        maintenances: true,
+        issues: true,
+        oar: true,
+        inventory: true,
+        survey: true,
+        libraries: true
+    };
+}
+
+function isDayLogSubstantiveForOpts(dl, opts = null) {
+    if (!dl || typeof dl !== 'object') return false;
+    const o = opts || getDefaultSmartMergeOpts();
+    if (o.tasks && Array.isArray(dl.tasks) && dl.tasks.length > 0) return true;
+    if (o.attendance && Array.isArray(dl.attendance) && dl.attendance.length > 0) return true;
+    if (o.readings) {
+        if (Array.isArray(dl.meters) && dl.meters.some(m => m.curr !== '' && m.curr != null)) return true;
+        if (Array.isArray(dl.gauges) && dl.gauges.some(g => g.val !== '' && g.val != null)) return true;
+        if (Array.isArray(dl.moisture) && dl.moisture.some(mo => mo && (mo.zone || mo.pct !== ''))) return true;
+        if (dl.weather && hasWeatherData(dl.weather)) return true;
+        if (dl.perf && (dl.perf.duration || dl.perf.zonesIrrigated || dl.perf.notes)) return true;
+    }
+    if (o.tools && Array.isArray(dl.tools) && dl.tools.length > 0) return true;
+    if (o.incidents && Array.isArray(dl.incidents) && dl.incidents.length > 0) return true;
+    if (o.sdls && Array.isArray(dl.sdls) && dl.sdls.length > 0) return true;
+    if (o.maintenances && Array.isArray(dl.maintenances) && dl.maintenances.length > 0) return true;
+    if (o.oar && ((dl.oar && (dl.oar.obs || dl.oar.ana || dl.oar.rec)) || dl.driveFolderLink || dl.dflMeta)) return true;
+    return false;
+}
+
+function createEmptyDayShellForMerge(site, incLog) {
+    return {
+        dflNum: (incLog && incLog.dflNum) || site.nextDfl || 1,
+        attendance: state.company.staffPool.map((s, idx) => ({
+            id: 'w_' + idx + '_' + Date.now(), name: s.name, type: s.type,
+            status: 'Present / حاضر', tIn: s.tIn || '08:00', tOut: s.tOut || '16:00', ot: '', note: ''
+        })),
+        tasks: [],
+        meters: (site.meters || []).map(m => ({ id: m.id, name: m.name, status: 'working', prev: m.lastReading || 0, curr: '', visual: 'Clear / صافية', note: '', photos: [] })),
+        gauges: (site.gauges || []).map(g => ({ id: g.id, name: g.name, normal: g.normal, val: '', note: '' })),
+        machinery: { pumpHrs: '', genHrs: '' },
+        moisture: [1, 2, 3, 4, 5].map(n => ({ id: n, zone: '', pct: '', note: '' })),
+        perf: { status: 'لا يوجد ري', statusManual: false, duration: '', durationManual: false, zonesIrrigated: '', zonesManualEdit: false, pressureNotes: '', notes: '' },
+        tools: [],
+        incidents: [],
+        sdls: [],
+        maintenances: [],
+        secHistory: { att: [], tasks: [], tools: [], inv: [], issues: [] },
+        oar: { obs: '', ana: '', rec: '' }
+    };
+}
+
+function mergeTwoDayLogsSafely(curLog, incLog, opts = null, overwriteSelected = false) {
+    const o = opts || getDefaultSmartMergeOpts();
     let mergedTasks = 0;
     let updatedTasks = 0;
+    let mergedReports = 0;
 
-    // 1. Merge tasks without duplicates — AND deep-merge notes, zoneNotes, status & photos on matching tasks!
-    if (!Array.isArray(curLog.tasks)) curLog.tasks = [];
-    const findMatchingTask = it => {
-        if (it.id) {
-            const byId = curLog.tasks.find(t => t.id === it.id);
-            if (byId) return byId;
-        }
-        const sig = `${(it.task || '').trim()}|${(it.zones || '').trim()}|${(it.desc || '').trim()}`;
-        return curLog.tasks.find(t => `${(t.task || '').trim()}|${(t.zones || '').trim()}|${(t.desc || '').trim()}` === sig) || null;
-    };
-    (incLog.tasks || []).forEach(it => {
-        const existing = findMatchingTask(it);
-        if (existing) {
-            if (mergeMatchingTaskFields(existing, it)) updatedTasks++;
-            return;
-        }
-        const cloned = JSON.parse(JSON.stringify(it));
-        ensurePhotosArr(cloned);
-        if (!cloned.zoneNotes || typeof cloned.zoneNotes !== 'object') cloned.zoneNotes = {};
-        curLog.tasks.push(cloned);
-        mergedTasks++;
-    });
-
-    // 2. Merge Attendance (add missing workers & fill missing OT/notes)
-    if (!Array.isArray(curLog.attendance)) curLog.attendance = [];
-    (incLog.attendance || []).forEach(iw => {
-        const iShort = (String(iw.name || '').split('/')[1] || String(iw.name || '')).trim();
-        const cw = curLog.attendance.find(w => w.name === iw.name || (String(w.name || '').split('/')[1] || String(w.name || '')).trim() === iShort);
-        if (!cw) {
-            curLog.attendance.push(JSON.parse(JSON.stringify(iw)));
+    // 1. Tasks
+    if (o.tasks) {
+        if (overwriteSelected && Array.isArray(incLog.tasks)) {
+            curLog.tasks = JSON.parse(JSON.stringify(incLog.tasks));
+            mergedTasks += curLog.tasks.length;
         } else {
-            if (!cw.note && iw.note) cw.note = iw.note;
-            if ((!cw.ot || parseFloat(cw.ot) === 0) && parseFloat(iw.ot) > 0) cw.ot = iw.ot;
+            if (!Array.isArray(curLog.tasks)) curLog.tasks = [];
+            const findMatchingTask = it => {
+                if (it.id) {
+                    const byId = curLog.tasks.find(t => t.id === it.id);
+                    if (byId) return byId;
+                }
+                const sig = `${(it.task || '').trim()}|${(it.zones || '').trim()}|${(it.desc || '').trim()}`;
+                return curLog.tasks.find(t => `${(t.task || '').trim()}|${(t.zones || '').trim()}|${(t.desc || '').trim()}` === sig) || null;
+            };
+            (incLog.tasks || []).forEach(it => {
+                const existing = findMatchingTask(it);
+                if (existing) {
+                    if (mergeMatchingTaskFields(existing, it)) updatedTasks++;
+                    return;
+                }
+                const cloned = JSON.parse(JSON.stringify(it));
+                ensurePhotosArr(cloned);
+                if (!cloned.zoneNotes || typeof cloned.zoneNotes !== 'object') cloned.zoneNotes = {};
+                curLog.tasks.push(cloned);
+                mergedTasks++;
+            });
         }
-    });
+    }
 
-    // 3. Fill missing Weather, Meter, Gauge, Moisture, Perf, Machinery, OAR & Drive Folder Link
-    if (incLog.weather && typeof incLog.weather === 'object') {
-        const cwx = ensureWeatherObj(curLog);
-        Object.keys(incLog.weather).forEach(k => {
-            if ((cwx[k] === '' || cwx[k] == null) && incLog.weather[k] !== '' && incLog.weather[k] != null) cwx[k] = incLog.weather[k];
-        });
-    }
-    (incLog.meters || []).forEach(im => {
-        const cm = (curLog.meters || []).find(x => x.id === im.id || x.name === im.name);
-        if (cm) {
-            if ((cm.curr === '' || cm.curr == null) && im.curr !== '' && im.curr != null) {
-                cm.curr = im.curr;
-                if (!cm.prev && im.prev) cm.prev = im.prev;
-            }
-            if (!cm.note && im.note) cm.note = im.note;
-            if ((!cm.photos || !cm.photos.length) && Array.isArray(im.photos) && im.photos.length) cm.photos = JSON.parse(JSON.stringify(im.photos));
-        } else if (im && im.name) {
-            curLog.meters.push(JSON.parse(JSON.stringify(im)));
+    // 2. Attendance
+    if (o.attendance) {
+        if (overwriteSelected && Array.isArray(incLog.attendance) && incLog.attendance.length) {
+            curLog.attendance = JSON.parse(JSON.stringify(incLog.attendance));
+        } else {
+            if (!Array.isArray(curLog.attendance)) curLog.attendance = [];
+            (incLog.attendance || []).forEach(iw => {
+                const iShort = (String(iw.name || '').split('/')[1] || String(iw.name || '')).trim();
+                const cw = curLog.attendance.find(w => w.name === iw.name || (String(w.name || '').split('/')[1] || String(w.name || '')).trim() === iShort);
+                if (!cw) {
+                    curLog.attendance.push(JSON.parse(JSON.stringify(iw)));
+                } else {
+                    if (!cw.note && iw.note) cw.note = iw.note;
+                    if ((!cw.ot || parseFloat(cw.ot) === 0) && parseFloat(iw.ot) > 0) cw.ot = iw.ot;
+                }
+            });
         }
-    });
-    (incLog.gauges || []).forEach(ig => {
-        const cg = (curLog.gauges || []).find(x => x.id === ig.id || x.name === ig.name);
-        if (cg && (cg.val === '' || cg.val == null) && ig.val !== '' && ig.val != null) {
-            cg.val = ig.val;
-            if (!cg.note && ig.note) cg.note = ig.note;
-        }
-    });
-    if (Array.isArray(incLog.moisture)) {
-        if (!Array.isArray(curLog.moisture)) curLog.moisture = [];
-        incLog.moisture.forEach((imo, i) => {
-            if (imo && (imo.zone || imo.pct !== '')) {
-                const cmo = curLog.moisture[i];
-                if (!cmo || (!cmo.zone && cmo.pct === '')) curLog.moisture[i] = JSON.parse(JSON.stringify(imo));
-            }
-        });
     }
-    if (incLog.perf && typeof incLog.perf === 'object') {
-        if (!curLog.perf) curLog.perf = { status: 'جيد', duration: '', zonesIrrigated: '', zonesManualEdit: false, pressureNotes: '', notes: '' };
-        ['duration', 'zonesIrrigated', 'pressureNotes', 'notes'].forEach(k => {
-            if (!curLog.perf[k] && incLog.perf[k]) curLog.perf[k] = incLog.perf[k];
-        });
-    }
-    if (incLog.machinery && typeof incLog.machinery === 'object') {
-        if (!curLog.machinery) curLog.machinery = { pumpHrs: '', genHrs: '' };
-        if (!curLog.machinery.pumpHrs && incLog.machinery.pumpHrs) curLog.machinery.pumpHrs = incLog.machinery.pumpHrs;
-        if (!curLog.machinery.genHrs && incLog.machinery.genHrs) curLog.machinery.genHrs = incLog.machinery.genHrs;
-    }
-    if (incLog.oar && typeof incLog.oar === 'object') {
-        if (!curLog.oar) curLog.oar = { obs: '', ana: '', rec: '' };
-        ['obs', 'ana', 'rec'].forEach(k => {
-            if (!curLog.oar[k] && incLog.oar[k]) curLog.oar[k] = incLog.oar[k];
-        });
-    }
-    if (!curLog.driveFolderLink && incLog.driveFolderLink) curLog.driveFolderLink = incLog.driveFolderLink;
-    if (!curLog.shift && incLog.shift) curLog.shift = incLog.shift;
 
-    // 4. Merge tools, incidents, sdls, photoLinks & activityLog without duplicates
-    if (!Array.isArray(curLog.tools)) curLog.tools = [];
-    const toolNames = new Set(curLog.tools.map(x => `${x.name}|${x.qty}`));
-    (incLog.tools || []).forEach(tl => {
-        if (!toolNames.has(`${tl.name}|${tl.qty}`)) curLog.tools.push(JSON.parse(JSON.stringify(tl)));
-    });
-    if (!Array.isArray(curLog.incidents)) curLog.incidents = [];
-    const irCodes = new Set(curLog.incidents.map(x => x.code));
-    (incLog.incidents || []).forEach(ir => { if (!irCodes.has(ir.code)) curLog.incidents.push(JSON.parse(JSON.stringify(ir))); });
-    if (!Array.isArray(curLog.sdls)) curLog.sdls = [];
-    const sdlCodes = new Set(curLog.sdls.map(x => x.code));
-    (incLog.sdls || []).forEach(sd => { if (!sdlCodes.has(sd.code)) curLog.sdls.push(JSON.parse(JSON.stringify(sd))); });
-    if (!Array.isArray(curLog.maintenances)) curLog.maintenances = [];
-    const mlCodes = new Set(curLog.maintenances.map(x => x.code));
-    (incLog.maintenances || []).forEach(ml => { if (!mlCodes.has(ml.code)) curLog.maintenances.push(JSON.parse(JSON.stringify(ml))); });
+    // 3. Weather, Meters, Gauges, Moisture, Irrigation Perf & Machinery
+    if (o.readings) {
+        if (incLog.weather && typeof incLog.weather === 'object') {
+            if (overwriteSelected && hasWeatherData(incLog.weather)) {
+                curLog.weather = JSON.parse(JSON.stringify(incLog.weather));
+            } else {
+                const cwx = ensureWeatherObj(curLog);
+                Object.keys(incLog.weather).forEach(k => {
+                    if ((cwx[k] === '' || cwx[k] == null) && incLog.weather[k] !== '' && incLog.weather[k] != null) cwx[k] = incLog.weather[k];
+                });
+            }
+        }
+        if (overwriteSelected && Array.isArray(incLog.meters) && incLog.meters.length) {
+            curLog.meters = JSON.parse(JSON.stringify(incLog.meters));
+        } else {
+            if (!Array.isArray(curLog.meters)) curLog.meters = [];
+            (incLog.meters || []).forEach(im => {
+                const cm = curLog.meters.find(x => x.id === im.id || x.name === im.name);
+                if (cm) {
+                    if ((cm.curr === '' || cm.curr == null) && im.curr !== '' && im.curr != null) {
+                        cm.curr = im.curr;
+                        if (!cm.prev && im.prev) cm.prev = im.prev;
+                    }
+                    if (!cm.note && im.note) cm.note = im.note;
+                    if ((!cm.photos || !cm.photos.length) && Array.isArray(im.photos) && im.photos.length) cm.photos = JSON.parse(JSON.stringify(im.photos));
+                } else if (im && im.name) {
+                    curLog.meters.push(JSON.parse(JSON.stringify(im)));
+                }
+            });
+        }
+        (incLog.gauges || []).forEach(ig => {
+            const cg = (curLog.gauges || []).find(x => x.id === ig.id || x.name === ig.name);
+            if (cg && ((overwriteSelected && ig.val !== '' && ig.val != null) || ((cg.val === '' || cg.val == null) && ig.val !== '' && ig.val != null))) {
+                cg.val = ig.val;
+                if (overwriteSelected ? ig.note : (!cg.note && ig.note)) cg.note = ig.note;
+            }
+        });
+        if (Array.isArray(incLog.moisture)) {
+            if (!Array.isArray(curLog.moisture)) curLog.moisture = [];
+            incLog.moisture.forEach((imo, i) => {
+                if (imo && (imo.zone || imo.pct !== '')) {
+                    const cmo = curLog.moisture[i];
+                    if (overwriteSelected || !cmo || (!cmo.zone && cmo.pct === '')) curLog.moisture[i] = JSON.parse(JSON.stringify(imo));
+                }
+            });
+        }
+        if (incLog.perf && typeof incLog.perf === 'object') {
+            if (!curLog.perf) curLog.perf = { status: 'لا يوجد ري', duration: '', zonesIrrigated: '', zonesManualEdit: false, pressureNotes: '', notes: '' };
+            ['duration', 'zonesIrrigated', 'pressureNotes', 'notes'].forEach(k => {
+                if ((overwriteSelected && incLog.perf[k]) || (!curLog.perf[k] && incLog.perf[k])) curLog.perf[k] = incLog.perf[k];
+            });
+            if (overwriteSelected && incLog.perf.status) curLog.perf.status = incLog.perf.status;
+        }
+        if (incLog.machinery && typeof incLog.machinery === 'object') {
+            if (!curLog.machinery) curLog.machinery = { pumpHrs: '', genHrs: '' };
+            if ((overwriteSelected && incLog.machinery.pumpHrs) || (!curLog.machinery.pumpHrs && incLog.machinery.pumpHrs)) curLog.machinery.pumpHrs = incLog.machinery.pumpHrs;
+            if ((overwriteSelected && incLog.machinery.genHrs) || (!curLog.machinery.genHrs && incLog.machinery.genHrs)) curLog.machinery.genHrs = incLog.machinery.genHrs;
+        }
+    }
+
+    // 4. Equipment / Tools / Materials
+    if (o.tools) {
+        if (overwriteSelected && Array.isArray(incLog.tools)) {
+            curLog.tools = JSON.parse(JSON.stringify(incLog.tools));
+        } else {
+            if (!Array.isArray(curLog.tools)) curLog.tools = [];
+            const toolNames = new Set(curLog.tools.map(x => `${x.name}|${x.qty}`));
+            (incLog.tools || []).forEach(tl => {
+                if (!toolNames.has(`${tl.name}|${tl.qty}`)) curLog.tools.push(JSON.parse(JSON.stringify(tl)));
+            });
+        }
+    }
+
+    // 5. Official Reports (Independent switches: IR / SDL / ML)
+    if (o.incidents) {
+        if (overwriteSelected && Array.isArray(incLog.incidents)) {
+            curLog.incidents = JSON.parse(JSON.stringify(incLog.incidents));
+            mergedReports += curLog.incidents.length;
+        } else {
+            if (!Array.isArray(curLog.incidents)) curLog.incidents = [];
+            const irCodes = new Set(curLog.incidents.map(x => x.code));
+            (incLog.incidents || []).forEach(ir => {
+                if (!irCodes.has(ir.code)) { curLog.incidents.push(JSON.parse(JSON.stringify(ir))); mergedReports++; }
+            });
+        }
+    }
+    if (o.sdls) {
+        if (overwriteSelected && Array.isArray(incLog.sdls)) {
+            curLog.sdls = JSON.parse(JSON.stringify(incLog.sdls));
+            mergedReports += curLog.sdls.length;
+        } else {
+            if (!Array.isArray(curLog.sdls)) curLog.sdls = [];
+            const sdlCodes = new Set(curLog.sdls.map(x => x.code));
+            (incLog.sdls || []).forEach(sd => {
+                if (!sdlCodes.has(sd.code)) { curLog.sdls.push(JSON.parse(JSON.stringify(sd))); mergedReports++; }
+            });
+        }
+    }
+    if (o.maintenances) {
+        if (overwriteSelected && Array.isArray(incLog.maintenances)) {
+            curLog.maintenances = JSON.parse(JSON.stringify(incLog.maintenances));
+            mergedReports += curLog.maintenances.length;
+        } else {
+            if (!Array.isArray(curLog.maintenances)) curLog.maintenances = [];
+            const mlCodes = new Set(curLog.maintenances.map(x => x.code));
+            (incLog.maintenances || []).forEach(ml => {
+                if (!mlCodes.has(ml.code)) { curLog.maintenances.push(JSON.parse(JSON.stringify(ml))); mergedReports++; }
+            });
+        }
+    }
+
+    // 6. OAR & Day Metadata
+    if (o.oar) {
+        if (incLog.oar && typeof incLog.oar === 'object') {
+            if (!curLog.oar) curLog.oar = { obs: '', ana: '', rec: '' };
+            ['obs', 'ana', 'rec'].forEach(k => {
+                if ((overwriteSelected && incLog.oar[k]) || (!curLog.oar[k] && incLog.oar[k])) curLog.oar[k] = incLog.oar[k];
+            });
+        }
+        if ((overwriteSelected && incLog.driveFolderLink) || (!curLog.driveFolderLink && incLog.driveFolderLink)) curLog.driveFolderLink = incLog.driveFolderLink;
+        if ((overwriteSelected && incLog.shift) || (!curLog.shift && incLog.shift)) curLog.shift = incLog.shift;
+        if (incLog.dflMeta && typeof incLog.dflMeta === 'object') {
+            curLog.dflMeta = overwriteSelected ? { ...(curLog.dflMeta || {}), ...incLog.dflMeta } : { ...incLog.dflMeta, ...(curLog.dflMeta || {}) };
+        }
+    }
+
+    // Always merge photoLinks & photoCaptions gently so photos from any selected section keep their labels/links
     if (incLog.photoLinks && typeof incLog.photoLinks === 'object') {
         curLog.photoLinks = { ...incLog.photoLinks, ...(curLog.photoLinks || {}) };
     }
-    if (Array.isArray(incLog.activityLog) && incLog.activityLog.length) {
+    if (incLog.photoCaptions && typeof incLog.photoCaptions === 'object') {
+        curLog.photoCaptions = { ...incLog.photoCaptions, ...(curLog.photoCaptions || {}) };
+    }
+    if (o.tasks && Array.isArray(incLog.activityLog) && incLog.activityLog.length) {
         if (!Array.isArray(curLog.activityLog)) curLog.activityLog = [];
         const existingActIds = new Set(curLog.activityLog.map(x => x.id));
         incLog.activityLog.forEach(a => { if (a && a.id && !existingActIds.has(a.id)) curLog.activityLog.push(JSON.parse(JSON.stringify(a))); });
         curLog.activityLog.sort((a, b) => (b.ts || 0) - (a.ts || 0));
         if (curLog.activityLog.length > 120) curLog.activityLog.length = 120;
     }
-    return { mergedTasks, updatedTasks };
+    return { mergedTasks, updatedTasks, mergedReports };
+}
+
+function applySmartMergePreset(preset) {
+    const mapAll = ['tasks', 'attendance', 'readings', 'tools', 'incidents', 'sdls', 'maintenances', 'issues', 'oar', 'inventory', 'survey', 'libraries'];
+    const presets = {
+        all: mapAll,
+        none: [],
+        tasks_only: ['tasks'],
+        reports_only: ['incidents', 'sdls', 'maintenances', 'issues'],
+        readings_only: ['readings', 'tools'],
+        inv_survey: ['inventory', 'survey']
+    };
+    const activeSet = new Set(presets[preset] || []);
+    mapAll.forEach(k => {
+        const el = document.getElementById('smOpt_' + k);
+        if (el) el.checked = activeSet.has(k);
+    });
 }
 
 function executeBackupSmartMerge() {
     const incoming = window._pendingBackupData;
     if (!incoming || !incoming.sites) return;
     const overwriteMatching = !!document.getElementById('chkMergeOverwriteMatching')?.checked;
-    pushUndo('دمج ذكي لنسخة احتياطية');
+    const readOpt = k => {
+        const el = document.getElementById('smOpt_' + k);
+        return el ? !!el.checked : true;
+    };
+    const opts = {
+        tasks: readOpt('tasks'),
+        attendance: readOpt('attendance'),
+        readings: readOpt('readings'),
+        tools: readOpt('tools'),
+        incidents: readOpt('incidents'),
+        sdls: readOpt('sdls'),
+        maintenances: readOpt('maintenances'),
+        issues: readOpt('issues'),
+        oar: readOpt('oar'),
+        inventory: readOpt('inventory'),
+        survey: readOpt('survey'),
+        libraries: readOpt('libraries')
+    };
+    const anySelected = Object.values(opts).some(Boolean);
+    if (!anySelected) {
+        showToast('⚠️ اختر قسماً واحداً على الأقل للدمج (مثلاً المهام أو IR)');
+        return;
+    }
+    const dayChecks = Array.from(document.querySelectorAll('.sm-date-chk'));
+    const selectedDates = dayChecks.length > 0
+        ? new Set(dayChecks.filter(c => c.checked).map(c => c.value))
+        : null;
+    const anyDaySection = opts.tasks || opts.attendance || opts.readings || opts.tools || opts.incidents || opts.sdls || opts.maintenances || opts.oar;
+    if (anyDaySection && selectedDates && selectedDates.size === 0) {
+        showToast('⚠️ حدد يوماً واحداً على الأقل لدمج أقسام اليوم');
+        return;
+    }
+    const allDaySectionsSelected = opts.tasks && opts.attendance && opts.readings && opts.tools && opts.incidents && opts.sdls && opts.maintenances && opts.oar;
+
+    pushUndo('دمج ذكي انتقائي للبيانات');
     let addedDays = 0;
     let mergedSameDays = 0;
     let mergedTasksTotal = 0;
     let updatedTasksTotal = 0;
+    let mergedReportsTotal = 0;
+    let mergedIssuesTotal = 0;
 
-    // Merge company-level reusable libraries (savedNotes, customTasks, customTools, speciesDict) safely
-    if (incoming.company && typeof incoming.company === 'object') {
+    // Merge company-level reusable libraries only when selected
+    if (opts.libraries && incoming.company && typeof incoming.company === 'object') {
         if (Array.isArray(incoming.company.savedNotes)) {
             if (!Array.isArray(state.company.savedNotes)) state.company.savedNotes = [];
             incoming.company.savedNotes.forEach(sn => {
@@ -23893,122 +24173,160 @@ function executeBackupSmartMerge() {
     }
 
     Object.entries(incoming.sites).forEach(([sid, incSite]) => {
-        if (!state.sites[sid]) {
-            state.sites[sid] = JSON.parse(JSON.stringify(incSite));
-            addedDays += Object.keys(incSite.logs || {}).length;
-            return;
-        }
-        const curSite = state.sites[sid];
-        if (!curSite.logs) curSite.logs = {};
-        Object.entries(incSite.logs || {}).forEach(([dStr, incLog]) => {
-            if (!curSite.logs[dStr] || !isDayLogSubstantive(curSite.logs[dStr]) || (overwriteMatching && isDayLogSubstantive(incLog))) {
-                curSite.logs[dStr] = JSON.parse(JSON.stringify(incLog));
-                addedDays++;
-            } else if (isDayLogSubstantive(incLog)) {
-                const res = mergeTwoDayLogsSafely(curSite.logs[dStr], incLog);
-                mergedSameDays++;
-                mergedTasksTotal += res.mergedTasks;
-                updatedTasksTotal += res.updatedTasks;
+        let curSite = state.sites[sid];
+        if (!curSite) {
+            if (allDaySectionsSelected && opts.inventory && opts.survey && opts.issues && (!selectedDates)) {
+                state.sites[sid] = JSON.parse(JSON.stringify(incSite));
+                addedDays += Object.keys(incSite.logs || {}).length;
+                return;
             }
-        });
-        if (incSite.nextDfl && (!curSite.nextDfl || incSite.nextDfl > curSite.nextDfl)) {
+            curSite = getSite();
+        }
+        if (!curSite.logs) curSite.logs = {};
+
+        if (anyDaySection) {
+            Object.entries(incSite.logs || {}).forEach(([dStr, incLog]) => {
+                if (selectedDates && !selectedDates.has(dStr)) return;
+                if (!isDayLogSubstantiveForOpts(incLog, opts)) return;
+                if (!curSite.logs[dStr]) {
+                    if (allDaySectionsSelected) {
+                        curSite.logs[dStr] = JSON.parse(JSON.stringify(incLog));
+                        addedDays++;
+                    } else {
+                        const shell = createEmptyDayShellForMerge(curSite, incLog);
+                        const res = mergeTwoDayLogsSafely(shell, incLog, opts, true);
+                        curSite.logs[dStr] = shell;
+                        addedDays++;
+                        mergedTasksTotal += res.mergedTasks;
+                        mergedReportsTotal += res.mergedReports;
+                    }
+                } else if (allDaySectionsSelected && (!isDayLogSubstantive(curSite.logs[dStr]) || overwriteMatching)) {
+                    curSite.logs[dStr] = JSON.parse(JSON.stringify(incLog));
+                    addedDays++;
+                } else {
+                    const res = mergeTwoDayLogsSafely(curSite.logs[dStr], incLog, opts, overwriteMatching);
+                    mergedSameDays++;
+                    mergedTasksTotal += res.mergedTasks;
+                    updatedTasksTotal += res.updatedTasks;
+                    mergedReportsTotal += res.mergedReports;
+                }
+            });
+        }
+
+        if (allDaySectionsSelected && incSite.nextDfl && (!curSite.nextDfl || incSite.nextDfl > curSite.nextDfl)) {
             curSite.nextDfl = incSite.nextDfl;
         }
-        ['nextMlNum', 'nextIrNum', 'nextSdlNum'].forEach(ck => {
-            if (incSite[ck] && (!curSite[ck] || incSite[ck] > curSite[ck])) curSite[ck] = incSite[ck];
-        });
-        if (Array.isArray(incSite.zones)) {
+        if (opts.maintenances && incSite.nextMlNum && (!curSite.nextMlNum || incSite.nextMlNum > curSite.nextMlNum)) curSite.nextMlNum = incSite.nextMlNum;
+        if (opts.incidents && incSite.nextIrNum && (!curSite.nextIrNum || incSite.nextIrNum > curSite.nextIrNum)) curSite.nextIrNum = incSite.nextIrNum;
+        if (opts.sdls && incSite.nextSdlNum && (!curSite.nextSdlNum || incSite.nextSdlNum > curSite.nextSdlNum)) curSite.nextSdlNum = incSite.nextSdlNum;
+
+        if (opts.libraries && Array.isArray(incSite.zones)) {
             if (!Array.isArray(curSite.zones)) curSite.zones = [];
             incSite.zones.forEach(zn => { if (zn && !curSite.zones.includes(zn)) curSite.zones.push(zn); });
         }
-        if (Array.isArray(incSite.meters)) {
-            if (!Array.isArray(curSite.meters)) curSite.meters = [];
-            incSite.meters.forEach(im => {
-                if (im && !curSite.meters.some(cm => cm.id === im.id || cm.name === im.name)) curSite.meters.push(JSON.parse(JSON.stringify(im)));
-            });
-        }
-        if (Array.isArray(incSite.gauges)) {
-            if (!Array.isArray(curSite.gauges)) curSite.gauges = [];
-            incSite.gauges.forEach(ig => {
-                if (ig && !curSite.gauges.some(cg => cg.id === ig.id || cg.name === ig.name)) curSite.gauges.push(JSON.parse(JSON.stringify(ig)));
-            });
-        }
-        if (!Array.isArray(curSite.inventory)) curSite.inventory = [];
-        (incSite.inventory || []).forEach(incZ => {
-            let curZ = curSite.inventory.find(z => z.name === incZ.name);
-            if (!curZ) {
-                curSite.inventory.push(JSON.parse(JSON.stringify(incZ)));
-            } else {
-                if (incZ.note && !curZ.note) curZ.note = incZ.note;
-                if (incZ.lastAddedRef && (!curZ.lastAddedRef || (incZ.lastAddedRef.ts || 0) > (curZ.lastAddedRef.ts || 0))) curZ.lastAddedRef = JSON.parse(JSON.stringify(incZ.lastAddedRef));
-                if (Array.isArray(incZ.photos) && incZ.photos.length) {
-                    const curZp = ensurePhotosArr(curZ);
-                    incZ.photos.forEach(ph => { if (ph && !curZp.includes(ph)) curZp.push(ph); });
-                }
-                if (incZ.survey && typeof incZ.survey === 'object') {
-                    if (!curZ.survey) {
-                        curZ.survey = JSON.parse(JSON.stringify(incZ.survey));
-                    } else {
-                        if (!Array.isArray(curZ.survey.sections)) curZ.survey.sections = [];
-                        const secIds = new Set(curZ.survey.sections.map(s => s.id || s.title));
-                        (incZ.survey.sections || []).forEach(isec => {
-                            const sk = isec.id || isec.title;
-                            if (!secIds.has(sk)) curZ.survey.sections.push(JSON.parse(JSON.stringify(isec)));
-                        });
-                        if (incZ.survey.sketch && typeof incZ.survey.sketch === 'object') {
-                            if (!curZ.survey.sketch) {
-                                curZ.survey.sketch = JSON.parse(JSON.stringify(incZ.survey.sketch));
-                            } else {
-                                ['pins', 'lines', 'shapes', 'photos'].forEach(arrK => {
-                                    if (!Array.isArray(incZ.survey.sketch[arrK])) return;
-                                    if (!Array.isArray(curZ.survey.sketch[arrK])) curZ.survey.sketch[arrK] = [];
-                                    const curSet = new Set(curZ.survey.sketch[arrK].map(x => (typeof x === 'object' && x) ? (x.id || JSON.stringify(x)) : x));
-                                    incZ.survey.sketch[arrK].forEach(it => {
-                                        const ik = (typeof it === 'object' && it) ? (it.id || JSON.stringify(it)) : it;
-                                        if (!curSet.has(ik)) curZ.survey.sketch[arrK].push(JSON.parse(JSON.stringify(it)));
-                                    });
-                                });
-                            }
-                        }
-                        curZ.survey.updatedAt = Math.max(curZ.survey.updatedAt || 0, incZ.survey.updatedAt || 0);
-                    }
-                }
-                (incZ.plants || []).forEach(incP => {
-                    let curP = curZ.plants.find(p => p.name === incP.name);
-                    if (!curP) {
-                        curZ.plants.push(JSON.parse(JSON.stringify(incP)));
-                    } else {
-                        const makeEntKey = e => (e && e.id) ? e.id : `${e?.date || ''}|${e?.seq || ''}|${e?.condId || ''}|${e?.height ?? ''}`;
-                        const existingIds = new Set((curP.entries || []).map(makeEntKey));
-                        (incP.entries || []).forEach(ent => {
-                            const ek = makeEntKey(ent);
-                            if (!existingIds.has(ek)) {
-                                existingIds.add(ek);
-                                curP.entries.push(JSON.parse(JSON.stringify(ent)));
-                                curP.counts[ent.condId] = (curP.counts[ent.condId] || 0) + 1;
-                            }
-                        });
-                    }
+        if (opts.readings) {
+            if (Array.isArray(incSite.meters)) {
+                if (!Array.isArray(curSite.meters)) curSite.meters = [];
+                incSite.meters.forEach(im => {
+                    if (im && !curSite.meters.some(cm => cm.id === im.id || cm.name === im.name)) curSite.meters.push(JSON.parse(JSON.stringify(im)));
                 });
             }
-        });
-        // Merge issues by id/code
-        if (!Array.isArray(curSite.issues)) curSite.issues = [];
-        const existingIssKeys = new Set(curSite.issues.map(x => x.id || x.code));
-        (incSite.issues || []).forEach(iss => {
-            const k = iss.id || iss.code;
-            if (!existingIssKeys.has(k)) {
-                curSite.issues.push(JSON.parse(JSON.stringify(iss)));
+            if (Array.isArray(incSite.gauges)) {
+                if (!Array.isArray(curSite.gauges)) curSite.gauges = [];
+                incSite.gauges.forEach(ig => {
+                    if (ig && !curSite.gauges.some(cg => cg.id === ig.id || cg.name === ig.name)) curSite.gauges.push(JSON.parse(JSON.stringify(ig)));
+                });
             }
-        });
-        // Merge worker payment settlements by id
-        if (!Array.isArray(curSite.workerPayments)) curSite.workerPayments = [];
-        const existingPayIds = new Set(curSite.workerPayments.map(x => x.id));
-        (incSite.workerPayments || []).forEach(pm => {
-            if (pm && pm.id && !existingPayIds.has(pm.id)) {
-                curSite.workerPayments.push(JSON.parse(JSON.stringify(pm)));
-            }
-        });
+        }
+
+        if (opts.inventory || opts.survey) {
+            if (!Array.isArray(curSite.inventory)) curSite.inventory = [];
+            (incSite.inventory || []).forEach(incZ => {
+                let curZ = curSite.inventory.find(z => z.name === incZ.name);
+                if (!curZ) {
+                    const clonedZ = JSON.parse(JSON.stringify(incZ));
+                    if (!opts.inventory) clonedZ.plants = [];
+                    if (!opts.survey) delete clonedZ.survey;
+                    curSite.inventory.push(clonedZ);
+                } else {
+                    if (opts.inventory) {
+                        if (incZ.note && !curZ.note) curZ.note = incZ.note;
+                        if (incZ.lastAddedRef && (!curZ.lastAddedRef || (incZ.lastAddedRef.ts || 0) > (curZ.lastAddedRef.ts || 0))) curZ.lastAddedRef = JSON.parse(JSON.stringify(incZ.lastAddedRef));
+                        if (Array.isArray(incZ.photos) && incZ.photos.length) {
+                            const curZp = ensurePhotosArr(curZ);
+                            incZ.photos.forEach(ph => { if (ph && !curZp.includes(ph)) curZp.push(ph); });
+                        }
+                        (incZ.plants || []).forEach(incP => {
+                            let curP = curZ.plants.find(p => p.name === incP.name);
+                            if (!curP) {
+                                curZ.plants.push(JSON.parse(JSON.stringify(incP)));
+                            } else {
+                                const makeEntKey = e => (e && e.id) ? e.id : `${e?.date || ''}|${e?.seq || ''}|${e?.condId || ''}|${e?.height ?? ''}`;
+                                const existingIds = new Set((curP.entries || []).map(makeEntKey));
+                                (incP.entries || []).forEach(ent => {
+                                    const ek = makeEntKey(ent);
+                                    if (!existingIds.has(ek)) {
+                                        existingIds.add(ek);
+                                        curP.entries.push(JSON.parse(JSON.stringify(ent)));
+                                        curP.counts[ent.condId] = (curP.counts[ent.condId] || 0) + 1;
+                                    }
+                                });
+                            }
+                        });
+                    }
+                    if (opts.survey && incZ.survey && typeof incZ.survey === 'object') {
+                        if (!curZ.survey) {
+                            curZ.survey = JSON.parse(JSON.stringify(incZ.survey));
+                        } else {
+                            if (!Array.isArray(curZ.survey.sections)) curZ.survey.sections = [];
+                            const secIds = new Set(curZ.survey.sections.map(s => s.id || s.title));
+                            (incZ.survey.sections || []).forEach(isec => {
+                                const sk = isec.id || isec.title;
+                                if (!secIds.has(sk)) curZ.survey.sections.push(JSON.parse(JSON.stringify(isec)));
+                            });
+                            if (incZ.survey.sketch && typeof incZ.survey.sketch === 'object') {
+                                if (!curZ.survey.sketch) {
+                                    curZ.survey.sketch = JSON.parse(JSON.stringify(incZ.survey.sketch));
+                                } else {
+                                    ['pins', 'lines', 'shapes', 'photos'].forEach(arrK => {
+                                        if (!Array.isArray(incZ.survey.sketch[arrK])) return;
+                                        if (!Array.isArray(curZ.survey.sketch[arrK])) curZ.survey.sketch[arrK] = [];
+                                        const curSet = new Set(curZ.survey.sketch[arrK].map(x => (typeof x === 'object' && x) ? (x.id || JSON.stringify(x)) : x));
+                                        incZ.survey.sketch[arrK].forEach(it => {
+                                            const ik = (typeof it === 'object' && it) ? (it.id || JSON.stringify(it)) : it;
+                                            if (!curSet.has(ik)) curZ.survey.sketch[arrK].push(JSON.parse(JSON.stringify(it)));
+                                        });
+                                    });
+                                }
+                            }
+                            curZ.survey.updatedAt = Math.max(curZ.survey.updatedAt || 0, incZ.survey.updatedAt || 0);
+                        }
+                    }
+                }
+            });
+        }
+
+        if (opts.issues) {
+            if (!Array.isArray(curSite.issues)) curSite.issues = [];
+            const existingIssKeys = new Set(curSite.issues.map(x => x.id || x.code));
+            (incSite.issues || []).forEach(iss => {
+                const k = iss.id || iss.code;
+                if (!existingIssKeys.has(k)) {
+                    curSite.issues.push(JSON.parse(JSON.stringify(iss)));
+                    mergedIssuesTotal++;
+                }
+            });
+        }
+
+        if (opts.attendance) {
+            if (!Array.isArray(curSite.workerPayments)) curSite.workerPayments = [];
+            const existingPayIds = new Set(curSite.workerPayments.map(x => x.id));
+            (incSite.workerPayments || []).forEach(pm => {
+                if (pm && pm.id && !existingPayIds.has(pm.id)) {
+                    curSite.workerPayments.push(JSON.parse(JSON.stringify(pm)));
+                }
+            });
+        }
     });
 
     window._pendingBackupData = null;
@@ -24017,8 +24335,14 @@ function executeBackupSmartMerge() {
     closeModal();
     saveState();
     renderAll();
-    const updTxt = updatedTasksTotal > 0 ? ` وتحديث ${updatedTasksTotal} مهام مشتركة` : '';
-    showToast(`✅ تم الدمج الذكي: +${addedDays} أيام، دمج ${mergedSameDays} أيام مشتركة (+${mergedTasksTotal} مهام${updTxt}) بأمان!`);
+    const partsMsg = [];
+    if (addedDays) partsMsg.push(`+${addedDays} يوم`);
+    if (mergedSameDays) partsMsg.push(`دمج ${mergedSameDays} يوم`);
+    if (mergedTasksTotal) partsMsg.push(`+${mergedTasksTotal} مهمة`);
+    if (updatedTasksTotal) partsMsg.push(`تحديث ${updatedTasksTotal} مهمة`);
+    if (mergedReportsTotal) partsMsg.push(`+${mergedReportsTotal} تقرير (IR/SDL/ML)`);
+    if (mergedIssuesTotal) partsMsg.push(`+${mergedIssuesTotal} مشكلة`);
+    showToast(`✅ تم الدمج الذكي بنجاح (${partsMsg.length ? partsMsg.join(' • ') : 'تم تحديث الأقسام المختارة'})`);
 }
 
 function executeBackupFullReplace() {
@@ -24043,31 +24367,84 @@ function handleParsedBackupText(rawText) {
         if (!parsed || !parsed.sites) { showToast('⚠️ الملف أو النص لا يحتوي على بيانات صالحة'); return; }
         window._pendingBackupData = parsed;
         const incDates = [];
-        let incTasksTotal = 0;
+        const cnt = { tasks: 0, att: 0, tools: 0, ir: 0, sdl: 0, ml: 0, issues: 0, invPlants: 0, srvZones: 0 };
         Object.values(parsed.sites).forEach(s => {
+            cnt.issues += (s.issues || []).length;
+            (s.inventory || []).forEach(z => {
+                cnt.invPlants += (z.plants || []).length;
+                if (z.survey && ((z.survey.sections && z.survey.sections.length) || (z.survey.sketch && z.survey.sketch.pins && z.survey.sketch.pins.length))) cnt.srvZones++;
+            });
             Object.entries(s.logs || {}).forEach(([d, dl]) => {
                 if (!incDates.includes(d)) incDates.push(d);
-                incTasksTotal += (dl && Array.isArray(dl.tasks)) ? dl.tasks.length : 0;
+                if (!dl) return;
+                cnt.tasks += (dl.tasks || []).length;
+                cnt.att += (dl.attendance || []).length;
+                cnt.tools += (dl.tools || []).length;
+                cnt.ir += (dl.incidents || []).length;
+                cnt.sdl += (dl.sdls || []).length;
+                cnt.ml += (dl.maintenances || []).length;
             });
         });
         incDates.sort();
         const isSingleDayFile = parsed.exportScope === 'single_day';
+        const secRows = [
+            ['tasks', `📋 المهام (${cnt.tasks})`],
+            ['attendance', `👷 الحضور (${cnt.att})`],
+            ['incidents', `🚨 حوادث IR (${cnt.ir})`],
+            ['sdls', `📑 انحرافات SDL (${cnt.sdl})`],
+            ['maintenances', `🔧 صيانة ML (${cnt.ml})`],
+            ['issues', `⚠️ المشاكل (${cnt.issues})`],
+            ['readings', `🎛️ الطقس والقراءات (5A–5D)`],
+            ['tools', `🧰 المعدات والأدوات (${cnt.tools})`],
+            ['oar', `📝 خلاصة OAR والهيدر`],
+            ['inventory', `🌿 الجرد النباتي (${cnt.invPlants})`],
+            ['survey', `📌 المسح الميداني (${cnt.srvZones})`],
+            ['libraries', `📚 القوائم والملاحظات الجاهزة`]
+        ];
         openModal(`
-            <h3 class="card-title">📂 ${isSingleDayFile ? 'دمج ملف يوم واحد (من الواتساب)' : 'استيراد / دمج النسخة الاحتياطية'}</h3>
-            <p style="font-size:12px;color:var(--muted);line-height:1.6;">
-                يحتوي الملف على سجلات <b>${incDates.length} أيام</b> (${esc(incDates.slice(-4).join('، '))}) وإجمالي <b>${incTasksTotal} مهام</b>.<br>
-                متوافق تلقائياً مع جميع التحديثات القديمة والجديدة (بما فيها الملاحظات المستقلة لكل منطقة).
+            <h3 class="card-title">🔀 ${isSingleDayFile ? 'دمج ذكي انتقائي (ملف يوم واحد)' : 'دمج ذكي انتقائي للبيانات'}</h3>
+            <p style="font-size:11.5px;color:var(--muted);margin-top:0;line-height:1.5;">
+                الملف يحتوي <b>${incDates.length} أيام</b> — اختر بالضبط الأقسام التي تريد دمجها من التيم ليد أو الزميل (مثلاً: المهام فقط أو IR فقط بدون لمس باقي شغلك):
             </p>
-            <label style="display:block;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:7px 9px;margin-bottom:8px;font-size:11.5px;font-weight:bold;color:#0369a1;">
-                <input type="checkbox" id="chkMergeOverwriteMatching"> استبدال الأيام المتطابقة من الملف المستورد (عند تعديل تقرير قديم على جهاز آخر)
+            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px;">
+                <span class="chip" style="margin:0;background:#dcfce7;color:#166534;" onclick="applySmartMergePreset('all')">☑️ الكل</span>
+                <span class="chip" style="margin:0;background:#e0f2fe;color:#0369a1;" onclick="applySmartMergePreset('tasks_only')">📋 المهام فقط</span>
+                <span class="chip" style="margin:0;background:#fee2e2;color:#991b1b;" onclick="applySmartMergePreset('reports_only')">🚨 تقارير (IR/SDL/ML)</span>
+                <span class="chip" style="margin:0;background:#fef3c7;color:#92400e;" onclick="applySmartMergePreset('readings_only')">🎛️ القراءات والمعدات</span>
+                <span class="chip" style="margin:0;background:#f3e8ff;color:#6b21a8;" onclick="applySmartMergePreset('inv_survey')">🌿 الجرد والمسح</span>
+                <span class="chip" style="margin:0;" onclick="applySmartMergePreset('none')">✕ إلغاء الكل</span>
+            </div>
+            <div class="grid-2" style="gap:4px;margin-bottom:8px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:7px;font-size:11.5px;">
+                ${secRows.map(([k, lbl]) => `
+                    <label style="display:flex;align-items:center;gap:5px;background:white;border:1px solid #e2e8f0;border-radius:6px;padding:5px 6px;cursor:pointer;">
+                        <input type="checkbox" id="smOpt_${k}" checked>
+                        <span>${lbl}</span>
+                    </label>
+                `).join('')}
+            </div>
+            ${incDates.length > 1 ? `
+            <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:6px 8px;margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                    <b style="font-size:11.5px;color:var(--primary-dark);">📅 الأيام المشمولة بالدمج (${incDates.length}):</b>
+                    <div style="display:flex;gap:4px;">
+                        <span class="chip" style="margin:0;font-size:10px;" onclick="document.querySelectorAll('.sm-date-chk').forEach(c=>c.checked=true)">الكل</span>
+                        <span class="chip" style="margin:0;font-size:10px;" onclick="document.querySelectorAll('.sm-date-chk').forEach(c=>c.checked=(c.value===state.activeDate))">اليوم المفتوح فقط</span>
+                    </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;max-height:76px;overflow-y:auto;">
+                    ${incDates.map(d => `<label style="display:inline-flex;align-items:center;gap:3px;background:white;border:1px solid #cbd5e1;border-radius:5px;padding:2px 6px;font-size:10.5px;cursor:pointer;"><input type="checkbox" class="sm-date-chk" value="${esc(d)}" checked>${esc(d)}</label>`).join('')}
+                </div>
+            </div>` : ''}
+            <label style="display:block;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:7px 9px;margin-bottom:8px;font-size:11.5px;font-weight:bold;color:#0369a1;cursor:pointer;">
+                <input type="checkbox" id="chkMergeOverwriteMatching"> استبدال الأقسام المختارة فقط للأيام المتطابقة (بدلاً من الإضافة عليها)
             </label>
             <button class="btn btn-green btn-full" style="margin-bottom:8px;flex-direction:column;padding:10px;" onclick="executeBackupSmartMerge()">
-                <span>🔀 دمج ذكي (موصى به — يحافظ على كل شغلك)</span>
-                <span style="font-size:10.5px;opacity:0.9;">يدمج المهام والملاحظات والمناطق والقراءات والـ OAR والجرد بدون حذف أي بيانات</span>
+                <span>🔀 تنفيذ الدمج الذكي للأقسام المختارة</span>
+                <span style="font-size:10.5px;opacity:0.9;">يدمج فقط ما حددته أعلاه ويحافظ على بقية بياناتك بدون لمس</span>
             </button>
             ${!isSingleDayFile ? `
-            <button class="btn btn-orange btn-full" style="margin-bottom:8px;flex-direction:column;padding:10px;" onclick="executeBackupFullReplace()">
-                <span>🔄 استبدال كامل (Replace All)</span>
+            <button class="btn btn-orange btn-full" style="margin-bottom:8px;flex-direction:column;padding:9px;" onclick="executeBackupFullReplace()">
+                <span>🔄 استبدال كامل للجهاز (Replace All)</span>
                 <span style="font-size:10.5px;opacity:0.9;">يمسح جميع بيانات الجهاز الحالية ويستبدلها بالملف المستورد</span>
             </button>` : `<div style="font-size:11px;color:#166534;background:#f0fdf4;border:1px solid #86efac;border-radius:7px;padding:6px 8px;margin-bottom:8px;">🛡️ حماية تلقائية: هذا ملف دمج يوم واحد فقط، لذا تم تعطيل «الاستبدال الكامل» لحماية أرشيفك.</div>`}
             <button class="btn btn-outline btn-full" style="margin-bottom:0;" onclick="window._pendingBackupData=null;closeModal()">إلغاء</button>
@@ -25789,7 +26166,7 @@ window.addEventListener('DOMContentLoaded', async () => {
             navigator.serviceWorker.register('./sw.js').then(reg => {
                 reg.update().catch(() => {});
                 const pill = document.getElementById('savePill');
-                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V21.3.1 أوفلاين';
+                if (pill && pill.textContent.includes('جاهز')) pill.textContent = '✓ V21.4 أوفلاين';
             }).catch(() => {});
         }
     } catch (e) {}
@@ -25806,7 +26183,7 @@ function openHeaderMoreMenuModal() {
     const mode = (state.company && state.company.themeMode) || 'light';
     const themeLbl = mode === 'dark' ? '☀️ التبديل لوضع الشمس' : (mode === 'sun' ? '🌤️ التبديل للنهاري' : '🌙 تفعيل الوضع الليلي');
     openModal(`
-        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V21.3.1)</h3>
+        <h3 class="card-title">☰ القائمة والأدوات الإضافية (V21.4)</h3>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:9px;">
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();globalRedo()" ${redoStack.length === 0 ? 'disabled' : ''}>↪️ إعادة آخر خطوة (Redo)</button>
             <button class="btn btn-outline" style="justify-content:flex-start;" onclick="closeModal();openAnalyticsCenterModal('blind','7d')">📊 مركز الإحصائيات والتحليل الذكي</button>
